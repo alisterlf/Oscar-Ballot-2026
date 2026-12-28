@@ -1,0 +1,506 @@
+/* PROTOTYPE. Direction C: a wall of posters. The app stays black, white and gray; the only color it adds is the heart. */
+.v-c {
+  --bg: light-dark(#e8eaed, #0f1113);
+  --card: light-dark(#ffffff, #1c1f23);
+  --ink: light-dark(#111316, #f3f4f6);
+  --soft: light-dark(#545a62, #a0a7b0);
+  --line: light-dark(#b4bac2, #41474f);
+  --red: light-dark(#d3122a, #ff4d5e);
+  --on-red: light-dark(#ffffff, #2b0006);
+  --cond: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Sofia Sans", system-ui, sans-serif;
+}
+.laurel text {
+  font-family: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+}
+.c-page {
+  animation: fade 0.2s;
+}
+.phone .c-when {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 22px 16px 10px;
+}
+.c-when strong {
+  font: 800 64px/0.8 var(--cond);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.c-when span {
+  font-size: 15px;
+  line-height: 1.2;
+  max-width: 22ch;
+}
+.c-when.hot strong {
+  color: var(--red);
+}
+.phone .c-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  margin: 4px 16px 14px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.phone .c-left[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.c-left .ms {
+  font-size: 20px;
+}
+.phone .c-wall {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 12px;
+  padding: 0 16px 24px;
+}
+.phone .c-wall button {
+  width: 100%;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.half {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.half.whole {
+  grid-column: 1 / -1;
+}
+.half img {
+  width: 100%;
+  height: 100%;
+}
+.half.whole img {
+  object-position: 50% 22%;
+}
+.half.none {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  background: var(--card);
+  color: var(--soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.half.none .laurel {
+  width: 32px;
+  height: 32px;
+}
+.half.none .ms {
+  font-size: 30px;
+}
+.c-wall h2 {
+  font: 800 22px/0.95 var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.phone .c-wall h2 {
+  margin-top: 8px;
+}
+.c-win,
+.c-love {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #111316;
+}
+.c-love {
+  background: #d3122a;
+  color: #fff;
+}
+.half .c-win .laurel {
+  width: 28px;
+  height: 28px;
+}
+.half.whole .c-love {
+  left: 46px;
+}
+.c-love .ms {
+  font-size: 20px;
+}
+
+.c-cat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: c-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes c-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.phone .c-cat header {
+  padding: 8px 16px 16px;
+}
+.phone .c-cat header button {
+  width: 48px;
+  height: 48px;
+  margin-left: -12px;
+  display: grid;
+  place-items: center;
+}
+.c-cat h1 {
+  font: 800 54px/0.85 var(--cond);
+  text-transform: uppercase;
+}
+.phone .c-cat header p {
+  margin-top: 8px;
+  color: var(--soft);
+}
+.phone .c-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 12px;
+  padding: 0 16px 24px;
+}
+.c-items li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.c-poster {
+  position: relative;
+  aspect-ratio: 7 / 10;
+}
+.c-poster img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+.c-win.big {
+  width: 88px;
+  height: 88px;
+  bottom: 8px;
+  left: 8px;
+  animation: c-pop 0.3s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.c-win.big .laurel {
+  width: 84px;
+  height: 84px;
+}
+.c-love.big {
+  width: 52px;
+  height: 52px;
+  left: auto;
+  right: 8px;
+  bottom: 8px;
+  animation: c-pop 0.3s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.c-love.big .ms {
+  font-size: 32px;
+}
+@keyframes c-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.phone .c-eye {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.c-eye::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.65);
+}
+.c-eye .ms {
+  position: relative;
+  font-size: 22px;
+}
+.phone .c-items h2 {
+  font-size: 16.5px;
+  line-height: 1.15;
+  font-weight: 700;
+  margin-top: 10px;
+}
+.phone .c-items p {
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--soft);
+  margin: 2px 0 10px;
+}
+.c-btns {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.phone .c-btns button {
+  min-height: 56px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  background: var(--card);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.c-btns .laurel {
+  width: 28px;
+  height: 28px;
+}
+.phone .c-btns .p[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.phone .c-btns .f[aria-pressed="true"] {
+  background: var(--red);
+  color: var(--on-red);
+}
+.phone .c-btns .f:not([aria-pressed="true"]) .ms {
+  color: var(--red);
+}
+.c-cat footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px 14px;
+  background: var(--card);
+}
+.c-cat footer div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.c-cat footer span:not(.ms) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.c-cat footer b {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-cat footer .laurel {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.c-cat footer .f .ms {
+  color: var(--red);
+  font-size: 22px;
+}
+.phone .c-cat footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px 0 20px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.c-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--card);
+  padding: 10px 4px 12px;
+}
+.phone .c-nav button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-height: 48px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.phone .c-nav [aria-current] {
+  color: var(--ink);
+  font-weight: 800;
+}
+.phone .c-films {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px 4px 16px;
+}
+.phone .c-films button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 7 / 10;
+}
+.c-films img {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  filter: grayscale(1) opacity(0.55);
+  transition: filter 0.35s;
+}
+.c-films [aria-pressed="true"] img {
+  filter: none;
+}
+.c-films i {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #111316;
+}
+.c-films .ms {
+  font-size: 20px;
+}
+.phone .c-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 14px;
+}
+.c-title h1 {
+  font: 800 54px/0.85 var(--cond);
+  text-transform: uppercase;
+}
+.phone .c-title button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 18px 0 12px;
+  border-radius: 24px;
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.phone .c-groups {
+  display: grid;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.phone .c-groups button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 88px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--card);
+}
+.c-groups b {
+  font: 800 52px/0.8 var(--cond);
+}
+.c-groups strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.c-groups small {
+  font-size: 14px;
+  color: var(--soft);
+}
+.c-groups .av {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+.c-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 16px 10px;
+  scrollbar-width: none;
+}
+.phone .c-chips button {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--card);
+  font-weight: 700;
+}
+.phone .c-chips [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.phone .c-note {
+  padding: 2px 16px 12px;
+  color: var(--soft);
+}
+.phone .c-board {
+  padding: 0 16px 20px;
+}
+.c-board li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  border-top: 1px solid var(--line);
+}
+.c-board b {
+  width: 30px;
+  font: 800 34px/1 var(--cond);
+}
+.c-board strong {
+  flex: 1;
+  font-size: 18px;
+}
+.c-board span:not(.av, .ms) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+}
+.c-board li > span .ms {
+  font-size: 16px;
+  color: var(--red);
+}
+.c-board em {
+  font: 800 40px/1 var(--cond);
+  width: 40px;
+  text-align: right;
+}
+.c-board .me {
+  background: var(--ink);
+  color: var(--bg);
+  margin: 0 -16px;
+  padding: 0 16px;
+}

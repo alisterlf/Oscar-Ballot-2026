@@ -1,0 +1,198 @@
+/* PROTOTYPE. Frame around the phones and the control bar. Not part of any direction. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #b9bec5;
+  overflow: hidden;
+}
+#stage {
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  gap: 28px;
+  padding: 16px;
+  overflow: auto;
+}
+.phone {
+  position: relative;
+  flex: 0 0 390px;
+  width: 390px;
+  height: min(100%, 844px);
+  overflow: hidden;
+  border-radius: 36px;
+  box-shadow: 0 0 0 8px #15171a, 0 18px 40px rgb(0 0 0 / 0.3);
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+.phone.light {
+  color-scheme: only light;
+}
+.phone.dark {
+  color-scheme: only dark;
+}
+.phone :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+}
+.phone :is(ul, ol) {
+  list-style: none;
+}
+.phone button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.phone button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.phone i {
+  font-style: normal;
+}
+.phone img {
+  display: block;
+  object-fit: cover;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.ms {
+  font-family: "Material Symbols Rounded";
+  font-size: 24px;
+  line-height: 1;
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  flex: none;
+  display: inline-block;
+  font-variation-settings: "FILL" 0;
+}
+.ms.on {
+  font-variation-settings: "FILL" 1;
+}
+.av {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  flex: none;
+}
+
+#bar {
+  background: #15171a;
+  color: #f2f3f5;
+  font: 500 13px/1.3 system-ui, sans-serif;
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: center;
+}
+#bar button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#bar button:hover {
+  background: #30343a;
+}
+#bar button[aria-pressed="true"] {
+  background: #f2f3f5;
+  color: #15171a;
+}
+.bar-main,
+.bar-opts,
+.bar-opts > div {
+  display: flex;
+  align-items: center;
+}
+.bar-main strong {
+  min-width: 190px;
+  text-align: center;
+  font-size: 14px;
+}
+.bar-opts {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+}
+.bar-opts > div {
+  background: #24272c;
+  border-radius: 8px;
+  padding: 2px;
+}
+#bar p {
+  margin: 0;
+  color: #b4bac2;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 599px) {
+  #stage {
+    padding: 0;
+    align-items: stretch;
+  }
+  .phone {
+    flex: 1 1 100%;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 4px 8px max(4px, env(safe-area-inset-bottom));
+    scrollbar-width: none;
+  }
+  #bar :is(strong, p, button) {
+    white-space: nowrap;
+  }
+  .bar-opts {
+    flex-wrap: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
