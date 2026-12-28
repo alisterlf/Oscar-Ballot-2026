@@ -218,26 +218,15 @@
   margin-top: 3px;
 }
 .imdb {
-  display: block;
-  width: 46px;
-  height: 23px;
-}
-/* Same size as the logo, in the app's own type and colors. */
-.imdb.text {
-  display: grid;
-  place-items: center;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--bg);
-  font: 800 19px/1 var(--cond);
-  letter-spacing: 0.02em;
+  width: 40px;
+  height: 40px;
 }
 .phone .c-imdb {
   display: grid;
   align-items: center;
   justify-items: start;
-  min-width: 62px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
 }
 .c-win.big {
   width: 68px;
@@ -406,7 +395,14 @@
   color: var(--soft);
   font-size: 14px;
 }
-.c-sheet li span:not(.ms, .imdb) {
+.phone .c-notice {
+  border-top: 1px solid var(--line);
+  padding: 12px 0 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.c-sheet li span:not(.ms) {
   display: grid;
   gap: 1px;
 }
@@ -499,19 +495,16 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 60px;
+  display: grid;
+  align-items: end;
+  width: 48px;
   height: 48px;
-  padding-left: 6px;
+  padding: 0 0 6px 6px;
   aspect-ratio: auto;
 }
 .c-films .imdb {
-  width: 38px;
-  height: 19px;
-}
-.c-films .imdb.text {
-  font-size: 16px;
-  background: #fff;
-  color: #111316;
+  width: 34px;
+  height: 34px;
 }
 .phone .c-films button {
   position: relative;
@@ -519,7 +512,7 @@
   width: 100%;
   aspect-ratio: 7 / 10;
 }
-.c-films img {
+.c-films [aria-pressed] img {
   width: 100%;
   height: 100%;
   border-radius: 4px;
@@ -533,8 +526,8 @@
   position: absolute;
   right: 6px;
   bottom: 6px;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;

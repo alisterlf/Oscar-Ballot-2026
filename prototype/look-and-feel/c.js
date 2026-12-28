@@ -116,7 +116,7 @@ V.c = {
     return `<div class="c-scrim" data-k="scrim" data-act="unabout"></div>
       <section class="c-sheet" data-k="about" role="dialog" aria-label="${esc(title)}">
         <header><img src="${n ? n.img : FILMS[film].img}" alt="" /><div><h2>${esc(title)}</h2><button data-act="seen:${film}" aria-pressed="${seen}">${ic(seen ? "visibility" : "visibility_off", seen)}${seen ? t("Watched", "Visto") : t("Not watched", "Não visto")}</button></div><button class="x" data-act="unabout" aria-label="${t("Close", "Fechar")}">${ic("close")}</button></header>
-        <ul class="scroll">${rows.map((l) => `<li>${out(l, `${ic(l.icon)}<span><strong>${esc(l.name)}</strong><small>${esc(l.role)}</small></span>${l.site === "IMDb" ? imdbMark() : `<small>${l.site}</small>`}`)}</li>`).join("")}</ul>
+        <ul class="scroll">${rows.map((l) => `<li>${out(l, `${ic(l.icon)}<span><strong>${esc(l.name)}</strong><small>${esc(l.role)}</small></span>${l.site === "IMDb" ? imdbMark() : `<small>${l.site}</small>`}`)}</li>`).join("")}<li class="c-notice">${IMDB_NOTICE}</li></ul>
       </section>`;
   },
 

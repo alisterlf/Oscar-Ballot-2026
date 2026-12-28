@@ -7,7 +7,6 @@ const q = new URLSearchParams(location.search);
 if (KEYS.includes(q.get("variant"))) S.variant = q.get("variant");
 if (["light", "dark", "both"].includes(q.get("theme"))) S.theme = q.get("theme");
 if (["en", "pt"].includes(q.get("lang"))) S.lang = q.get("lang");
-if (["logo", "text"].includes(q.get("mark"))) S.mark = q.get("mark");
 if (["far", "near", "locked"].includes(q.get("time"))) S.phase = q.get("time");
 loadFill(["part", "empty", "full"].includes(q.get("fill")) ? q.get("fill") : "part");
 
@@ -37,7 +36,6 @@ function render() {
     <div class="bar-opts">
       <div role="group" aria-label="Theme">${opt("theme", "light", "Light")}${opt("theme", "dark", "Dark")}${small ? "" : opt("theme", "both", "Both")}</div>
       <div role="group" aria-label="Language">${opt("lang", "en", "EN")}${opt("lang", "pt", "PT")}</div>
-      ${S.variant === "c" ? `<div role="group" aria-label="IMDb button">${opt("mark", "logo", "IMDb logo")}${opt("mark", "text", "IMDb lettering")}</div>` : ""}
       <div role="group" aria-label="Time to the Lock">${opt("phase", "far", "Weeks left")}${opt("phase", "near", "Minutes left")}${opt("phase", "locked", "Locked")}</div>
       <div role="group" aria-label="Ballot">${opt("fill", "empty", "Empty")}${opt("fill", "part", "Part-filled")}${opt("fill", "full", "Full")}</div>
     </div>
@@ -45,7 +43,7 @@ function render() {
   );
   document.documentElement.lang = S.lang === "pt" ? "pt-BR" : "en-US";
   try {
-    history.replaceState(null, "", "?" + new URLSearchParams({ variant: S.variant, theme: S.theme, lang: S.lang, time: S.phase, fill: S.fill, mark: S.mark }));
+    history.replaceState(null, "", "?" + new URLSearchParams({ variant: S.variant, theme: S.theme, lang: S.lang, time: S.phase, fill: S.fill }));
   } catch {}
 }
 
