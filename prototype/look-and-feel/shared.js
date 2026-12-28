@@ -49,6 +49,16 @@ const lockShort = () => {
 };
 const lockSpan = () => `<span data-lock>${lockShort()}</span>`;
 
+// Everything a Nominee links to, most specific first. Songs go to YouTube, all the rest to IMDb.
+const filmUrl = (id) => `https://www.imdb.com/title/${id}/`;
+const linksOf = (n) => {
+  const film = { icon: "movie", name: FILMS[n.film].title, url: filmUrl(n.film), site: "IMDb" };
+  if (n.kind === "person") return [{ icon: "person", name: n.name, url: n.url, site: "IMDb" }, film];
+  if (n.kind === "song") return [{ icon: "play_circle", name: n.name, url: n.url, site: "YouTube" }, film];
+  return [film, ...n.credits.map(([name, url]) => ({ icon: "person", name, url, site: "IMDb" }))];
+};
+const out = (l, inner, cls = "") => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="${cls}" aria-label="${esc(l.name)}, ${t(`on ${l.site}, opens outside the app`, `no ${l.site}, abre fora do app`)}">${inner}</a>`;
+
 const PEOPLE = [
   ["Marina", 8, 3, "#7A4FBF"], ["Tobias", 7, 5, "#A8461F"], ["Noor", 7, 2, "#1D7A6B"], ["me", 6, 4, "#2B5FC2"],
   ["Caio", 6, 3, "#8C6A00"], ["Bea", 5, 5, "#B0357C"], ["Dev", 5, 1, "#46702A"], ["Júlia", 4, 6, "#5B5BD0"],

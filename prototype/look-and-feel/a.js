@@ -1,13 +1,20 @@
 // PROTOTYPE. Direction A: the two picks are kept apart by time. One question fills the screen,
 // and the whole screen changes color between "Who will win?" and "Who are you cheering for?".
+// The answer is one big tap target, so the IMDb links sit in their own strip below it.
+const ROLE = { en: { 1: "Actor", 2: "Actress", 3: "Actor", 4: "Actress", 5: "Director" }, pt: { 1: "Ator", 2: "Atriz", 3: "Ator", 4: "Atriz", 5: "Direção" } };
 let aTimer = 0;
 
 V.a = {
   name: "One question",
-  start: () => ({ tab: "ballot", cat: leftList()[0] ?? 0, step: leftList().length && pick(leftList()[0], "p") !== null ? "f" : "p", sheet: false, group: null, dir: "fwd" }),
+  start: () => ({ tab: "ballot", cat: leftList()[0] ?? 0, step: leftList().length && pick(leftList()[0], "p") !== null ? "f" : "p", sheet: false, about: null, group: null, dir: "fwd" }),
 
   act: {
-    tab: (u, tab) => Object.assign(u, { tab, sheet: false, group: null }),
+    tab: (u, tab) => Object.assign(u, { tab, sheet: false, about: null, group: null }),
+    about: (u, cat, j) => {
+      clearTimeout(aTimer);
+      u.about = [cat, j];
+    },
+    unabout: (u) => (u.about = null),
     sheet: (u, on) => (u.sheet = !!on),
     group: (u, g) => (u.group = g),
     leave: (u) => (u.group = null),
@@ -49,7 +56,7 @@ V.a = {
         ${tab("groups", "groups", t("Groups", "Grupos"))}
         ${tab("board", "leaderboard", t("Leaderboard", "Classificação"))}
       </nav>
-      ${u.sheet ? this.sheet() : ""}`;
+      ${u.sheet ? this.sheet() : ""}${u.about ? this.about(...u.about) : ""}`;
   },
 
   flow(u) {
@@ -64,12 +71,12 @@ V.a = {
         const other = pick(cat, isP ? "f" : "p") === j;
         const tag = other ? `<em>${ic(isP ? "favorite" : "trophy", true)}${isP ? t("Your Favorite", "Sua Torcida") : t("Your Prediction", "Seu Palpite")}</em>` : "";
         return `<li class="${mine === j ? "sel" : ""}">
+          <img src="${n.img}" alt="" loading="lazy" data-act="pick:${j}" />
           <button class="a-ans" data-act="pick:${j}" role="radio" aria-checked="${mine === j}">
-            <img src="${n.img}" alt="" width="52" height="74" loading="lazy" />
             <span><strong>${esc(n.name)}</strong><small>${esc(n.sub)}</small>${tag}</span>
             ${mine === j ? ic("check") : ""}
           </button>
-          <button class="a-seen" data-act="seen:${n.film}" aria-pressed="${seen}" aria-label="${t("Watched", "Já vi")}: ${esc(FILMS[n.film].title)}">${ic(seen ? "visibility" : "visibility_off", seen)}<small>${seen ? t("Watched", "Visto") : t("Not yet", "Não vi")}</small></button>
+          <div class="a-links">${this.strip(cat, j)}<button class="a-seen" data-act="seen:${n.film}" aria-pressed="${seen}" aria-label="${t("Watched", "Já vi")}: ${esc(FILMS[n.film].title)}">${ic(seen ? "visibility" : "visibility_off", seen)}<small>${seen ? t("Watched", "Visto") : t("Not yet", "Não vi")}</small></button></div>
         </li>`;
       })
       .join("");
@@ -91,10 +98,34 @@ V.a = {
     </section>`;
   },
 
+  // IMDb links for one answer: person and film apart, or the film and its credits.
+  strip(cat, j) {
+    const n = CATS[cat].items[j];
+    const a = (l, text) => out(l, `<span>${esc(text)}</span>${l.site === "YouTube" ? ic("play_circle") : ""}`);
+    const [one, two, ...more] = linksOf(n);
+    const film = t("Film", "Filme");
+    let links = "";
+    if (n.kind === "person") links = a(one, ROLE[S.lang][cat]) + a(two, film);
+    else if (n.kind === "song") links = a(two, film) + a(one, t("Song", "Canção"));
+    else links = a(one, film) + (more.length ? `<button data-act="about:${cat}:${j}"><span>${t(`${n.credits.length} people`, `${n.credits.length} pessoas`)}</span></button>` : two ? a(two, t("Person", "Pessoa")) : "");
+    return `<b>${n.kind === "song" ? "" : "IMDb"}</b>${links}`;
+  },
+
+  about(cat, j) {
+    const n = CATS[cat].items[j];
+    const seen = S.seen.has(n.film);
+    return `<div class="a-scrim" data-k="scrim2" data-act="unabout"></div>
+      <section class="a-sheet low" data-k="about" role="dialog" aria-label="${esc(n.name)}">
+        <header><h2>${esc(n.name)}</h2><button data-act="unabout" aria-label="${t("Close", "Fechar")}">${ic("close")}</button></header>
+        <ul class="scroll a-out">${linksOf(n).map((l) => `<li>${out(l, `${ic(l.icon)}<strong>${esc(l.name)}</strong><small>${l.site}</small>${ic("arrow_outward")}`)}</li>`).join("")}</ul>
+        <button class="a-saw" data-act="seen:${n.film}" aria-pressed="${seen}">${ic(seen ? "visibility" : "visibility_off", seen)}${seen ? t("Watched", "Visto") : t("Mark as watched", "Marcar como visto")}</button>
+      </section>`;
+  },
+
   list() {
     const cell = (i, k) => {
       const n = nominee(i, k);
-      return `<button class="${k}${n ? "" : " none"}" ${locked() ? "disabled" : `data-act="go:${i}:${k}"`}>${ic(k === "p" ? "trophy" : "favorite", !!n)}<span>${n ? esc(n.name) : t("No pick", "Sem escolha")}</span></button>`;
+      return `<button class="${k}${n ? "" : " none"}" ${!locked() ? `data-act="go:${i}:${k}"` : n ? `data-act="about:${i}:${pick(i, k)}"` : "disabled"}>${ic(k === "p" ? "trophy" : "favorite", !!n)}<span>${n ? esc(n.name) : t("No pick", "Sem escolha")}</span></button>`;
     };
     return `<ul class="a-list">${CATS.map((_, i) => `<li><h3>${esc(catName(i))}</h3>${cell(i, "p")}${cell(i, "f")}</li>`).join("")}</ul>`;
   },

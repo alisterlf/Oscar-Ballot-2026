@@ -174,45 +174,81 @@
 }
 .phone .c-items {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px 12px;
+  gap: 20px;
   padding: 0 16px 24px;
 }
 .c-items li {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  gap: 14px;
 }
 .c-poster {
   position: relative;
-  aspect-ratio: 7 / 10;
+  height: 174px;
+}
+.phone .c-poster > button:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .c-poster img {
   width: 100%;
   height: 100%;
   border-radius: 6px;
 }
+.c-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.c-info h2 {
+  font-size: 19px;
+  line-height: 1.12;
+  font-weight: 700;
+}
+.phone .c-info :is(h2, p) > :is(a, button) {
+  display: inline-block;
+  padding: 5px 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.nw {
+  white-space: nowrap;
+}
+.c-info p {
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--soft);
+}
+.c-info :is(h2, p) .ms {
+  display: inline-block;
+  font-size: 18px;
+  margin-left: 2px;
+  vertical-align: -3px;
+}
 .c-win.big {
-  width: 88px;
-  height: 88px;
-  bottom: 8px;
-  left: 8px;
+  width: 68px;
+  height: 68px;
+  bottom: 5px;
+  left: 5px;
   animation: c-pop 0.3s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 .c-win.big .laurel {
-  width: 84px;
-  height: 84px;
+  width: 65px;
+  height: 65px;
 }
 .c-love.big {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   left: auto;
-  right: 8px;
-  bottom: 8px;
+  right: 5px;
+  bottom: 5px;
   animation: c-pop 0.3s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 .c-love.big .ms {
-  font-size: 32px;
+  font-size: 25px;
 }
 @keyframes c-pop {
   from {
@@ -240,18 +276,6 @@
 .c-eye .ms {
   position: relative;
   font-size: 22px;
-}
-.phone .c-items h2 {
-  font-size: 16.5px;
-  line-height: 1.15;
-  font-weight: 700;
-  margin-top: 10px;
-}
-.phone .c-items p {
-  font-size: 13.5px;
-  line-height: 1.25;
-  color: var(--soft);
-  margin: 2px 0 10px;
 }
 .c-btns {
   margin-top: auto;
@@ -285,6 +309,92 @@
 }
 .phone .c-btns .f:not([aria-pressed="true"]) .ms {
   color: var(--red);
+}
+.c-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  animation: fade 0.2s;
+}
+.c-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: 85%;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 12px 12px 0 0;
+  padding-bottom: 12px;
+  animation: c-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes c-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.c-sheet header {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 48px;
+  gap: 14px;
+  padding: 16px 8px 16px 16px;
+}
+.c-sheet header img {
+  width: 96px;
+  height: 137px;
+  border-radius: 6px;
+}
+.c-sheet header div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.c-sheet h2 {
+  font: 800 38px/0.88 var(--cond);
+  text-transform: uppercase;
+}
+.phone .c-sheet header div button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 22px;
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.phone .c-sheet header div [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.phone .c-sheet .x {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin-top: -8px;
+}
+.phone .c-sheet ul {
+  padding: 0 16px;
+}
+.c-sheet li a {
+  display: grid;
+  grid-template-columns: 24px 1fr auto 20px;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+}
+.c-sheet strong {
+  font-size: 17px;
+  line-height: 1.15;
+}
+.c-sheet small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.c-sheet li .ms:last-child {
+  font-size: 20px;
 }
 .c-cat footer {
   display: grid;
@@ -356,6 +466,25 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 6px 4px 16px;
+}
+.c-films li {
+  min-width: 0;
+}
+.c-films a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.c-films a span:not(.ms) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-films a .ms {
+  font-size: 16px;
 }
 .phone .c-films button {
   position: relative;

@@ -27,7 +27,8 @@ const cats = src.map((c, i) => ({
     films[filmId] ??= { title, count: 0, img: null };
     films[filmId].count++;
     if (!PEOPLE.has(i)) films[filmId].img ??= small(n.poster);
-    return { k: i + "-" + j, name: fix(n.name), film: filmId, sub: own ? title : credits.slice(0, 2).join(", ") + (credits.length > 2 ? ` +${credits.length - 2}` : ""), img: small(n.poster) };
+    const kind = PEOPLE.has(i) ? "person" : i === SONG ? "song" : "film";
+    return { k: i + "-" + j, name: fix(n.name), kind, url: n.url, credits: own ? [] : n.details.map((d) => [fix(d.name), d.url]), film: filmId, sub: own ? title : credits.slice(0, 2).join(", ") + (credits.length > 2 ? ` +${credits.length - 2}` : ""), img: small(n.poster) };
   }),
 }));
 for (const c of cats) for (const n of c.items) films[n.film].img ??= n.img;

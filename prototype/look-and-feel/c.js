@@ -1,13 +1,22 @@
 // PROTOTYPE. Direction C: the two picks are kept apart as objects. Each Category is a pair of posters,
 // laurels on the one that will win and a red heart on the one you cheer for. Same film: one whole poster.
+// Inside a Category each Nominee is a row, with room for full-size IMDb links beside its poster.
+
+// Keeps the icon on the same line as the last word of a name.
+const withIcon = (name, icon) => {
+  const at = name.lastIndexOf(" ") + 1;
+  return `${esc(name.slice(0, at))}<span class="nw">${esc(name.slice(at))}${ic(icon)}</span>`;
+};
 
 V.c = {
   name: "Two posters",
-  start: () => ({ tab: "ballot", cat: null, group: null, onlyLeft: false }),
+  start: () => ({ tab: "ballot", cat: null, about: null, group: null, onlyLeft: false }),
 
   act: {
-    tab: (u, tab) => Object.assign(u, { tab, cat: null }),
-    open: (u, cat) => (u.cat = cat),
+    tab: (u, tab) => Object.assign(u, { tab, cat: null, about: null }),
+    open: (u, cat) => Object.assign(u, { cat, about: null }),
+    about: (u, j) => (u.about = j),
+    unabout: (u) => (u.about = null),
     close: (u) => (u.cat = null),
     only: (u) => (u.onlyLeft = !u.onlyLeft),
     pick: (u, kind, j) => setPick(u.cat, kind, j),
@@ -66,17 +75,22 @@ V.c = {
         const seen = S.seen.has(n.film);
         const off = locked() ? "disabled" : "";
         const words = t(["WILL", "WIN"], ["VAI", "GANHAR"]);
+        const [one, two, ...more] = linksOf(n);
+        const people = more.length ? `<button data-act="about:${j}">${t(`${n.credits.length} people`, `${n.credits.length} pessoas`)}${ic("chevron_right")}</button>` : two ? out(two, withIcon(two.name, "arrow_outward")) : "";
         return `<li>
           <div class="c-poster">
-            <img src="${n.img}" alt="" loading="lazy" />
+            <button data-act="about:${j}" aria-label="${t("About", "Sobre")} ${esc(n.name)}"><img src="${n.img}" alt="" loading="lazy" /></button>
             ${p ? `<i class="c-win big" data-k="w">${laurel(`<text x="50" y="50" text-anchor="middle" font-size="22" font-weight="800">${words[0]}</text><text x="50" y="69" text-anchor="middle" font-size="22" font-weight="800">${words[1]}</text>`)}</i>` : ""}
             ${f ? `<i class="c-love big" data-k="l">${ic("favorite", true)}</i>` : ""}
             <button class="c-eye" data-act="seen:${n.film}" aria-pressed="${seen}" aria-label="${t("Watched", "Já vi")}: ${esc(FILMS[n.film].title)}">${ic(seen ? "visibility" : "visibility_off", seen)}</button>
           </div>
-          <h2>${esc(n.name)}</h2><p>${esc(n.sub)}</p>
-          <div class="c-btns">
-            <button data-act="pick:p:${j}" aria-pressed="${p}" class="p" ${off}>${laurelIcon()}${t("Will win", "Vai ganhar")}</button>
-            <button data-act="pick:f:${j}" aria-pressed="${f}" class="f" ${off}>${ic("favorite", f)}${t("Cheering", "Torcida")}</button>
+          <div class="c-info">
+            <h2>${out(one, withIcon(one.name, one.site === "YouTube" ? "play_circle" : "arrow_outward"))}</h2>
+            <p>${people}</p>
+            <div class="c-btns">
+              <button data-act="pick:p:${j}" aria-pressed="${p}" class="p" ${off}>${laurelIcon()}${t("Will win", "Vai ganhar")}</button>
+              <button data-act="pick:f:${j}" aria-pressed="${f}" class="f" ${off}>${ic("favorite", f)}${t("Cheering", "Torcida")}</button>
+            </div>
           </div>
         </li>`;
       })
@@ -91,14 +105,24 @@ V.c = {
         <ul class="c-items">${items}</ul>
       </div>
       <footer><div>${mine("p")}${mine("f")}</div><button data-act="${go === null ? "close" : `open:${go}`}">${go === null ? t("Done", "Pronto") : t("Next", "Próxima")}${ic(go === null ? "check" : "arrow_forward")}</button></footer>
-    </section>`;
+    </section>${u.about === null ? "" : this.about(CATS[i].items[u.about])}`;
+  },
+
+  // Everything the app links to for one Nominee: the film, and everyone credited.
+  about(n) {
+    const seen = S.seen.has(n.film);
+    return `<div class="c-scrim" data-k="scrim" data-act="unabout"></div>
+      <section class="c-sheet" data-k="about" role="dialog" aria-label="${esc(n.name)}">
+        <header><img src="${n.img}" alt="" /><div><h2>${esc(n.name)}</h2><button data-act="seen:${n.film}" aria-pressed="${seen}">${ic(seen ? "visibility" : "visibility_off", seen)}${seen ? t("Watched", "Visto") : t("Not watched", "Não visto")}</button></div><button class="x" data-act="unabout" aria-label="${t("Close", "Fechar")}">${ic("close")}</button></header>
+        <ul class="scroll">${linksOf(n).map((l) => `<li>${out(l, `${ic(l.icon)}<strong>${esc(l.name)}</strong><small>${l.site}</small>${ic("arrow_outward")}`)}</li>`).join("")}</ul>
+      </section>`;
   },
 
   films() {
     const all = filmList();
     return `<div class="scroll c-page" data-k="films">
       <header class="c-when"><strong>${S.seen.size}/${all.length}</strong><span>${t("films watched. Tap a poster once you have seen it.", "filmes vistos. Toque no pôster quando assistir.")}</span></header>
-      <ul class="c-films">${all.map((f) => `<li><button data-act="seen:${f.id}" aria-pressed="${S.seen.has(f.id)}" aria-label="${esc(f.title)}"><img src="${f.img}" alt="" loading="lazy" />${S.seen.has(f.id) ? `<i>${ic("visibility", true)}</i>` : ""}</button></li>`).join("")}</ul>
+      <ul class="c-films">${all.map((f) => `<li><button data-act="seen:${f.id}" aria-pressed="${S.seen.has(f.id)}" aria-label="${esc(f.title)}"><img src="${f.img}" alt="" loading="lazy" />${S.seen.has(f.id) ? `<i>${ic("visibility", true)}</i>` : ""}</button>${out({ name: f.title, url: filmUrl(f.id), site: "IMDb" }, `<span>${esc(f.title)}</span>${ic("arrow_outward")}`)}</li>`).join("")}</ul>
     </div>`;
   },
 

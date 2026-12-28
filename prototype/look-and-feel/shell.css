@@ -60,7 +60,12 @@ body {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.phone button:focus-visible {
+.phone a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.phone :is(button, a):focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
 }

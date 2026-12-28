@@ -1,5 +1,6 @@
 // PROTOTYPE. Direction B: the two picks are kept apart by place. The whole Ballot is one long slip,
 // like a football-pools card: a blue cross in the first column, a pink heart in the second.
+// Picking only happens in those columns, so every name on the slip is free to be its own IMDb link.
 const X = `<svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M7 8c5 4 12 11 18 17"/><path pathLength="1" d="M25 6C19 12 12 19 6 26"/></svg>`;
 const HEART = `<svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M16 26C9 20 5 16 6 11c1-5 8-6 10 0 2-6 10-5 10 1 0 5-5 9-11 14"/></svg>`;
 const tally = (n) => {
@@ -19,13 +20,14 @@ const tally = (n) => {
 
 V.b = {
   name: "The slip",
-  start: () => ({ tab: "ballot", group: null }),
+  start: () => ({ tab: "ballot", group: null, open: {} }),
 
   act: {
     tab: (u, tab) => (u.tab = tab),
     pick: (u, cat, kind, j) => setPick(cat, kind, j),
     seen: (u, film) => toggleSeen(film),
     jump: () => {},
+    more: (u, k) => (u.open[k] = true),
     board: (u, g) => Object.assign(u, { tab: "board", group: g === "all" ? null : g }),
   },
   after(phone, name, args) {
@@ -37,13 +39,22 @@ V.b = {
 
   render(u) {
     const tab = (id, text) => `<button role="tab" data-act="tab:${id}" aria-selected="${u.tab === id}">${text}</button>`;
-    const page = { ballot: () => this.slip(), films: () => this.films(), groups: () => this.groups(), board: () => this.boardPage(u) }[u.tab]();
+    const page = { ballot: () => this.slip(u), films: () => this.films(), groups: () => this.groups(), board: () => this.boardPage(u) }[u.tab]();
     return `<div class="b-tabs" role="tablist" data-k="tabs">
         ${tab("ballot", t("Ballot", "Cartela"))}${tab("films", t("Films", "Filmes"))}${tab("groups", t("Groups", "Grupos"))}${tab("board", t("Leaderboard", "Classificação"))}
       </div>${page}`;
   },
 
-  slip() {
+  // The name on the first line, the film or the credits on the second, each one a link.
+  names(u, n) {
+    const [first, ...rest] = linksOf(n);
+    const all = u.open[n.k] || rest.length <= 3;
+    const shown = all ? rest : rest.slice(0, 2);
+    const more = all ? "" : `<button data-act="more:${n.k}" aria-label="${t(`Show ${rest.length - 2} more people`, `Mostrar mais ${rest.length - 2} pessoas`)}">+${rest.length - 2}</button>`;
+    return `<div class="b-names">${out(first, `${esc(first.name)}${first.site === "YouTube" ? ic("play_circle") : ""}`, "one")}${rest.length ? `<p>${shown.map((l) => out(l, esc(l.name))).join("")}${more}</p>` : ""}</div>`;
+  },
+
+  slip(u) {
     const left = leftList().length;
     const cells = CATS.map((_, i) => `<button data-act="jump:${i}" class="${isDone(i) ? "done" : ""}" aria-label="${i + 1}. ${esc(catName(i))}"><span>${i + 1}</span><i class="${pick(i, "p") !== null ? "on" : ""}"></i><i class="${pick(i, "f") !== null ? "on" : ""}"></i></button>`).join("");
     const box = (i, j, kind, name) => {
@@ -59,7 +70,7 @@ V.b = {
             const seen = S.seen.has(n.film);
             return `<div class="b-row">
               <button class="b-eye" data-act="seen:${n.film}" aria-pressed="${seen}" aria-label="${t("Watched", "Já vi")}: ${esc(FILMS[n.film].title)}">${ic(seen ? "visibility" : "visibility_off", seen)}</button>
-              <p><strong>${esc(n.name)}</strong><small>${esc(n.sub)}</small></p>
+              ${this.names(u, n)}
               ${box(i, j, "p", n.name)}${box(i, j, "f", n.name)}
             </div>`;
           })
@@ -71,7 +82,7 @@ V.b = {
       <div class="b-head">
         <p class="b-status ${lockParts().near ? "hot" : ""}"><strong>${left ? t(`${left} of 24 left`, `Faltam ${left} de 24`) : t("All 24 filled in", "Todas as 24 preenchidas")}</strong><span>${when}</span></p>
         <div class="b-cells">${cells}</div>
-        <div class="b-cols" aria-hidden="true"><span>${t("Watched", "Visto")}</span><span></span><span class="p">${t("Prediction", "Palpite")}</span><span class="f">${t("Favorite", "Torcida")}</span></div>
+        <div class="b-cols" aria-hidden="true"><span>${t("Watched", "Visto")}</span><span class="tip">${t("Names open IMDb", "Os nomes abrem o IMDb")}${ic("arrow_outward")}</span><span class="p">${t("Prediction", "Palpite")}</span><span class="f">${t("Favorite", "Torcida")}</span></div>
       </div>
       ${cats}
     </div>`;
@@ -86,9 +97,8 @@ V.b = {
         .map(
           (f) => `<li><button role="checkbox" aria-checked="${S.seen.has(f.id)}" data-act="seen:${f.id}">
           <i>${S.seen.has(f.id) ? ic("check") : ""}</i>
-          <span><strong>${esc(f.title)}</strong>${tally(f.count)}</span>
-          <small>${f.count === 1 ? t("1 nomination", "1 indicação") : t(`${f.count} nominations`, `${f.count} indicações`)}</small>
-        </button></li>`,
+          <span><strong>${esc(f.title)}</strong><small>${tally(f.count)}${f.count === 1 ? t("1 nomination", "1 indicação") : t(`${f.count} nominations`, `${f.count} indicações`)}</small></span>
+        </button>${out({ name: f.title, url: filmUrl(f.id), site: "IMDb" }, `IMDb${ic("arrow_outward")}`)}</li>`,
         )
         .join("")}</ul></div>`;
   },
