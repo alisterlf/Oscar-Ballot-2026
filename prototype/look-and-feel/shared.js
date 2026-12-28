@@ -1,10 +1,11 @@
 // PROTOTYPE. In-memory state and small helpers used by all three directions.
 const V = {};
 const S = {
-  variant: "a",
+  variant: "c",
   theme: "both",
   lang: navigator.language.startsWith("pt") ? "pt" : "en",
   phase: "far",
+  mark: "logo",
   fill: "part",
   picks: {},
   seen: new Set(),
@@ -58,6 +59,39 @@ const linksOf = (n) => {
   return [film, ...n.credits.map(([name, url]) => ({ icon: "person", name, url, site: "IMDb" }))];
 };
 const out = (l, inner, cls = "") => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="${cls}" aria-label="${esc(l.name)}, ${t(`on ${l.site}, opens outside the app`, `no ${l.site}, abre fora do app`)}">${inner}</a>`;
+
+// Roles come from the Category each person is nominated in; awards.json has no roles of its own.
+// Documentary, animated and short films only say "directors and producers", so those two stay together.
+const EITHER = ["Director or producer", "Direção ou produção"];
+const ROLES = {
+  0: ["Producer", "Produção"], 1: ["Actor", "Ator"], 2: ["Actress", "Atriz"], 3: ["Actor", "Ator"], 4: ["Actress", "Atriz"], 5: ["Director", "Direção"],
+  6: ["Writer", "Roteiro"], 7: ["Writer", "Roteiro"], 8: ["Cinematographer", "Fotografia"], 9: ["Editor", "Montagem"], 10: ["Production designer", "Design de produção"],
+  11: ["Costume designer", "Figurino"], 12: ["Sound", "Som"], 13: ["Makeup and hairstyling", "Maquiagem e penteados"], 14: ["Visual effects", "Efeitos visuais"],
+  15: EITHER, 16: EITHER, 17: EITHER, 18: EITHER, 19: EITHER, 20: ["Composer", "Trilha sonora"], 23: ["Casting director", "Direção de elenco"],
+};
+// Production Design lists the designer first and the set decorator second.
+const roleOf = (cat, at) => (cat === 10 && at === 1 ? ["Set decorator", "Decoração de set"] : ROLES[cat]);
+const ROLE_ORDER = [5, 1, 2, 3, 4, 6, 7, 0, 15, 16, 17, 18, 19, 8, 9, 20, 10, 11, 13, 12, 14, 23];
+// Everyone nominated for one film, each person once with all their roles.
+const filmPeople = (film) => {
+  const all = new Map();
+  const add = (name, url, role) => {
+    const p = all.get(url) ?? all.set(url, { icon: "person", name, url, site: "IMDb", roles: [] }).get(url);
+    const text = t(...role);
+    if (!p.roles.includes(text)) p.roles.push(text);
+  };
+  for (const c of ROLE_ORDER) for (const n of CATS[c].items) if (n.film === film) n.kind === "person" ? add(n.name, n.url, ROLES[c]) : n.credits.forEach(([name, url], at) => add(name, url, roleOf(c, at)));
+  return [...all.values()].map((p) => ({ ...p, role: p.roles.map((r, i) => (i ? r.toLowerCase() : r)).join(", ") }));
+};
+const songsOf = (film) => CATS[21].items.filter((n) => n.film === film).map((n) => ({ icon: "play_circle", name: n.name, url: n.url, site: "YouTube", role: t("Song", "Canção") }));
+const filmRow = (film) => ({ icon: "movie", name: FILMS[film].title, url: filmUrl(film), site: "IMDb", role: t("Film", "Filme") });
+
+// IMDb's terms ask for written permission before its logo is used in a link, so there is a plain-lettering stand-in.
+const IMDB_LETTERS = "M4.7954 8.2603v7.3636H2.8899V8.2603h1.9055zm6.5367 0v7.3636H9.6707v-4.9704l-.6711 4.9704H7.813l-.6986-4.8618-.0066 4.8618h-1.668V8.2603h2.468c.0748.4476.1492.9694.2307 1.5734l.2712 1.8713.4407-3.4447h2.4817zm2.9772 1.3289c.0742.0404.122.108.1417.2034.0279.0953.0345.3118.0345.6442v2.8548c0 .4881-.0345.7867-.0955.8954-.0609.1152-.2304.1695-.5018.1695V9.5211c.204 0 .3457.0205.4211.0681zm-.0211 6.0347c.4543 0 .8006-.0265 1.0245-.0742.2304-.0477.4204-.1357.5694-.2648.1556-.1218.2642-.298.3251-.5219.0611-.2238.1021-.6648.1021-1.3224v-2.5832c0-.6986-.0271-1.1668-.0742-1.4039-.041-.237-.1431-.4543-.3126-.6437-.1695-.1973-.4198-.3324-.7456-.421-.3191-.0808-.8542-.1285-1.7694-.1285h-1.4244v7.3636h2.3051zm5.14-1.7827c0 .3523-.0199.5762-.0544.6708-.033.0947-.1894.1424-.3046.1424-.1086 0-.19-.0477-.2238-.1351-.041-.0887-.0609-.2986-.0609-.6238v-1.9469c0-.3324.0199-.5423.0543-.6237.0338-.0808.1086-.122.2171-.122.1153 0 .2709.0412.3114.1425.041.0947.0609.2986.0609.6032v1.8926zm-2.4747-5.5809v7.3636h1.7157l.1152-.4675c.1556.1894.3251.3324.5152.4271.1828.0881.4608.1357.678.1357.3047 0 .5629-.0748.7802-.237.2165-.1562.3589-.3462.4198-.5628.0543-.2173.0887-.543.0887-.9841v-2.0675c0-.4409-.0139-.7324-.0344-.8681-.0199-.1357-.0742-.2781-.1695-.4204-.1021-.1425-.2437-.251-.4272-.3325-.1834-.0742-.3999-.1152-.6576-.1152-.2172 0-.4952.0477-.6846.1285-.1835.0887-.353.2238-.5086.4007V8.2603h-1.8309z";
+const imdbMark = () =>
+  S.mark === "logo"
+    ? `<svg class="imdb" viewBox="1 6.4 22 11.1" aria-hidden="true"><rect x="1" y="6.4" width="22" height="11.1" rx="1.6" fill="#f5c518"/><path d="${IMDB_LETTERS}" fill="#000"/></svg>`
+    : `<span class="imdb text" aria-hidden="true">IMDb</span>`;
 
 const PEOPLE = [
   ["Marina", 8, 3, "#7A4FBF"], ["Tobias", 7, 5, "#A8461F"], ["Noor", 7, 2, "#1D7A6B"], ["me", 6, 4, "#2B5FC2"],

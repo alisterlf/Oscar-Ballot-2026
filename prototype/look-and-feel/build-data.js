@@ -16,6 +16,12 @@ const small = (u) => {
   return `${base}QL80_UX${h[0]}_CR${h[1]},${h[2]},${h[3]},${h[4]}_.jpg`;
 };
 const films = {};
+// Original Score credits that are wrong in awards.json, corrected here only.
+const SCORE = {
+  Bugonia: ["Jerskin Fendrix", "https://www.imdb.com/name/nm14930772/"],
+  "One Battle After Another": ["Jonny Greenwood", "https://www.imdb.com/name/nm0339351/"],
+  Sinners: ["Ludwig Göransson", "https://www.imdb.com/name/nm3234869/"],
+};
 const cats = src.map((c, i) => ({
   en: EN[i],
   pt: PT[i],
@@ -23,12 +29,14 @@ const cats = src.map((c, i) => ({
     const own = PEOPLE.has(i) || i === SONG;
     const filmId = n.id === "nm3234869" ? "tt31193180" : n.id;
     const title = fix(own ? n.details[0].name : n.name);
-    const credits = n.details.map((d) => fix(d.name));
+    const people = n.details.map((d) => [fix(d.name), d.url]);
+    if (i === 20 && SCORE[title]) people.splice(0, people.length, SCORE[title]);
+    const credits = people.map((p) => p[0]);
     films[filmId] ??= { title, count: 0, img: null };
     films[filmId].count++;
     if (!PEOPLE.has(i)) films[filmId].img ??= small(n.poster);
     const kind = PEOPLE.has(i) ? "person" : i === SONG ? "song" : "film";
-    return { k: i + "-" + j, name: fix(n.name), kind, url: n.url, credits: own ? [] : n.details.map((d) => [fix(d.name), d.url]), film: filmId, sub: own ? title : credits.slice(0, 2).join(", ") + (credits.length > 2 ? ` +${credits.length - 2}` : ""), img: small(n.poster) };
+    return { k: i + "-" + j, name: fix(n.name), kind, url: n.url, credits: own ? [] : people, film: filmId, sub: own ? title : credits.slice(0, 2).join(", ") + (credits.length > 2 ? ` +${credits.length - 2}` : ""), img: small(n.poster) };
   }),
 }));
 for (const c of cats) for (const n of c.items) films[n.film].img ??= n.img;

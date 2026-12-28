@@ -201,32 +201,43 @@
   flex-direction: column;
   min-width: 0;
 }
+.c-name {
+  cursor: pointer;
+}
 .c-info h2 {
   font-size: 19px;
   line-height: 1.12;
   font-weight: 700;
-}
-.phone .c-info :is(h2, p) > :is(a, button) {
-  display: inline-block;
-  padding: 5px 0;
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-}
-.nw {
-  white-space: nowrap;
 }
 .c-info p {
   font-size: 15px;
   line-height: 1.2;
   color: var(--soft);
 }
-.c-info :is(h2, p) .ms {
-  display: inline-block;
-  font-size: 18px;
-  margin-left: 2px;
-  vertical-align: -3px;
+.phone .c-info p {
+  margin-top: 3px;
+}
+.imdb {
+  display: block;
+  width: 46px;
+  height: 23px;
+}
+/* Same size as the logo, in the app's own type and colors. */
+.imdb.text {
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 800 19px/1 var(--cond);
+  letter-spacing: 0.02em;
+}
+.phone .c-imdb {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  min-width: 62px;
+  height: 44px;
 }
 .c-win.big {
   width: 68px;
@@ -348,6 +359,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 12px;
 }
 .c-sheet h2 {
   font: 800 38px/0.88 var(--cond);
@@ -379,10 +391,11 @@
 }
 .c-sheet li a {
   display: grid;
-  grid-template-columns: 24px 1fr auto 20px;
-  gap: 12px;
+  grid-template-columns: 24px 1fr auto;
+  gap: 14px;
   align-items: center;
-  min-height: 56px;
+  min-height: 60px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 .c-sheet strong {
@@ -393,8 +406,9 @@
   color: var(--soft);
   font-size: 14px;
 }
-.c-sheet li .ms:last-child {
-  font-size: 20px;
+.c-sheet li span:not(.ms, .imdb) {
+  display: grid;
+  gap: 1px;
 }
 .c-cat footer {
   display: grid;
@@ -470,21 +484,34 @@
 .c-films li {
   min-width: 0;
 }
-.c-films a {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 4px;
+.c-films div {
+  position: relative;
+}
+.phone .c-films p {
+  padding: 6px 4px 12px;
   font-size: 13.5px;
   font-weight: 600;
-}
-.c-films a span:not(.ms) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.c-films a .ms {
+.phone .c-films .c-imdb {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 60px;
+  height: 48px;
+  padding-left: 6px;
+  aspect-ratio: auto;
+}
+.c-films .imdb {
+  width: 38px;
+  height: 19px;
+}
+.c-films .imdb.text {
   font-size: 16px;
+  background: #fff;
+  color: #111316;
 }
 .phone .c-films button {
   position: relative;
