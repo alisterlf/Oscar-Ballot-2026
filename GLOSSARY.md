@@ -1,0 +1,65 @@
+# Oscar Ballot
+
+A game where people pick who they think will win each Oscar, and who they are cheering for, then compare results with everyone else and with their own groups.
+
+## Language
+
+**Edition**:
+One year of the Oscars, with its own categories, nominees, results and ballots. Named by the year of its **Ceremony**, so the 2027 Edition is the 99th Academy Awards.
+_Avoid_: Season, year
+
+**Ceremony**:
+The awards show that belongs to an **Edition**. Its scheduled start time sets the **Lock**.
+_Avoid_: Event, show
+
+**Lock**:
+The moment five minutes before the **Ceremony** is scheduled to start, after which nobody can change their **Ballot** for that **Edition**.
+_Avoid_: Deadline, cutoff
+
+**Category**:
+One award given in an **Edition**, such as Best Picture.
+_Avoid_: Award, prize
+
+**Nominee**:
+One entry competing in one **Category**. The same person can be two Nominees in one Category, for two different films.
+_Avoid_: Candidate, contender, film
+
+**Winner**:
+A **Nominee** that received the award in its **Category**. A tie gives a Category more than one Winner.
+_Avoid_: Result
+
+**Ballot** (pt-BR: _Cartela_):
+All of one person's **Predictions** and **Favorites** for one **Edition**. A person has one Ballot per Edition, and it counts in every **Group** they belong to.
+_Avoid_: Card, list, guesses
+
+**Prediction** (pt-BR: _Palpite_):
+The **Nominee** a person thinks will win a **Category**. Correct Predictions are what score points.
+_Avoid_: Guess, vote, bet
+
+**Favorite** (pt-BR: _Torcida_):
+The **Nominee** a person is cheering for in a **Category**, whether or not they think it will win.
+_Avoid_: Vote, wish, cheer
+
+**Pending User**:
+Someone who has signed in but whom the **Admin** has not approved yet. They can fill in a **Ballot**, but only the Admin sees that they exist.
+_Avoid_: Guest, unverified user
+
+**Approved User**:
+Someone the **Admin** has let in, who appears on the **Leaderboards** and can join **Groups** and write **Comments**.
+_Avoid_: Member, active user
+
+**Admin**:
+The person who approves users, enters **Winners** and moderates **Comments**.
+_Avoid_: Owner, moderator
+
+**Group**:
+A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an invite link from the Group's creator.
+_Avoid_: League, pool, team
+
+**Leaderboard**:
+**Approved Users** ranked by correct **Predictions** in an **Edition**, either globally or within one **Group**.
+_Avoid_: Ranking, standings
+
+**Comment**:
+A public remark an **Approved User** leaves on a **Nominee**.
+_Avoid_: Message, chat, reply
