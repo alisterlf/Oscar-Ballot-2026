@@ -1,29 +1,21 @@
+@use '@angular/material' as mat;
+
 :host {
   display: block;
 }
 
 header {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: auto 1fr;
   align-items: start;
   gap: 4px;
-  margin: 0 0 18px -12px;
-}
+  margin: 0 0 18px -8px;
 
-.back {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-
-  svg {
-    width: 26px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-surface),
+    )
+  );
 }
 
 h1 {
@@ -75,52 +67,44 @@ li {
   padding-top: 8px;
 }
 
-button {
-  display: grid;
-  place-content: center;
+mat-button-toggle {
+  @include mat.button-toggle-overrides(
+    (
+      height: 58px,
+      shape: 6px,
+      label-text-size: 13.5px,
+      divider-color: transparent,
+      background-color: var(--mat-sys-surface-container),
+      disabled-state-background-color: var(--mat-sys-surface-container),
+    )
+  );
+
+  &.favorite {
+    @include mat.button-toggle-overrides(
+      (
+        selected-state-background-color: var(--favorite),
+        selected-state-text-color: var(--on-favorite),
+        disabled-selected-state-background-color: var(--favorite),
+        disabled-selected-state-text-color: var(--on-favorite),
+      )
+    );
+  }
+}
+
+.label {
+  display: inline-grid;
   justify-items: center;
   gap: 2px;
-  min-height: 60px;
-  padding: 4px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--mat-sys-surface-container);
-  color: inherit;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
+  line-height: 1.2;
 
   app-pick-mark {
     width: 28px;
     height: 28px;
   }
+}
 
-  &.favorite app-pick-mark {
-    color: var(--favorite);
-  }
-
-  &[aria-pressed='true'] {
-    background: var(--mat-sys-primary);
-    color: var(--mat-sys-on-primary);
-  }
-
-  &.favorite[aria-pressed='true'] {
-    background: var(--favorite);
-    color: var(--on-favorite);
-
-    app-pick-mark {
-      color: inherit;
-    }
-  }
-
-  &:disabled {
-    cursor: default;
-
-    &:not([aria-pressed='true']) {
-      opacity: 0.45;
-    }
-  }
+.heart {
+  color: var(--favorite);
 }
 
 .bar {

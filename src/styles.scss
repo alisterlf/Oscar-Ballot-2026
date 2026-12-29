@@ -40,6 +40,26 @@
     )
   );
 
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--mat-sys-on-surface),
+    )
+  );
+
+  /* A button that stays on fills in, as the filled buttons do. */
+  @include mat.button-toggle-overrides(
+    (
+      height: 42px,
+      label-text-size: 16px,
+      label-text-weight: 700,
+      label-text-tracking: 0,
+      selected-state-background-color: var(--mat-sys-primary),
+      selected-state-text-color: var(--mat-sys-on-primary),
+      disabled-selected-state-background-color: var(--mat-sys-primary),
+      disabled-selected-state-text-color: var(--mat-sys-on-primary),
+    )
+  );
+
   @include mat.dialog-overrides(
     (
       container-color: var(--mat-sys-surface-container),
@@ -54,6 +74,15 @@
       supporting-text-size: 17px,
       supporting-text-line-height: 1.4,
       supporting-text-tracking: 0,
+    )
+  );
+}
+
+/* Here the ring is inside the button, so it takes the color of the text. */
+mat-button-toggle {
+  @include mat.strong-focus-indicators(
+    (
+      border-color: currentColor,
     )
   );
 }

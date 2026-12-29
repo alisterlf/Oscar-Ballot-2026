@@ -161,6 +161,19 @@ describe('a Category', () => {
     expect(page.querySelector('.mine')!.textContent).toContain('Sem escolha');
   });
 
+  it('shows the last saved pick again when the new one is not saved, and says so', async () => {
+    const { button, isOn, settle, page, database } = await openSound(TOMORROW(), { predictions: { sound: 'sound-f1' }, favorites: {} });
+    database.answer = () => Promise.reject(new Error('offline'));
+    button('Vai ganhar: Sirât').click();
+    await vi.waitFor(() => expect(page.textContent).toContain('Essa escolha não foi salva'));
+    await settle();
+    expect(isOn('Vai ganhar: Sirât')).toBe(false);
+    expect(isOn('Vai ganhar: F1: O Filme')).toBe(true);
+    button('Vai ganhar: F1: O Filme').click();
+    await settle();
+    expect(isOn('Vai ganhar: F1: O Filme')).toBe(true);
+  });
+
   it('cannot be changed after the Lock, and still shows the picks', async () => {
     const { button, isOn, page, store, database } = await openSound(YESTERDAY(), { predictions: { sound: 'sound-f1' }, favorites: {} });
     expect(isOn('Vai ganhar: F1: O Filme')).toBe(true);

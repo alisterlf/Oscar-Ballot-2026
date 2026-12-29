@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { MatButtonToggle } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../language/language-service';
@@ -12,7 +13,7 @@ import { BallotStore } from './ballot-store';
 /** Every Category, with the two picks side by side. */
 @Component({
   selector: 'app-ballot-wall',
-  imports: [PickMark, Poster, RouterLink, TranslatePipe],
+  imports: [MatButtonToggle, PickMark, Poster, RouterLink, TranslatePipe],
   templateUrl: './ballot-wall.html',
   styleUrl: './ballot-wall.scss',
 })
