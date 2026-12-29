@@ -38,3 +38,27 @@ export async function enterCeremony(page: Page, edition: string, ceremonyAt: str
   });
   expect(response.ok()).toBe(true);
 }
+
+/** Makes the saved sign-in look an hour old, so the app has to renew it before using it. */
+export async function expireSignIn(page: Page): Promise<void> {
+  const expired = await page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const opening = indexedDB.open('firebaseLocalStorageDb');
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const store = opening.result.transaction('firebaseLocalStorage', 'readwrite').objectStore('firebaseLocalStorage');
+          const reading = store.getAll();
+          reading.onsuccess = () => {
+            const signIns = reading.result.filter(({ value }) => value?.stsTokenManager);
+            for (const signIn of signIns) {
+              signIn.value.stsTokenManager.expirationTime = 0;
+              store.put(signIn);
+            }
+            store.transaction.oncomplete = () => resolve(signIns.length);
+          };
+        };
+      }),
+  );
+  expect(expired).toBeGreaterThan(0);
+}

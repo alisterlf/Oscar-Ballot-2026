@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { enterCeremony, hasSignInRecord, newPerson, signInWithGoogle } from './people';
+import { enterCeremony, expireSignIn, hasSignInRecord, newPerson, signInWithGoogle } from './people';
 
 test('a person signs in, joins and sees when the Ceremony is', async ({ page }) => {
   await enterCeremony(page, '2027', '2027-03-14T23:00:00Z');
@@ -50,4 +50,37 @@ test('the language a person chose follows them to another phone', async ({ page,
   await otherPhone.getByRole('button', { name: 'Fazer login com o Google' }).click();
   await (await opening).getByText(bia.email).click();
   await expect(otherPhone.getByText('Hi, Bia')).toBeVisible();
+});
+
+test('joining without a connection says so, and works once it is back', async ({ page, context }) => {
+  await page.goto('/');
+  await signInWithGoogle(page, newPerson('Duda'));
+  await expect(page.getByRole('heading', { name: 'Antes de participar' })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Aceitar e participar' }).click();
+  await expect(page.getByText('Não deu certo. Confira sua conexão e tente de novo.')).toBeVisible({ timeout: 15_000 });
+
+  await context.setOffline(false);
+  await page.getByRole('button', { name: 'Aceitar e participar' }).click();
+  await expect(page.getByText('Oi, Duda')).toBeVisible();
+});
+
+test('opening the app without a connection, long after signing in, says so', async ({ page, context }) => {
+  await page.goto('/');
+  await signInWithGoogle(page, newPerson('Enzo'));
+  await page.getByRole('button', { name: 'Aceitar e participar' }).click();
+  await expect(page.getByText('Oi, Enzo')).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await expect(page.getByText('Oi, Enzo')).toBeVisible();
+  await expireSignIn(page);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText('O app não abriu.')).toBeVisible({ timeout: 15_000 });
+
+  await context.setOffline(false);
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(page.getByText('Oi, Enzo')).toBeVisible();
 });
