@@ -1,4 +1,4 @@
-# Oscar Ballot
+# Awards Ballot
 
 A game where people pick who they think will win each Oscar, and who they are cheering for, then compare results with everyone else and with their own groups.
 
