@@ -1,9 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { expect, type Page, test } from '@playwright/test';
 import { openDatabase } from '../../load/database';
-import { enterCeremony, join, makeAdmin, newPerson, saveBallot, slowly } from './people';
+import { join, makeAdmin, newPerson, saveBallot, slowly } from './people';
 
-const HOUR = 60 * 60 * 1000;
-const [PAST, FUTURE] = [new Date(Date.now() - HOUR).toISOString(), '2040-01-16T23:00:00Z'];
 const database = openDatabase('demo-awards-ballot');
 const read = async (path: string) => (await database.doc(`editions/2026/${path}`).get()).data();
 
@@ -23,10 +22,16 @@ async function choose(page: Page, category: RegExp, winner: string): Promise<voi
 const send = (page: Page) => page.getByRole('button', { name: 'Enviar já' }).click();
 const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 
-test.afterAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  await enterCeremony(page, '2026', FUTURE);
-  await page.close();
+/** The owner's own command, to enter Winners before the Ceremony and erase them afterwards. */
+const tryWinners = (step: 'start' | 'finish') =>
+  execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'load/try-winners.ts', 'demo-awards-ballot', '2026', step], {
+    encoding: 'utf8',
+    timeout: 15_000,
+  });
+
+// The tests after this one need the picks of 2026 open.
+test.afterAll(async () => {
+  if ('ceremonyBefore' in (await database.doc('editions/2026').get()).data()!) tryWinners('finish');
   await database.terminate();
 });
 
@@ -57,7 +62,9 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
   // While people can still pick, nobody can enter a Winner.
   await page.goto('/admin/winners');
   await expect(page.getByText('depois que os palpites fecharem')).toBeVisible();
-  await enterCeremony(page, '2026', PAST);
+  // Nothing to erase yet, so it refuses.
+  expect(() => tryWinners('finish')).toThrow();
+  tryWinners('start');
   for (const phone of [page, biasPhone]) await phone.goto('/admin/winners');
   await Promise.all([choose(page, /^Som/, 'Pecadores'), choose(biasPhone, /^Elenco/, 'Hamnet')]);
   await Promise.all([send(page), send(biasPhone)]);
@@ -124,5 +131,11 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
     await expect(biasPhone.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
     expect(await pointsOf(biaId, caioId)).toEqual({});
     expect(await read(`places/${biaId}`)).toBeUndefined();
+  });
+
+  await test.step('the owner erases the Winners, and picks are open again', async () => {
+    expect(tryWinners('finish')).toContain('2040-01-16T23:00:00.000Z');
+    expect(Object.keys((await database.doc('editions/2026').get()).data()!)).not.toContain('announcements');
+    for (const part of ['leaderboards/everyone', 'counts/latest']) expect(await read(part)).toBeUndefined();
   });
 });

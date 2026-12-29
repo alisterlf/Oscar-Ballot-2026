@@ -11,6 +11,7 @@
     "test:app": "npm run build --prefix functions && firebase emulators:exec --log-verbosity QUIET --only auth,firestore,functions,storage,hosting --project demo-awards-ballot \"playwright test\"",
     "load": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-nominees.ts",
     "load:images": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-images.ts",
+    "try-winners": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/try-winners.ts",
     "emulators": "firebase emulators:start --project demo-awards-ballot"
   },
   "private": true,

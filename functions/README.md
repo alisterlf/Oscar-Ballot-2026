@@ -59,6 +59,20 @@ The rules for the points are in [scoring.ts](../scoring/scoring.ts), and [points
 - **`latest` is in each Leaderboard,** so the card with the last Winner always matches the points below it. The Edition can have a Winner a moment before the Leaderboards do.
 - **If the count fails,** the Winner is already saved, and the phone offers to count again.
 
+**How long it takes,** from the request to the saved Leaderboards, measured on 2026-12-29 against the database of the test project, from a home connection: 0.3 to 0.5 seconds with 100 Ballots, and 2.8 to 5.4 seconds with 3,000 Ballots and 630 Groups.
+
+### Trying it before the Ceremony
+
+For the owner. In the folder of this repo, in PowerShell:
+
+```
+gcloud.cmd auth application-default login
+npm.cmd run try-winners -- alister-ballot 2026 start
+npm.cmd run try-winners -- alister-ballot 2026 finish
+```
+
+The first one closes the picks of that Edition for everyone. The second one erases its Winners and Leaderboards, and opens the picks again until the same Ceremony time as before. It refuses to erase Winners that were entered without `start`.
+
 ## Adding a function
 
 1. Make a folder in `src/` for the subject. Keep the rules in a file that knows nothing about Google, as in [accounts.ts](src/accounts/accounts.ts), and Google in another one.
