@@ -60,7 +60,7 @@ async function prepare() {
   const fonts = performance.now() - t0;
   const made = {};
   for (const pic of ["shared", "results"]) {
-    made[pic] = await drawPicture(pic);
+    made[pic] = await drawPicture(pic, pic === "results" ? 2 : 1); // the ballot stays small, to compare
     pictures[pic] = { file: made[pic].file, url: URL.createObjectURL(made[pic].file) };
     document.querySelectorAll(`img[data-pic="${pic}"]`).forEach((img) => (img.src = pictures[pic].url));
   }
@@ -112,7 +112,7 @@ const CHECKS = [
   { id: "marks", title: "Texto do resultado", button: "Texto", hint: "Com certo e errado em cada Categoria.", ask: ["✅ e ❌ aparecem?"], run: () => share({ text: textOf("full", true) }) },
   { id: "link", title: "Link", button: "Link", hint: "Espere a prévia aparecer antes de mandar. Depois veja na conversa.", ask: ["Mostrou a figura?", "Mostrou o título?", "Figura grande, na largura da mensagem?", "Dá para ler AWARDS BALLOT inteiro na figura?"], run: () => share({ url: link() }) },
   { id: "both", title: "Imagem e texto juntos", button: "Imagem + texto", hint: "O teste que explica por que são três botões. Basta uma vez por celular.", ask: ["Chegou a imagem?", "Chegou o texto?"], run: () => share({ files: [pictures.shared.file], text: textOf("short") }) },
-  { id: "late", title: "Desenhar só depois do toque", button: "Imagem, desenhada agora", hint: "O contrário do combinado, para saber se o celular recusa. Pode cancelar o envio.", ask: [], run: async () => { const p = await drawPicture("shared"); const said = await share({ files: [p.file] }); return `${said}, desenhada em ${Math.round(p.draw + p.png)} ms`; } },
+  { id: "late", title: "Desenhar só depois do toque", button: "Imagem, desenhada agora", hint: "O contrário do combinado, para saber se o celular recusa. Pode cancelar o envio.", ask: [], run: async () => { const p = await drawPicture("shared", 2); const said = await share({ files: [p.file] }); return `${said}, desenhada em ${Math.round(p.draw + p.png)} ms`; } },
   { id: "none", title: "Sem compartilhar", button: ["Imagem", "Texto", "Link"], hint: "O que cada botão faz onde não dá para compartilhar, como em alguns navegadores de computador.", ask: ["A imagem foi baixada?", "Texto e link foram copiados?"], run: (n) => share([{ files: [pictures.shared.file] }, { text: textOf("full") }, { url: link() }][n], true) },
   ...[1.5, 2].map((k) => ({ id: "big" + k, title: `Imagem maior, ${1080 * k} × ${1920 * k}`, button: "Imagem", hint: "Mande uma vez normal e, se o WhatsApp mostrar HD na tela de envio, outra vez com HD. Compare as duas abertas, com zoom.", ask: ["Apareceu a opção HD?", "Nítida, sem HD?", "Nítida, com HD?"], run: () => share({ files: [pictures[k].file] }) })),
 ];
