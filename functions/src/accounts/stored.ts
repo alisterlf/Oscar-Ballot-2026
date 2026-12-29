@@ -15,8 +15,9 @@ type Erase = (database: Firestore, id: string) => Promise<unknown>;
  */
 export const STORED: Record<string, Erase | 'nothing about people'> = {
   editions: 'nothing about people',
-  'editions/ballots': (database, id) => eraseInEveryEdition(database, 'ballots', id),
-  'editions/progress': (database, id) => eraseInEveryEdition(database, 'progress', id),
+  'editions/ballots': eraseInEditions('ballots'),
+  'editions/progress': eraseInEditions('progress'),
+  'editions/watched': eraseInEditions('watched'),
   nominees: 'nothing about people',
   images: 'nothing about people',
   cards: (database, id) => database.doc(`cards/${id}`).delete(),
@@ -25,9 +26,12 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   users: (database, id) => database.recursiveDelete(database.doc(`users/${id}`)),
 };
 
-async function eraseInEveryEdition(database: Firestore, collection: string, id: string): Promise<void> {
-  const editions = await database.collection('editions').listDocuments();
-  await Promise.all(editions.map((edition) => edition.collection(collection).doc(id).delete()));
+/** For what each person has one of in every Edition, under their own id. */
+function eraseInEditions(collection: string): Erase {
+  return async (database, id) => {
+    const editions = await database.collection('editions').listDocuments();
+    await Promise.all(editions.map((edition) => edition.collection(collection).doc(id).delete()));
+  };
 }
 
 export async function eraseData(database: Firestore, id: string): Promise<void> {

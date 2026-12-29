@@ -1,0 +1,48 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  background: var(--mat-sys-surface-container);
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+a {
+  @include mat.button-overrides(
+    (
+      text-container-height: 56px,
+      text-container-shape: 12px,
+      text-horizontal-padding: 0,
+      text-label-text-color: var(--mat-sys-on-surface-variant),
+      text-label-text-size: 12.5px,
+      text-label-text-tracking: 0,
+      text-label-text-weight: 600,
+    )
+  );
+
+  &[aria-current] {
+    @include mat.button-overrides(
+      (
+        text-label-text-color: var(--mat-sys-primary),
+        text-label-text-weight: 800,
+      )
+    );
+  }
+}
+
+svg {
+  display: block;
+  width: 24px;
+  margin: 0 auto 3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

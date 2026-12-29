@@ -47,6 +47,14 @@ service cloud.firestore {
         && picks.values().join('').size() <= 3000;
     }
 
+    // Film ids. As with the picks, this only keeps them small.
+    function validWatched(films) {
+      return films is map
+        && films.size() <= 100
+        && films.keys().join('').size() <= 5000
+        && films.values().hasOnly([true]);
+    }
+
     match /editions/{edition} {
       allow get: if signedIn();
 
@@ -73,6 +81,17 @@ service cloud.firestore {
           && request.resource.data.filled is int
           && request.resource.data.filled >= 0
           && request.resource.data.filled <= 30;
+      }
+
+      // The Lock does not affect these, so a mark that waited for a connection is never too late.
+      match /watched/{id} {
+        allow get: if isMe(id);
+
+        allow create, update: if isMe(id)
+          && hasJoined(id)
+          && exists(/databases/$(database)/documents/editions/$(edition))
+          && request.resource.data.keys().hasOnly(['films'])
+          && validWatched(request.resource.data.get('films', {}));
       }
     }
 

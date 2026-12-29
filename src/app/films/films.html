@@ -1,0 +1,28 @@
+<h1>
+  <strong>{{ count() }}/{{ films().length }}</strong>
+  <span>{{ 'films.about' | translate }}</span>
+</h1>
+
+<ul>
+  @for (film of films(); track film.id) {
+    @let isWatched = watched.films().has(film.id);
+    <li>
+      <button
+        matButton="filled"
+        type="button"
+        [attr.aria-pressed]="isWatched"
+        [attr.aria-label]="('films.watched' | translate) + ': ' + film.title"
+        (click)="watched.mark(film.id, !isWatched)"
+      >
+        <app-poster [poster]="film.poster" />
+        <span class="mark">
+          @if (isWatched) {
+            <app-eye />
+          }
+          {{ (isWatched ? 'films.watched' : 'films.notYet') | translate }}
+        </span>
+      </button>
+      <p>{{ film.title }}</p>
+    </li>
+  }
+</ul>

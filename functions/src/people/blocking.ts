@@ -20,6 +20,7 @@ export const BLOCKING: Record<string, Change | `Nothing: ${string}` | `In people
   editions: 'Nothing: it is not about people',
   'editions/ballots': 'Nothing: only they and the Admin see it, and they can go on filling it in',
   'editions/progress': 'Nothing: only they and the Admin see it',
+  'editions/watched': 'Nothing: only they see it',
   nominees: 'Nothing: it is not about people',
   images: 'Nothing: it is not about people',
 };

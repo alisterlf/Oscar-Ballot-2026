@@ -25,6 +25,13 @@ h1 {
   outline: none;
 }
 
+/* This and the marks can arrive after the rest, and nothing should move then. */
+app-watched-count {
+  grid-column: 2;
+  min-height: 21px;
+  font-size: 15px;
+}
+
 ul {
   display: grid;
   gap: 24px;
@@ -59,10 +66,16 @@ li {
   }
 }
 
-.links {
-  align-self: start;
-  margin-top: 8px;
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  min-height: 40px;
+  margin-top: 4px;
+}
 
+.links {
   @include mat.button-overrides(
     (
       outlined-container-height: 32px,
@@ -125,6 +138,7 @@ mat-button-toggle {
 .bar {
   position: sticky;
   bottom: 0;
+  /* Material's buttons have a layer of their own. */
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
