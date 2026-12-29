@@ -14,6 +14,10 @@ type Erase = (database: Firestore, id: string) => Promise<unknown>;
  */
 export const STORED: Record<string, Erase | 'nothing about people'> = {
   editions: 'nothing about people',
+  'editions/ballots': async (database, id) => {
+    const editions = await database.collection('editions').listDocuments();
+    await Promise.all(editions.map((edition) => edition.collection('ballots').doc(id).delete()));
+  },
   nominees: 'nothing about people',
   images: 'nothing about people',
 
@@ -22,7 +26,7 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
 };
 
 export async function eraseData(database: Firestore, id: string): Promise<void> {
-  for (const erase of Object.values(STORED)) {
-    if (erase !== 'nothing about people') await erase(database, id);
-  }
+  const steps = Object.values(STORED).filter((erase) => erase !== 'nothing about people');
+  // Twice, because another phone of theirs can save something until the Profile is gone.
+  for (const erase of [...steps, ...steps]) await erase(database, id);
 }

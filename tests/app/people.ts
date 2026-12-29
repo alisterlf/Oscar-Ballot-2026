@@ -117,6 +117,19 @@ export async function saveProfile(page: Page, id: string): Promise<void> {
   expect(response.ok()).toBe(true);
 }
 
+/** As if the person had picked something in the Edition. */
+export async function saveBallot(page: Page, edition: string, id: string): Promise<void> {
+  const response = await page.request.patch(`${DATABASE}/editions/${edition}/ballots/${id}`, {
+    headers: asOwner,
+    data: { fields: { predictions: { mapValue: { fields: { sound: { stringValue: 'sound-sinners' } } } } } },
+  });
+  expect(response.ok()).toBe(true);
+}
+
+export async function hasBallot(page: Page, edition: string, id: string): Promise<boolean> {
+  return exists(page, `${DATABASE}/editions/${edition}/ballots/${id}`);
+}
+
 export async function hasProfile(page: Page, id: string): Promise<boolean> {
   return exists(page, `${DATABASE}/users/${id}`);
 }
