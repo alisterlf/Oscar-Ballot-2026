@@ -1,13 +1,14 @@
 import { expect, type Page, test } from '@playwright/test';
 import { approve, join, makeTrial, newPerson, runCheck, slowly } from './people';
 
-/** Picks in the open Category, and waits until the database has the last one, because the screen shows it before that. */
-async function pick(page: Page, ...names: string[]): Promise<void> {
-  const button = (name: string) => page.getByRole('button', { name, exact: true });
-  for (const name of names) await button(name).click();
+/** Picks in the open Category until the database has it. The screen shows it before that, and a reload can cut the saving short. */
+async function pick(page: Page, name: string): Promise<void> {
+  const button = page.getByRole('button', { name, exact: true });
   await expect(async () => {
+    if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
+    await page.waitForTimeout(500);
     await page.reload();
-    await expect(button(names.at(-1)!)).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
+    await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 3000 });
   }).toPass();
 }
 
@@ -23,9 +24,9 @@ test('after the Lock, Approved Users open, compare and count the Ballots, and a 
 
   makeTrial(30);
   for (const phone of [page, biasPhone, caiosPhone]) await phone.goto('/category/sound?edition=trial');
-  await pick(page, 'Vai ganhar: Pecadores', 'Torcida: Sirât');
-  await pick(biasPhone, 'Vai ganhar: Pecadores', 'Torcida: Pecadores');
-  await pick(caiosPhone, 'Vai ganhar: Pecadores');
+  for (const phone of [page, biasPhone, caiosPhone]) await pick(phone, 'Vai ganhar: Pecadores');
+  await pick(page, 'Torcida: Sirât');
+  await pick(biasPhone, 'Torcida: Pecadores');
 
   const refused = 'Você não pode ver esta cartela agora.';
   await page.goto(`/ballots/${biaId}`);
