@@ -32,7 +32,8 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await row(bia).click();
   await row(caio).click();
   await tap('Aprovar (2)');
-  await expect(row(bia)).toBeHidden(slowly);
+  await finished(page);
+  await expect(row(bia)).toBeHidden();
   expect([await hasCard(page, biaId), await hasCard(page, caioId)]).toEqual([true, true]);
   await says(biasPhone, 'Sua entrada foi aprovada');
 
@@ -40,7 +41,8 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await row(bia).click();
   await tap('Bloquear');
   await page.getByRole('dialog', { name: 'Bloquear Bia?' }).getByRole('button', { name: 'Bloquear' }).click();
-  await expect(row(bia)).toBeHidden(slowly);
+  await finished(page);
+  await expect(row(bia)).toBeHidden();
   expect([await hasCard(page, biaId), await hasCard(page, caioId)]).toEqual([false, true]);
   await says(biasPhone, 'Você não participa com as outras pessoas');
   await expect(biasPhone.getByRole('button', { name: 'Ver só as 23 que faltam' })).toBeVisible();
@@ -48,9 +50,13 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await page.getByRole('tab', { name: 'Bloqueadas' }).click();
   await row(bia).click();
   await tap('Desbloquear (1)');
-  await expect(row(bia)).toBeHidden(slowly);
+  await finished(page);
+  await expect(row(bia)).toBeHidden();
   expect(await hasCard(page, biaId)).toBe(true);
 });
+
+/** The server answered. The list itself does not tell, because it also hides behind the open dialog. */
+const finished = (page: Page) => expect(page.getByText('Pronto', { exact: true })).toBeVisible(slowly);
 
 /** The phone asks again when the person comes back to the app. */
 async function says(phone: Page, text: string): Promise<void> {
