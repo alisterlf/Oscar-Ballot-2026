@@ -1,0 +1,23 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/** The whole app, as it is published, against the local test database and a fake Google sign-in. */
+export default defineConfig({
+  testDir: 'tests/app',
+  fullyParallel: true,
+  forbidOnly: !!process.env['CI'],
+  reporter: process.env['CI'] ? [['github'], ['list']] : 'list',
+  timeout: 20_000,
+  use: {
+    ...devices['Pixel 7'],
+    channel: 'chrome',
+    baseURL: 'http://127.0.0.1:5000',
+    locale: 'pt-BR',
+    timezoneId: 'America/Sao_Paulo',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'app', testIgnore: /new-version/ },
+    // Changes the published files, so nothing else can run at the same time.
+    { name: 'new-version', testMatch: /new-version/, dependencies: ['app'] },
+  ],
+});

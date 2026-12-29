@@ -1,0 +1,143 @@
+{
+  "app": {
+    "subtitle": "Palpites para o Oscar",
+    "privacy": "Privacidade",
+    "notAffiliated": "Sem vínculo com a Academia de Artes e Ciências Cinematográficas."
+  },
+  "settings": {
+    "open": "Idioma, tema e conta",
+    "system": "Igual ao celular",
+    "light": "Claro",
+    "dark": "Escuro",
+    "signOut": "Sair"
+  },
+  "update": {
+    "ready": "Nova versão pronta",
+    "button": "Atualizar"
+  },
+  "start": {
+    "loading": "Abrindo…",
+    "failed": "O app não abriu. Confira sua conexão e tente de novo.",
+    "retry": "Tentar de novo"
+  },
+  "signIn": {
+    "about": "Um jogo gratuito entre amigos e família. Em cada categoria do Oscar, você faz duas escolhas:",
+    "prediction": "Vai ganhar",
+    "predictionAbout": "Quem você acha que leva o prêmio. Cada acerto vale um ponto.",
+    "favorite": "Torcida",
+    "favoriteAbout": "Quem você quer que ganhe, com ou sem chance. Desempata.",
+    "notice": "Ao entrar, seu nome, e-mail e foto do Google ficam guardados.",
+    "noticeLink": "Veja o que fazemos com seus dados",
+    "button": "Fazer login com o Google",
+    "failed": "O login não terminou. Se o navegador bloqueou uma janela, permita e tente de novo.",
+    "declined": "Você não entrou no jogo, e seu registro de login foi apagado."
+  },
+  "join": {
+    "title": "Antes de participar",
+    "name": "Seu nome no app",
+    "nameHint": "Até 30 caracteres",
+    "nameError": "Digite um nome com até 30 caracteres",
+    "seen": "O que as outras pessoas veem",
+    "seenProfile": "Depois da sua aprovação, as outras pessoas aprovadas veem seu nome, sua foto do Google e seus comentários.",
+    "seenBallot": "Depois que os palpites fecham, cinco minutos antes da cerimônia, elas veem sua cartela.",
+    "seenAdmin": "Quem cuida do app pode ver sua cartela antes disso, e também joga.",
+    "underAge": "Tem menos de 18 anos? Peça antes a um dos pais ou responsável.",
+    "agree": "Aceitar e participar",
+    "decline": "Não participar",
+    "declineAbout": "Se você não participar, seu registro de login é apagado.",
+    "failed": "Não deu certo. Confira sua conexão e tente de novo."
+  },
+  "home": {
+    "hello": "Oi, {{name}}",
+    "ceremony": "Oscar 2027",
+    "noDate": "A data ainda não foi cadastrada.",
+    "soon": "Tudo certo com seu cadastro. As cartelas abrem aqui em breve."
+  },
+  "privacy": {
+    "title": "Privacidade",
+    "updated": "Última mudança em 29 de dezembro de 2026",
+    "back": "Voltar ao app",
+    "sections": [
+      {
+        "title": "Quem cuida do app",
+        "text": ["Álister Lopes Ferreira, no Brasil, mantém o Awards Ballot como um app gratuito para amigos e família.", "Dúvidas e pedidos: ballot.app@alister.dev."]
+      },
+      {
+        "title": "O app ainda está sendo construído",
+        "text": [
+          "Hoje dá para entrar, escolher um nome e ver a data da cerimônia. Cartelas, filmes vistos, grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
+          "Se algo importante mudar aqui, o app avisa na próxima vez que você abrir."
+        ]
+      },
+      {
+        "title": "O que guardamos, e para quê",
+        "text": [
+          "Da sua conta Google: seu nome, e-mail e foto, para fazer seu login e saber quem você é.",
+          "Seu perfil: o nome que você escolheu, sua foto, seu idioma, o dia em que entrou e se sua entrada foi aprovada.",
+          "O que você faz no app: sua cartela, os filmes que marcou como vistos, seus grupos, seus comentários e os comentários que denunciou. Se você ligar os lembretes, guardamos também o endereço que seu celular nos dá para enviá-los.",
+          "No seu próprio aparelho: seu idioma, seu tema e seu login."
+        ]
+      },
+      {
+        "title": "Quem vê o quê",
+        "text": [
+          "Até sua aprovação, só quem cuida do app sabe que você existe, e você não vê nada sobre as outras pessoas.",
+          "As pessoas aprovadas veem seu nome, sua foto e seus comentários. Elas veem sua cartela depois que os palpites fecham, cinco minutos antes da cerimônia. Se você criar um link para sua cartela, as pessoas aprovadas que tiverem o link podem ver a cartela antes disso.",
+          "As pessoas dos seus grupos veem quantas categorias você já preencheu.",
+          "Só você vê os filmes que marcou como vistos.",
+          "Imagens e textos que você compartilhar a partir do app podem chegar a qualquer pessoa, e não dá para recolher."
+        ]
+      },
+      {
+        "title": "O que quem cuida do app vê",
+        "text": [
+          "Seu e-mail, o dia em que você se cadastrou, quantas categorias preencheu, o convite de grupo que trouxe você, sua cartela a qualquer momento e os comentários que você denunciou. Essa pessoa também joga."
+        ]
+      },
+      {
+        "title": "Onde ficam seus dados",
+        "text": [
+          "O banco de dados do app fica em São Paulo, no Brasil, em servidores do Google.",
+          "Seus dados de login (nome, e-mail, foto e dados técnicos, como seu endereço de internet) ficam com o Google nos Estados Unidos, só para fazer seu login, enquanto você tiver conta. Depois que você sai, o Google pode levar até 180 dias para apagá-los. O contrato do Google para esse serviço inclui as cláusulas-padrão de transferência de dados aprovadas no Brasil."
+        ]
+      },
+      {
+        "title": "Outras empresas",
+        "text": [
+          "As fotos de perfil vêm do Google. Os cartazes dos filmes podem vir do TMDB, um banco de dados de filmes. Cada um deles recebe então seu endereço de internet.",
+          "Não há anúncios, análise de uso nem rastreadores. Não vendemos nem entregamos seus dados a ninguém."
+        ]
+      },
+      {
+        "title": "Por quanto tempo guardamos",
+        "text": [
+          "Se você fizer login e não terminar o cadastro: 7 dias.",
+          "Se sua entrada não for aprovada, ou for bloqueada: até 30 dias depois da cerimônia, ou 30 dias depois do cadastro ou do bloqueio, se isso for mais tarde.",
+          "Se sua entrada for aprovada e você ficar fora de duas edições seguidas: até depois da segunda cerimônia. Aí apagamos sua conta, sem aviso.",
+          "Cópias diárias de segurança: 7 dias. Se o app precisar parar, a última cópia fica até ele voltar, por no máximo 30 dias."
+        ]
+      },
+      {
+        "title": "Ver, corrigir e apagar seus dados",
+        "text": [
+          "Escreva para ballot.app@alister.dev para ver, corrigir ou apagar seus dados. Respondemos em até 15 dias. O app também vai ter um botão que apaga sua conta na hora.",
+          "Apagar remove seu perfil, cartelas, filmes vistos, comentários, denúncias, participação em grupos e lugares nas classificações. Totais sem nome continuam. Imagens que você já compartilhou ficam com quem as tem."
+        ]
+      },
+      {
+        "title": "Sua cartela pode se perder",
+        "text": ["O app tem um limite de gastos. Se ele for atingido, o app para, e cartelas e outros dados podem se perder para sempre."]
+      },
+      {
+        "title": "Menores de 18 anos",
+        "text": [
+          "Peça a um dos pais ou responsável antes de participar. Antes de aprovar alguém com menos de 18 anos, quem cuida do app fala com um dos pais ou responsável. O app não pergunta nem guarda sua idade."
+        ]
+      },
+      {
+        "title": "Sem vínculo com a Academia",
+        "text": ["O Awards Ballot não tem ligação com a Academia de Artes e Ciências Cinematográficas. Oscar e Academy Awards são marcas dela."]
+      }
+    ]
+  }
+}

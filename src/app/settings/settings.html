@@ -1,0 +1,33 @@
+<button matIconButton type="button" [matMenuTriggerFor]="menu" [attr.aria-label]="'settings.open' | translate">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+    <circle cx="16" cy="7" r="2.5" />
+    <circle cx="8" cy="17" r="2.5" />
+  </svg>
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before">
+  @for (option of languages; track option.id) {
+    <button mat-menu-item role="menuitemradio" [attr.aria-checked]="language.current() === option.id" [attr.lang]="option.id" (click)="session.chooseLanguage(option.id)">
+      <svg matMenuItemIcon class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      {{ option.name }}
+    </button>
+  }
+  <mat-divider />
+  <button mat-menu-item role="menuitemradio" [attr.aria-checked]="theme.current() === 'system'" (click)="theme.choose('system')">
+    <svg matMenuItemIcon class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    {{ 'settings.system' | translate }}
+  </button>
+  <button mat-menu-item role="menuitemradio" [attr.aria-checked]="theme.current() === 'light'" (click)="theme.choose('light')">
+    <svg matMenuItemIcon class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    {{ 'settings.light' | translate }}
+  </button>
+  <button mat-menu-item role="menuitemradio" [attr.aria-checked]="theme.current() === 'dark'" (click)="theme.choose('dark')">
+    <svg matMenuItemIcon class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    {{ 'settings.dark' | translate }}
+  </button>
+  @if (signedIn()) {
+    <mat-divider />
+    <button mat-menu-item (click)="session.signOut()">{{ 'settings.signOut' | translate }}</button>
+  }
+</mat-menu>

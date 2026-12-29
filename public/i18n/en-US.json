@@ -1,0 +1,143 @@
+{
+  "app": {
+    "subtitle": "Predict the Oscar winners",
+    "privacy": "Privacy",
+    "notAffiliated": "Not affiliated with the Academy of Motion Picture Arts and Sciences."
+  },
+  "settings": {
+    "open": "Language, theme and account",
+    "system": "Same as the phone",
+    "light": "Light",
+    "dark": "Dark",
+    "signOut": "Sign out"
+  },
+  "update": {
+    "ready": "New version ready",
+    "button": "Update"
+  },
+  "start": {
+    "loading": "Opening…",
+    "failed": "The app couldn't open. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "signIn": {
+    "about": "A free game for friends and family. For each Oscar category, make two picks:",
+    "prediction": "Will win",
+    "predictionAbout": "Who you think takes the award. Each one you get right is a point.",
+    "favorite": "Cheering",
+    "favoriteAbout": "Who you want to win, whatever the odds. It breaks ties.",
+    "notice": "Signing in saves your Google name, email and photo.",
+    "noticeLink": "See what we do with your data",
+    "button": "Sign in with Google",
+    "failed": "The sign-in didn't finish. If your browser blocked a window, allow it and try again.",
+    "declined": "You didn't join, and your sign-in record was erased."
+  },
+  "join": {
+    "title": "Before you join",
+    "name": "Your name in the app",
+    "nameHint": "Up to 30 characters",
+    "nameError": "Type a name with up to 30 characters",
+    "seen": "What other people see",
+    "seenProfile": "Once you're approved, the other approved people see your name, your Google photo and your comments.",
+    "seenBallot": "After picks close, five minutes before the ceremony, they see your ballot.",
+    "seenAdmin": "The person who runs the app can see your ballot before that, and also plays.",
+    "underAge": "Under 18? Ask a parent or guardian first.",
+    "agree": "Agree and join",
+    "decline": "Don't join",
+    "declineAbout": "If you don't join, your sign-in record is erased.",
+    "failed": "That didn't work. Check your connection and try again."
+  },
+  "home": {
+    "hello": "Hi, {{name}}",
+    "ceremony": "The 2027 Oscars",
+    "noDate": "The date isn't in yet.",
+    "soon": "You're in. Ballots open here soon."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "updated": "Last changed on December 29, 2026",
+    "back": "Back to the app",
+    "sections": [
+      {
+        "title": "Who runs the app",
+        "text": ["Álister Lopes Ferreira, in Brazil, runs Awards Ballot as a free app for friends and family.", "Questions and requests: ballot.app@alister.dev."]
+      },
+      {
+        "title": "The app is still being built",
+        "text": [
+          "Today you can sign in, choose a name and see the date of the ceremony. Ballots, watched films, groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
+          "If something important changes here, the app tells you the next time you open it."
+        ]
+      },
+      {
+        "title": "What we keep, and why",
+        "text": [
+          "From your Google account: your name, email address and photo, to sign you in and to know who you are.",
+          "Your profile: the name you chose, your photo, your language, the day you joined and whether you were approved.",
+          "What you do in the app: your ballot, the films you marked as watched, your groups, your comments and the comments you reported. If you turn on reminders, we also keep the address your phone gives us to send them.",
+          "On your own device: your language, your theme and your sign-in."
+        ]
+      },
+      {
+        "title": "Who sees what",
+        "text": [
+          "Until you are approved, only the person who runs the app sees that you exist, and you see nothing about other people.",
+          "Approved people see your name, your photo and your comments. They see your ballot after picks close, five minutes before the ceremony. If you create a link to your ballot, approved people who have it can see your ballot before that.",
+          "People in your groups see how many categories you have filled in.",
+          "Only you see which films you marked as watched.",
+          "Images and texts you share from the app can reach anyone, and cannot be taken back."
+        ]
+      },
+      {
+        "title": "What the person who runs the app sees",
+        "text": [
+          "Your email address, the day you signed up, how many categories you have filled in, the group invite that brought you, your ballot at any time, and which comments you reported. That person also plays."
+        ]
+      },
+      {
+        "title": "Where your data is",
+        "text": [
+          "The app's database is in São Paulo, Brazil, on Google's servers.",
+          "Your sign-in data (name, email address, photo and technical data such as your internet address) is kept by Google in the United States, only to sign you in, while you have an account. After you leave, Google can take up to 180 days to erase it. Google's contract for this service includes the standard data transfer clauses approved in Brazil."
+        ]
+      },
+      {
+        "title": "Other companies",
+        "text": [
+          "Profile photos load from Google. Film posters may load from TMDB, a film database. Each of them then receives your internet address.",
+          "There are no ads, no analytics and no trackers. We do not sell or give your data to anyone."
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "text": [
+          "If you sign in but never finish joining: 7 days.",
+          "If you are not approved, or are blocked: until 30 days after the ceremony, or 30 days after you signed up or were blocked, if that is later.",
+          "If you are approved but stay away for two editions in a row: until after the second ceremony. We erase your account then, without a warning.",
+          "Daily safety copies: 7 days. If the app has to stop, the last copy stays until it is back, for 30 days at most."
+        ]
+      },
+      {
+        "title": "Seeing, correcting and erasing your data",
+        "text": [
+          "Write to ballot.app@alister.dev to see, correct or erase your data. We answer within 15 days. The app will also get a button that erases your account at once.",
+          "Erasing removes your profile, ballots, watched films, comments, reports, group memberships and leaderboard places. Totals without names stay. Images you already shared stay with whoever has them."
+        ]
+      },
+      {
+        "title": "Your ballot could be lost",
+        "text": ["The app has a spending limit. If it is reached, the app stops, and ballots and other data can be lost for good."]
+      },
+      {
+        "title": "Under 18",
+        "text": [
+          "Ask a parent or guardian before joining. Before approving anyone under 18, the person who runs the app checks with their parent or guardian. The app does not ask for your age or keep it."
+        ]
+      },
+      {
+        "title": "Not affiliated with the Academy",
+        "text": ["Awards Ballot has no connection with the Academy of Motion Picture Arts and Sciences. Oscar and Academy Awards are its trademarks."]
+      }
+    ]
+  }
+}

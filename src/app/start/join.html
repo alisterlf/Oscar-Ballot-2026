@@ -1,0 +1,35 @@
+<h1>{{ 'join.title' | translate }}</h1>
+
+<form (submit)="$event.preventDefault(); join()">
+  <div class="name">
+    @if (photoUrl(); as photo) {
+      <img [src]="photo" alt="" width="56" height="56" referrerpolicy="no-referrer" />
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'join.name' | translate }}</mat-label>
+      <input matInput #nameInput autocomplete="nickname" [formControl]="name()" />
+      <mat-hint>{{ 'join.nameHint' | translate }}</mat-hint>
+      <mat-error>{{ 'join.nameError' | translate }}</mat-error>
+    </mat-form-field>
+  </div>
+
+  <h2>{{ 'join.seen' | translate }}</h2>
+  <ul>
+    <li>{{ 'join.seenProfile' | translate }}</li>
+    <li>{{ 'join.seenBallot' | translate }}</li>
+    <li>{{ 'join.seenAdmin' | translate }}</li>
+  </ul>
+  <p class="under-age">{{ 'join.underAge' | translate }}</p>
+
+  <div role="alert">
+    @if (failed()) {
+      <p class="failed">{{ 'join.failed' | translate }}</p>
+    }
+  </div>
+
+  <button matButton="filled" type="submit" [disabled]="working()" disabledInteractive>{{ 'join.agree' | translate }}</button>
+  <button matButton="outlined" type="button" [disabled]="working()" disabledInteractive (click)="decline()">
+    {{ 'join.decline' | translate }}
+  </button>
+  <p class="decline-about">{{ 'join.declineAbout' | translate }}</p>
+</form>

@@ -1,0 +1,60 @@
+:host {
+  display: block;
+}
+
+form {
+  display: grid;
+  margin-top: 24px;
+}
+
+.name {
+  display: flex;
+  gap: 12px;
+
+  img {
+    border-radius: 50%;
+  }
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+h2 {
+  margin-top: 32px;
+  font-size: 30px;
+}
+
+ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 12px 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.under-age {
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  font-weight: 700;
+}
+
+.failed {
+  padding-bottom: 16px;
+  color: var(--mat-sys-error);
+  font-weight: 700;
+}
+
+button + button {
+  margin-top: 12px;
+}
+
+.decline-about {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mat-sys-on-surface-variant);
+}
