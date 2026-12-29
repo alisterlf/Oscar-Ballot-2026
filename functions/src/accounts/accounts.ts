@@ -7,7 +7,7 @@ export interface People {
   listAsDeleted(id: string): Promise<void>;
   eraseSignIn(id: string): Promise<void>;
 
-  /** The ids of everyone with a Profile. */
+  /** The ids of everyone with a Profile, or with a public card left by an approval that crossed the erasing. */
   joined(): Promise<string[]>;
   signIns(): Promise<{ id: string; createdAt: Date }[]>;
   /** Null for someone without a Profile. */

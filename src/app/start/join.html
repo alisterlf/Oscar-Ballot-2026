@@ -22,8 +22,8 @@
   <p class="under-age">{{ 'join.underAge' | translate }}</p>
 
   <div role="alert">
-    @if (failed()) {
-      <p class="failed">{{ 'join.failed' | translate }}</p>
+    @if (problem(); as problem) {
+      <p class="failed">{{ 'join.' + problem | translate }}</p>
     }
   </div>
 

@@ -7,6 +7,7 @@ type Erase = (database: Firestore, id: string) => Promise<unknown>;
  * that knows, so whoever adds a collection adds a line here. A test fails until they do.
  *
  * - A collection inside another one is written like "groups/members".
+ * - Say what blocking does to it too, in ../people/blocking.ts.
  * - Each step has to work when it is repeated, and when there is nothing to erase.
  * - The access rules of a new collection should only let people write while they have a Profile.
  *   Otherwise a phone that is still signed in could save something after the account is erased.
@@ -14,16 +15,20 @@ type Erase = (database: Firestore, id: string) => Promise<unknown>;
  */
 export const STORED: Record<string, Erase | 'nothing about people'> = {
   editions: 'nothing about people',
-  'editions/ballots': async (database, id) => {
-    const editions = await database.collection('editions').listDocuments();
-    await Promise.all(editions.map((edition) => edition.collection('ballots').doc(id).delete()));
-  },
+  'editions/ballots': (database, id) => eraseInEveryEdition(database, 'ballots', id),
+  'editions/progress': (database, id) => eraseInEveryEdition(database, 'progress', id),
   nominees: 'nothing about people',
   images: 'nothing about people',
+  cards: (database, id) => database.doc(`cards/${id}`).delete(),
 
   // Last: while the Profile is there, the app still opens for the person, who can try again.
   users: (database, id) => database.recursiveDelete(database.doc(`users/${id}`)),
 };
+
+async function eraseInEveryEdition(database: Firestore, collection: string, id: string): Promise<void> {
+  const editions = await database.collection('editions').listDocuments();
+  await Promise.all(editions.map((edition) => edition.collection(collection).doc(id).delete()));
+}
 
 export async function eraseData(database: Firestore, id: string): Promise<void> {
   const steps = Object.values(STORED).filter((erase) => erase !== 'nothing about people');

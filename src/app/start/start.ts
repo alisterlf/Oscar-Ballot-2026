@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BallotStore } from '../ballot/ballot-store';
 import { BallotWall } from '../ballot/ballot-wall';
 import { CategoryPage } from '../ballot/category-page';
+import { ApprovalNotice } from '../people/approval-notice';
 import { Session } from '../session/session';
 import { Join } from './join';
 import { SignIn } from './sign-in';
@@ -11,7 +12,7 @@ import { SignIn } from './sign-in';
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [BallotWall, CategoryPage, Join, MatButton, SignIn, TranslatePipe],
+  imports: [ApprovalNotice, BallotWall, CategoryPage, Join, MatButton, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -41,6 +42,7 @@ import { SignIn } from './sign-in';
         } @else if (opened(); as opened) {
           <app-category-page [category]="opened" />
         } @else {
+          <app-approval-notice />
           <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
         }
       }

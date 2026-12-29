@@ -28,6 +28,9 @@
   </button>
   @if (signedIn()) {
     <mat-divider />
+    @if (isAdmin()) {
+      <a mat-menu-item routerLink="/admin/people">{{ 'people.title' | translate }}</a>
+    }
     <button mat-menu-item (click)="session.signOut()">{{ 'settings.signOut' | translate }}</button>
     @if (session.state().kind === 'joined') {
       <button mat-menu-item (click)="eraseAccount()">{{ 'eraseAccount.confirm' | translate }}</button>

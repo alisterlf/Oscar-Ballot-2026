@@ -1,9 +1,23 @@
 import { expect, Page, test } from '@playwright/test';
-import { hasBallot, hasProfile, hasSignInRecord, isListedAsDeleted, join, newPerson, runDailyCleanup, saveBallot, saveProfile, signedInDaysAgo } from './people';
+import {
+  hasBallot,
+  hasCard,
+  hasProfile,
+  hasProgress,
+  hasSignInRecord,
+  isListedAsDeleted,
+  join,
+  newPerson,
+  runDailyCleanup,
+  saveBallot,
+  saveCard,
+  saveProfile,
+  saveProgress,
+  signedInDaysAgo,
+  slowly,
+} from './people';
 
 const SERVER = '**/southamerica-east1/eraseAccount';
-/** The first request also starts the server. */
-const slowly = { timeout: 15_000 };
 
 const openEraseAccount = async (page: Page) => {
   await page.getByRole('button', { name: 'Idioma, tema e conta' }).click();
@@ -22,9 +36,11 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
   await saveBallot(page, '2026', biaId);
   // An Edition that has Ballots but was never saved itself.
   await saveBallot(page, '2031', anaId);
+  await saveProgress(page, '2031', anaId);
+  await saveCard(page, anaId);
 
   await openEraseAccount(page);
-  await expect(page.getByText('Seu perfil: nome, foto, idioma e aprovação')).toBeVisible();
+  await expect(page.getByText('Seu perfil: nome, e-mail, foto, idioma e aprovação')).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(await hasProfile(page, anaId)).toBe(true);
@@ -37,6 +53,8 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
   expect(await hasProfile(page, anaId)).toBe(false);
   expect(await hasBallot(page, '2026', anaId)).toBe(false);
   expect(await hasBallot(page, '2031', anaId)).toBe(false);
+  expect(await hasProgress(page, '2031', anaId)).toBe(false);
+  expect(await hasCard(page, anaId)).toBe(false);
   expect(await hasSignInRecord(page, ana)).toBe(false);
   expect(await isListedAsDeleted(page, anaId)).toBe(true);
 
@@ -93,11 +111,15 @@ test('the daily cleanup erases who never finished joining, and what was left beh
   await saveProfile(page, joinedId);
   const leftBehindId = crypto.randomUUID();
   await saveProfile(page, leftBehindId);
+  // An approval that arrived while the account was being erased.
+  const onlyCardId = crypto.randomUUID();
+  await saveCard(page, onlyCardId);
 
   expect(await runDailyCleanup(page)).toBe(true);
   expect(await hasSignInRecord(page, late)).toBe(false);
   expect(await isListedAsDeleted(page, lateId)).toBe(true);
   expect(await hasProfile(page, leftBehindId)).toBe(false);
+  expect(await hasCard(page, onlyCardId)).toBe(false);
   expect(await hasSignInRecord(page, recent)).toBe(true);
   expect(await hasSignInRecord(page, joined)).toBe(true);
   expect(await hasProfile(page, joinedId)).toBe(true);

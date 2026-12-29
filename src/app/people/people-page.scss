@@ -1,0 +1,57 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.list-overrides(
+    (
+      list-item-three-line-container-height: auto,
+    )
+  );
+}
+
+mat-list-option {
+  padding-block: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+/* Whole, because it is how the Admin knows who it is. */
+.email {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+mat-dialog-content p + p {
+  margin-top: 12px;
+}
+
+.about {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.actions {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  background: var(--mat-sys-surface);
+
+  mat-checkbox {
+    margin-right: auto;
+  }
+}
+
+.done,
+.failed,
+.nobody {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.failed {
+  color: var(--mat-sys-error);
+}

@@ -1,12 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { newPerson, type Person, signInAgainWithGoogle, signInWithGoogle } from './people';
-
-async function join(page: Page, person: Person): Promise<void> {
-  await page.goto('/');
-  await signInWithGoogle(page, person);
-  await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText(`Oi, ${person.name}`)).toBeVisible();
-}
+import { join, newPerson, signInAgainWithGoogle } from './people';
 
 const pick = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 

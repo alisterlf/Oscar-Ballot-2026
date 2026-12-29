@@ -1,0 +1,84 @@
+<a matButton routerLink="/">{{ 'ballot.back' | translate }}</a>
+<h1>{{ 'people.title' | translate }}</h1>
+
+@if (me()) {
+  <nav mat-tab-nav-bar [tabPanel]="panel" [attr.aria-label]="'people.title' | translate">
+    @for (one of tabs; track one) {
+      <button mat-tab-link type="button" [active]="tab() === one" (click)="show(one)">
+        {{ ('people.' + one | translate) + counted(one === 'pending' ? waiting() : 0) }}
+      </button>
+    }
+  </nav>
+
+  <mat-tab-nav-panel #panel>
+    @if (tab() === 'pending') {
+      <p class="about">{{ 'people.about' | translate }}</p>
+    }
+
+    <div role="status">
+      @if (notice(); as notice) {
+        <p [class]="notice">{{ 'people.' + notice | translate }}</p>
+      } @else if (!people()) {
+        <p>{{ 'start.loading' | translate }}</p>
+      }
+    </div>
+
+    @if (people(); as people) {
+      @if (people.length) {
+        <div class="actions">
+          <mat-checkbox
+            [checked]="selected().length === people.length"
+            [indeterminate]="selected().length > 0 && selected().length < people.length"
+            (change)="chooseAll($event.checked)"
+          >
+            {{ 'people.all' | translate }}
+          </mat-checkbox>
+          @if (tab() !== 'blocked') {
+            <button matButton="outlined" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="block(confirmBlock)">
+              {{ 'people.block' | translate }}
+            </button>
+          }
+          @if (tab() !== 'approved') {
+            <button matButton="filled" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="decide('approve')">
+              {{ ((tab() === 'pending' ? 'people.approve' : 'people.unblock') | translate) + counted(selected().length) }}
+            </button>
+          }
+        </div>
+
+        <mat-selection-list [attr.aria-label]="'people.' + tab() | translate">
+          @for (person of people; track person.id) {
+            <mat-list-option [selected]="isChosen(person.id)" (selectedChange)="choose(person.id, $event)">
+              @if (person.photoUrl; as photo) {
+                <img matListItemAvatar [src]="photo" alt="" referrerpolicy="no-referrer" />
+              }
+              <strong matListItemTitle>{{ person.displayName }}</strong>
+              <span matListItemLine class="email">{{ person.email ?? ('people.noEmail' | translate) }}</span>
+              <span matListItemLine>{{ 'people.joined' | translate: { date: date(person.joinedAt) } }}</span>
+              <span matListItemLine>{{ (person.filled === 1 ? 'people.filledOne' : 'people.filled') | translate: { count: person.filled } }}</span>
+              @if (person.invite; as group) {
+                <span matListItemLine>{{ 'people.invite' | translate: { group } }}</span>
+              }
+            </mat-list-option>
+          }
+        </mat-selection-list>
+      } @else {
+        <p class="nobody">{{ 'people.nobody' | translate }}</p>
+      }
+    } @else if (notice() === 'failed') {
+      <button matButton="filled" type="button" (click)="load(tab())">{{ 'start.retry' | translate }}</button>
+    }
+  </mat-tab-nav-panel>
+}
+
+<ng-template #confirmBlock>
+  @let one = selected().length === 1;
+  <h2 matDialogTitle>{{ (one ? 'people.blockTitle' : 'people.blockTitleMany') | translate: { name: selected()[0]?.displayName, count: selected().length } }}</h2>
+  <mat-dialog-content>
+    <p>{{ 'people.blockAbout' | translate }}</p>
+    <p>{{ 'people.blockUndo' | translate }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" matDialogClose>{{ 'people.cancel' | translate }}</button>
+    <button matButton="filled" type="button" [matDialogClose]="true">{{ 'people.block' | translate }}</button>
+  </mat-dialog-actions>
+</ng-template>

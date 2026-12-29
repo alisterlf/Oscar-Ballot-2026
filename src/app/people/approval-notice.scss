@@ -1,0 +1,17 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.card-overrides(
+    (
+      outlined-container-color: var(--mat-sys-surface-container),
+      outlined-container-shape: 6px,
+      title-text-weight: 700,
+    )
+  );
+}
+
+mat-card {
+  margin-bottom: 24px;
+}

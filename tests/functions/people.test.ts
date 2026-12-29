@@ -1,0 +1,217 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { approve, block, join, makeAdmin, type Card, type People, type Profile, type Records } from '../../functions/src/people/people.ts';
+
+const NOW = new Date('2027-01-10T12:00:00Z');
+const EARLIER = new Date('2027-01-02T12:00:00Z');
+
+/** The database, in memory. */
+class FakePeople implements People, Records {
+  readonly profiles = new Map<string, Profile>();
+  readonly cards = new Map<string, Card>();
+
+  together<T>(work: (records: Records) => Promise<T>): Promise<T> {
+    return work(this);
+  }
+  async waiting() {
+    return [...this.profiles.values()].filter(({ approval }) => approval === 'pending').length;
+  }
+  async admins() {
+    return [...this.profiles].filter(([, { role }]) => role === 'admin').map(([id]) => id);
+  }
+  async profile(id: string) {
+    return this.profiles.get(id) ?? null;
+  }
+  createProfile(id: string, profile: Profile) {
+    this.profiles.set(id, profile);
+  }
+  changeProfile(id: string, changes: Partial<Profile>) {
+    this.profiles.set(id, { ...this.profiles.get(id)!, ...changes });
+  }
+  saveCard(id: string, card: Card) {
+    this.cards.set(id, card);
+  }
+  removeCard(id: string) {
+    this.cards.delete(id);
+  }
+
+  /** What was done to the parts that later tickets add, such as Comments. */
+  readonly others: string[] = [];
+  broken = false;
+  async changeOthers(id: string, blocked: boolean) {
+    if (this.broken) throw new Error('Google refused');
+    this.others.push(`${id} ${blocked ? 'blocked' : 'back'}`);
+  }
+}
+
+const profile = (changes: Partial<Profile> = {}): Profile => ({
+  displayName: 'Bia',
+  photoUrl: 'https://example.com/bia.jpg',
+  email: 'bia@example.com',
+  language: 'pt-BR',
+  approval: 'pending',
+  joinedAt: EARLIER,
+  ...changes,
+});
+
+let people: FakePeople;
+beforeEach(() => {
+  people = new FakePeople();
+});
+
+describe('joining', () => {
+  const google = { email: 'ana@example.com', photoUrl: 'https://example.com/ana.jpg' };
+  const choices = { displayName: 'Ana', language: 'pt-BR' };
+  const crowd = (size: number, approval: Profile['approval']) => {
+    for (let index = 0; index < size; index++) people.profiles.set(`${approval}-${index}`, profile({ approval }));
+  };
+
+  it('makes a Pending User, with the email and photo of the sign-in', async () => {
+    await join('ana', choices, google, people, NOW);
+    expect(people.profiles.get('ana')).toEqual({ ...choices, ...google, approval: 'pending', joinedAt: NOW });
+    expect(people.cards.size).toBe(0);
+  });
+
+  it('asks the 51st person waiting to try later, and saves nothing', async () => {
+    crowd(49, 'pending');
+    await join('ana', choices, google, people, NOW);
+    await expect(join('caio', choices, google, people, NOW)).rejects.toMatchObject({ reason: 'full' });
+    expect(people.profiles.has('caio')).toBe(false);
+  });
+
+  it('only counts who is waiting', async () => {
+    crowd(60, 'approved');
+    crowd(60, 'blocked');
+    await join('ana', choices, google, people, NOW);
+    expect(people.profiles.has('ana')).toBe(true);
+  });
+
+  // The app before this one joined without the server, and did not save the email.
+  it('again only adds the email that is missing', async () => {
+    const { email, ...before } = profile({ approval: 'approved', approvedAt: EARLIER });
+    people.profiles.set('ana', before as Profile);
+    crowd(50, 'pending');
+    await join('ana', choices, google, people, NOW);
+    expect(people.profiles.get('ana')).toEqual({ ...before, email: google.email });
+  });
+
+  it.each([
+    ['an empty name', { displayName: '' }],
+    ['a name with spaces around it', { displayName: ' Ana' }],
+    ['a name of 31 characters', { displayName: 'a'.repeat(31) }],
+    ['a name that is not a text', { displayName: 7 }],
+    ['a language the app does not have', { language: 'fr' }],
+  ])('refuses %s', async (_, changes) => {
+    await expect(join('ana', { ...choices, ...changes }, google, people, NOW)).rejects.toMatchObject({ reason: 'invalid' });
+    expect(people.profiles.size).toBe(0);
+  });
+});
+
+describe('approving and blocking', () => {
+  const CARD = { displayName: 'Bia', photoUrl: 'https://example.com/bia.jpg' };
+  beforeEach(() => {
+    people.profiles.set('admin', profile({ approval: 'approved', role: 'admin' }));
+    people.profiles.set('bia', profile());
+    people.profiles.set('caio', profile({ displayName: 'Caio', photoUrl: null }));
+  });
+
+  it('lets several people in at once, each with a card that has only the name and the photo', async () => {
+    await approve(['bia', 'caio'], 'admin', people, NOW);
+    expect(people.profiles.get('bia')).toEqual(profile({ approval: 'approved', approvedAt: NOW }));
+    expect(Object.fromEntries(people.cards)).toEqual({ bia: CARD, caio: { displayName: 'Caio', photoUrl: null } });
+  });
+
+  // Someone approved after an Edition is finished stays off its Leaderboards.
+  it('keeps the time of the first approval when it is repeated', async () => {
+    await approve(['bia'], 'admin', people, EARLIER);
+    await approve(['bia'], 'admin', people, NOW);
+    expect(people.profiles.get('bia')!.approvedAt).toEqual(EARLIER);
+  });
+
+  it('takes the card away on blocking, and brings it back with a new time', async () => {
+    await approve(['bia'], 'admin', people, EARLIER);
+    await block(['bia'], 'admin', people, EARLIER);
+    expect(people.profiles.get('bia')).toMatchObject({ approval: 'blocked', blockedAt: EARLIER });
+    expect(people.cards.size).toBe(0);
+
+    await approve(['bia'], 'admin', people, NOW);
+    expect(people.profiles.get('bia')).toMatchObject({ approval: 'approved', approvedAt: NOW });
+    expect(people.cards.get('bia')).toEqual(CARD);
+    expect(people.others).toEqual(['bia back', 'bia blocked', 'bia back']);
+  });
+
+  it('turns down someone who was still waiting', async () => {
+    await block(['caio'], 'admin', people, NOW);
+    expect(people.profiles.get('caio')).toMatchObject({ approval: 'blocked', blockedAt: NOW });
+  });
+
+  it('keeps the time of the first block when it is repeated', async () => {
+    await block(['bia'], 'admin', people, EARLIER);
+    await block(['bia'], 'admin', people, NOW);
+    expect(people.profiles.get('bia')!.blockedAt).toEqual(EARLIER);
+  });
+
+  it('ends the work of a Scorekeeper who is blocked, also after they are back', async () => {
+    people.profiles.set('duda', profile({ approval: 'approved', role: 'scorekeeper' }));
+    await block(['duda'], 'admin', people, NOW);
+    await approve(['duda'], 'admin', people, NOW);
+    expect(people.profiles.get('duda')!.role).toBeNull();
+  });
+
+  it('closes the door before the rest, and finishes when it is repeated', async () => {
+    await approve(['bia'], 'admin', people, EARLIER);
+    people.broken = true;
+    await expect(block(['bia'], 'admin', people, NOW)).rejects.toThrow('Google refused');
+    expect(people.cards.size).toBe(0);
+    people.broken = false;
+    await block(['bia'], 'admin', people, NOW);
+    expect(people.others.at(-1)).toBe('bia blocked');
+  });
+
+  it('skips someone who erased the account in the meantime', async () => {
+    await approve(['gone', 'bia'], 'admin', people, NOW);
+    expect([...people.cards.keys()]).toEqual(['bia']);
+    expect(people.profiles.has('gone')).toBe(false);
+  });
+
+  it('never blocks the Admin', async () => {
+    await expect(block(['bia', 'admin'], 'admin', people, NOW)).rejects.toMatchObject({ reason: 'invalid' });
+    expect(people.profiles.get('admin')!.approval).toBe('approved');
+    expect(people.profiles.get('bia')!.approval).toBe('pending');
+  });
+
+  it.each([
+    ['someone who never joined', null],
+    ['a Pending User', {}],
+    ['an Approved User', { approval: 'approved' }],
+    ['a Blocked User', { approval: 'blocked' }],
+    ['a Scorekeeper', { approval: 'approved', role: 'scorekeeper' }],
+  ] as [string, Partial<Profile> | null][])('refuses %s', async (_, changes) => {
+    if (changes) people.profiles.set('eva', profile(changes));
+    for (const act of [approve, block]) await expect(act(['bia'], 'eva', people, NOW)).rejects.toMatchObject({ reason: 'not-admin' });
+    expect(people.profiles.get('bia')).toEqual(profile());
+  });
+});
+
+describe('making the Admin', () => {
+  it('also approves them, because the Admin plays', async () => {
+    people.profiles.set('bia', profile());
+    await makeAdmin('bia', people, NOW);
+    expect(people.profiles.get('bia')).toEqual(profile({ approval: 'approved', approvedAt: NOW, role: 'admin' }));
+    expect(people.cards.has('bia')).toBe(true);
+  });
+
+  it('leaves only one Admin, who stays approved', async () => {
+    people.profiles.set('ana', profile({ approval: 'approved', approvedAt: EARLIER, role: 'admin' }));
+    people.profiles.set('bia', profile({ approval: 'approved', approvedAt: EARLIER }));
+    await makeAdmin('bia', people, NOW);
+    expect(await people.admins()).toEqual(['bia']);
+    expect(people.profiles.get('ana')!.approval).toBe('approved');
+    expect(people.profiles.get('bia')!.approvedAt).toEqual(EARLIER);
+  });
+
+  it('needs the person to have joined', async () => {
+    people.profiles.set('ana', profile({ approval: 'approved', role: 'admin' }));
+    await expect(makeAdmin('caio', people, NOW)).rejects.toMatchObject({ reason: 'invalid' });
+    expect(await people.admins()).toEqual(['ana']);
+  });
+});

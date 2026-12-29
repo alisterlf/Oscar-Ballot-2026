@@ -1,0 +1,123 @@
+import { isLanguage } from '../../../src/app/language/language.ts';
+import { toDisplayName } from '../../../src/app/session/display-name.ts';
+
+const MOST_WAITING = 50;
+
+/** Private: only the person and the Admin read it. */
+export interface Profile {
+  displayName: string;
+  photoUrl: string | null;
+  /** Missing in Profiles made before 2026-12-30, until the person opens the app again. */
+  email: string;
+  language: string;
+  approval: 'pending' | 'approved' | 'blocked';
+  joinedAt: Date;
+  /** The last time. Whoever is approved after an Edition is finished stays off its Leaderboards. */
+  approvedAt?: Date;
+  /** The last time. It starts the 30 days until a Blocked User is erased. */
+  blockedAt?: Date;
+  role?: 'admin' | 'scorekeeper' | null;
+}
+
+/** What Approved Users see of each other. Whoever has one is an Approved User, also for the access rules. */
+export interface Card {
+  displayName: string;
+  photoUrl: string | null;
+}
+
+export interface Records {
+  /** How many Pending Users there are. */
+  waiting(): Promise<number>;
+  admins(): Promise<string[]>;
+  profile(id: string): Promise<Profile | null>;
+  createProfile(id: string, profile: Profile): void;
+  changeProfile(id: string, changes: Partial<Profile>): void;
+  saveCard(id: string, card: Card): void;
+  removeCard(id: string): void;
+}
+
+export interface People {
+  /** Everything read and saved in it is one step: it all happens, or nothing does. */
+  together<T>(work: (records: Records) => Promise<T>): Promise<T>;
+  /** Everything else that blocking changes, or brings back. The list is in blocking.ts. */
+  changeOthers(id: string, blocked: boolean): Promise<void>;
+}
+
+/** An answer, not a failure: trying again changes nothing. */
+export class Refused extends Error {
+  readonly reason: 'full' | 'invalid' | 'not-admin';
+  constructor(reason: Refused['reason']) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
+/** Makes a Pending User. Someone who already joined only gets the email that is missing. */
+export async function join(
+  id: string,
+  { displayName, language }: { displayName: unknown; language: unknown },
+  google: { email: string; photoUrl: string | null },
+  people: People,
+  now: Date,
+): Promise<void> {
+  if (typeof displayName !== 'string' || toDisplayName(displayName) !== displayName || !isLanguage(language)) throw new Refused('invalid');
+  await people.together(async (records) => {
+    const profile = await records.profile(id);
+    if (profile) {
+      if (!profile.email) records.changeProfile(id, { email: google.email });
+      return;
+    }
+    if ((await records.waiting()) >= MOST_WAITING) throw new Refused('full');
+    records.createProfile(id, { displayName, language, ...google, approval: 'pending', joinedAt: now });
+  });
+}
+
+/** Lets people in, or back in. If it fails halfway, calling it again finishes the work. */
+export async function approve(ids: string[], by: string, people: People, now: Date): Promise<void> {
+  await onlyAdmin(by, people);
+  for (const id of ids) {
+    const found = await people.together(async (records) => {
+      const profile = await records.profile(id);
+      if (!profile) return false;
+      if (profile.approval !== 'approved') records.changeProfile(id, { approval: 'approved', approvedAt: now });
+      records.saveCard(id, { displayName: profile.displayName, photoUrl: profile.photoUrl });
+      return true;
+    });
+    if (found) await people.changeOthers(id, false);
+  }
+}
+
+/**
+ * Turns down Pending Users, and shuts out Approved Users. The card goes first, so the person stops
+ * seeing others at once, even if the rest fails. Calling it again finishes the work.
+ */
+export async function block(ids: string[], by: string, people: People, now: Date): Promise<void> {
+  await onlyAdmin(by, people);
+  if (ids.includes(by)) throw new Refused('invalid');
+  for (const id of ids) {
+    const found = await people.together(async (records) => {
+      const profile = await records.profile(id);
+      if (!profile) return false;
+      if (profile.approval !== 'blocked') records.changeProfile(id, { approval: 'blocked', blockedAt: now, role: null });
+      records.removeCard(id);
+      return true;
+    });
+    if (found) await people.changeOthers(id, true);
+  }
+}
+
+/** For the owner's own command. There is one Admin, so whoever was it before is not any more. */
+export async function makeAdmin(id: string, people: People, now: Date): Promise<void> {
+  await people.together(async (records) => {
+    const [profile, admins] = [await records.profile(id), await records.admins()];
+    if (!profile) throw new Refused('invalid');
+    for (const admin of admins) if (admin !== id) records.changeProfile(admin, { role: null });
+    records.changeProfile(id, profile.approval === 'approved' ? { role: 'admin' } : { role: 'admin', approval: 'approved', approvedAt: now });
+    records.saveCard(id, { displayName: profile.displayName, photoUrl: profile.photoUrl });
+  });
+}
+
+async function onlyAdmin(id: string, people: People): Promise<void> {
+  const profile = await people.together((records) => records.profile(id));
+  if (profile?.role !== 'admin') throw new Refused('not-admin');
+}

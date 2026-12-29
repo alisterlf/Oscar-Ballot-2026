@@ -29,7 +29,7 @@ export class Join {
   );
   protected readonly photoUrl = computed(() => this.account().photoUrl);
   protected readonly working = signal(false);
-  protected readonly failed = signal(false);
+  protected readonly problem = signal<'failed' | 'full' | null>(null);
 
   protected async join(): Promise<void> {
     const name = toDisplayName(this.name().value);
@@ -38,7 +38,9 @@ export class Join {
       this.nameInput().nativeElement.focus();
       return;
     }
-    await this.attempt(() => this.session.join(name));
+    await this.attempt(async () => {
+      if ((await this.session.join(name)) === 'full') this.problem.set('full');
+    });
   }
 
   protected decline(): Promise<void> {
@@ -48,11 +50,11 @@ export class Join {
   private async attempt(action: () => Promise<void>): Promise<void> {
     if (this.working()) return;
     this.working.set(true);
-    this.failed.set(false);
+    this.problem.set(null);
     try {
       await action();
     } catch {
-      this.failed.set(true);
+      this.problem.set('failed');
     } finally {
       this.working.set(false);
     }

@@ -1,0 +1,31 @@
+import type { Firestore } from '@google-cloud/firestore';
+
+/** Called with `true` when the person is blocked, and with `false` when they are let in, or back in. */
+type Change = (database: Firestore, id: string, blocked: boolean) => Promise<unknown>;
+
+/**
+ * What blocking someone does to each part of the database: a function, or the reason why there is
+ * nothing to do. This is the only place that says it, so whoever adds a collection adds a line here,
+ * and one in ../accounts/stored.ts. A test fails until they do.
+ *
+ * - Without the card, the access rules already refuse a Blocked User whatever comes from other people.
+ *   A function is only needed for what others would still see of them.
+ * - It has to work when it is repeated. With `false`, also when there is nothing to bring back.
+ */
+export const BLOCKING: Record<string, Change | `Nothing: ${string}` | `In people.ts: ${string}`> = {
+  // First, and in one step with the Profile. It is what makes blocking work at once.
+  cards: 'In people.ts: it is removed, and made again when the person is back',
+  users: 'In people.ts: says that they are blocked and since when. A Scorekeeper stops being one, for good',
+
+  editions: 'Nothing: it is not about people',
+  'editions/ballots': 'Nothing: only they and the Admin see it, and they can go on filling it in',
+  'editions/progress': 'Nothing: only they and the Admin see it',
+  nominees: 'Nothing: it is not about people',
+  images: 'Nothing: it is not about people',
+};
+
+export async function changeOthers(database: Firestore, id: string, blocked: boolean): Promise<void> {
+  for (const change of Object.values(BLOCKING)) {
+    if (typeof change === 'function') await change(database, id, blocked);
+  }
+}

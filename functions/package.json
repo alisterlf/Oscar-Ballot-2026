@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc && esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --packages=external --outfile=lib/index.js",
     "gcp-build": "",
-    "after-restore": "node after-restore.ts"
+    "after-restore": "node after-restore.ts",
+    "make-admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON make-admin.ts"
   },
   "engines": {
     "node": "24"

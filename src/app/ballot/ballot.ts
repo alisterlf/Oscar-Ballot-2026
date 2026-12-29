@@ -33,6 +33,11 @@ export function unfinished(ballot: Ballot, categories: Category[]): Category[] {
   return categories.filter((category) => !pickIn(ballot, category, 'prediction') || !pickIn(ballot, category, 'favorite'));
 }
 
+/** How many Categories have both picks. The database keeps it apart from the picks, for whoever may see only this. */
+export function filledIn(ballot: Ballot, categories: Category[]): number {
+  return categories.length - unfinished(ballot, categories).length;
+}
+
 /** Where to go from a Category: the next unfinished one, going around the end of the list, or null when there is no other. */
 export function nextUnfinished(ballot: Ballot, categories: Category[], from: string): Category | null {
   const start = categories.findIndex(({ id }) => id === from) + 1;

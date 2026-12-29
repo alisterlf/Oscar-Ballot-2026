@@ -3,7 +3,7 @@ import { Backend } from '../backend/backend';
 import type { NomineeList } from '../nominees/nominee-list';
 import type { Images } from '../posters/images';
 import { Session } from '../session/session';
-import { Ballot, Change, emptyBallot, nextUnfinished, pickIn, unfinished, withChange } from './ballot';
+import { Ballot, Change, emptyBallot, filledIn, nextUnfinished, pickIn, unfinished, withChange } from './ballot';
 import { EDITION } from './edition';
 import { lockOf, timeLeft } from './lock';
 
@@ -86,7 +86,8 @@ export class BallotStore {
     if (!opened || !this.canChange()) return;
     this.problem.set(null);
     this.waiting.update((changes) => [...changes, change]);
-    const saving = this.queue.then(async () => (await this.backend.open()).savePick(EDITION, opened.person, change));
+    const categories = this.categories();
+    const saving = this.queue.then(async () => (await this.backend.open()).savePick(EDITION, opened.person, change, (ballot) => filledIn(ballot, categories)));
     this.queue = saving.catch(() => {});
     const problem = await saving.then(
       () => null,
