@@ -1,6 +1,6 @@
 // PROTOTYPE. In-memory state and helpers shared by the player and Admin screens.
 const S = {
-  player: "a", admin: "1", show: "both", theme: "light",
+  player: "c", admin: "1", show: "both", theme: "light",
   lang: navigator.language.startsWith("pt") ? "pt" : "en",
   win: {}, log: [], finished: false, live: true, frozen: null, pend: null, seen: new Set(), ui: {}, note: "",
 };
