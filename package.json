@@ -12,6 +12,7 @@
     "load": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-nominees.ts",
     "load:images": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-images.ts",
     "trial": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/trial.ts",
+    "try-winners": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/try-winners.ts",
     "emulators": "firebase emulators:start --project demo-awards-ballot"
   },
   "private": true,

@@ -37,6 +37,7 @@ npm start           # the app, in another, at http://localhost:4200
 | `src/app/totals` | How many people picked each Nominee |
 | `src/app/navigation` | The bottom bar and its tabs |
 | `src/app/backend` | The only code in the app that uses Firebase |
+| `src/app/winners` | Entering who won, for the Admin and the Scorekeepers |
 | `src/app/people` | Waiting for approval, and the Admin's list of people |
 | `functions` | [The server code](functions/README.md), such as approving people and erasing an account |
 | `public/i18n` | Every text, in both languages |

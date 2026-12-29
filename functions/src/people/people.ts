@@ -44,6 +44,8 @@ export interface People {
   together<T>(work: (records: Records) => Promise<T>): Promise<T>;
   /** Everything else that blocking changes, or brings back. The list is in blocking.ts. */
   changeOthers(id: string, blocked: boolean): Promise<void>;
+  /** Makes the Leaderboards again, in every Edition that has them. */
+  countAgain(): Promise<void>;
 }
 
 /** An answer, not a failure: trying again changes nothing. */
@@ -89,6 +91,7 @@ export const unblock = (ids: string[], by: string, people: People, now: Date) =>
  */
 async function letIn(from: 'pending' | 'blocked', ids: string[], by: string, people: People, now: Date): Promise<void> {
   await onlyAdmin(by, people);
+  let changed = false;
   for (const id of ids) {
     const isIn = await people.together(async (records) => {
       const profile = await records.profile(id);
@@ -97,8 +100,11 @@ async function letIn(from: 'pending' | 'blocked', ids: string[], by: string, peo
       records.saveCard(id, { displayName: profile.displayName, photoUrl: profile.photoUrl });
       return true;
     });
-    if (isIn) await people.changeOthers(id, false);
+    if (!isIn) continue;
+    await people.changeOthers(id, false);
+    changed = true;
   }
+  if (changed) await people.countAgain();
 }
 
 /**
@@ -108,6 +114,7 @@ async function letIn(from: 'pending' | 'blocked', ids: string[], by: string, peo
 export async function block(ids: string[], by: string, people: People, now: Date): Promise<void> {
   await onlyAdmin(by, people);
   if (ids.includes(by)) throw new Refused('invalid');
+  let changed = false;
   for (const id of ids) {
     const found = await people.together(async (records) => {
       const profile = await records.profile(id);
@@ -116,7 +123,26 @@ export async function block(ids: string[], by: string, people: People, now: Date
       records.removeCard(id);
       return true;
     });
-    if (found) await people.changeOthers(id, true);
+    if (!found) continue;
+    await people.changeOthers(id, true);
+    changed = true;
+  }
+  if (changed) await people.countAgain();
+}
+
+/** Lets Approved Users enter Winners. Skips everyone else, and the Admin, who already can. */
+export const makeScorekeeper = (ids: string[], by: string, people: People) => changeRole(null, 'scorekeeper', ids, by, people);
+
+/** The role is read each time a Winner is entered, so they are refused at once. */
+export const removeScorekeeper = (ids: string[], by: string, people: People) => changeRole('scorekeeper', null, ids, by, people);
+
+async function changeRole(from: Profile['role'], to: Profile['role'], ids: string[], by: string, people: People): Promise<void> {
+  await onlyAdmin(by, people);
+  for (const id of ids) {
+    await people.together(async (records) => {
+      const profile = await records.profile(id);
+      if (profile?.approval === 'approved' && (profile.role ?? null) === from) records.changeProfile(id, { role: to });
+    });
   }
 }
 

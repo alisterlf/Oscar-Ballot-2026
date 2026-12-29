@@ -5,6 +5,8 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Start },
   { path: 'category/:category', component: Start },
   { path: 'admin/people', loadComponent: async () => (await import('./people/people-page')).PeoplePage },
+  { path: 'admin/winners', loadComponent: async () => (await import('./winners/winners-page')).WinnersPage },
+  { path: 'admin/winners/:category', loadComponent: async () => (await import('./winners/winner-page')).WinnerPage },
   { path: 'category/:category/:nominee', component: Start },
   { path: 'films', component: Start, data: { tab: 'films' } },
   { path: 'ballots', component: Start, data: { tab: 'ballots' } },

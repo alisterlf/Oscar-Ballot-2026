@@ -1,6 +1,6 @@
 export type Approval = 'pending' | 'approved' | 'blocked';
 
-export type Decision = 'approve' | 'unblock' | 'block';
+export type Decision = 'approve' | 'unblock' | 'block' | 'make-scorekeeper' | 'remove-scorekeeper';
 
 /** What Approved Users see of each other. */
 export interface Card {
@@ -21,4 +21,6 @@ export interface Person {
   filled: number;
   /** The Groups whose invites they opened, while they wait for the approval. */
   invite: string | null;
+  /** Whether they can enter Winners too. */
+  isScorekeeper: boolean;
 }

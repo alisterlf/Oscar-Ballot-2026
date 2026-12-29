@@ -1,6 +1,8 @@
 import type { Firestore } from '@google-cloud/firestore';
 import { databaseGroups } from '../groups/database-groups.ts';
 import { leaveAll } from '../groups/groups.ts';
+import { databasePoints } from '../points/database-points.ts';
+import { countEverythingAgain } from '../points/points.ts';
 
 type Erase = (database: Firestore, id: string) => Promise<unknown>;
 
@@ -29,6 +31,11 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   groups: (database, id) => leaveAll(id, databaseGroups(database)),
   // They only lead to a Group, and go with it.
   invites: 'nothing about people',
+
+  // After the card and the Groups. Everyone below moves up, and a count that was still running cannot bring the person back.
+  'editions/leaderboards': (database) => countEverythingAgain(databasePoints(database)),
+  'editions/places': eraseInEditions('places'),
+  'editions/counts': 'nothing about people',
 
   // Last: while the Profile is there, the app still opens for the person, who can try again.
   users: (database, id) => database.recursiveDelete(database.doc(`users/${id}`)),

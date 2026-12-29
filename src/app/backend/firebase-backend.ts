@@ -11,6 +11,7 @@ import {
   getDocs,
   getDocsFromServer,
   getFirestore,
+  onSnapshot,
   query,
   runTransaction,
   serverTimestamp,
@@ -27,6 +28,7 @@ import { isLanguage, Language } from '../language/language';
 import { NomineeList } from '../nominees/nominee-list';
 import type { Approval, Card, Decision, Person } from '../people/person';
 import type { Images } from '../posters/images';
+import type { Sent } from '../winners/sent';
 import type { Totals } from '../totals/totals';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
@@ -49,6 +51,16 @@ export interface Profile {
   hasEmail: boolean;
   /** The invites to Groups that wait for the approval and, after it, the ones that did not work. */
   invites?: RememberedInvite[];
+}
+
+/** What can change in an Edition on Oscar night. */
+export interface EditionNow {
+  /** When the Ceremony starts, or null when nobody has entered it yet. */
+  ceremony: Date | null;
+  /** Everything that was sent, oldest first, as the scoring rules take it. */
+  announcements: Sent[];
+  /** Whether the phones of players follow the Leaderboards by themselves. */
+  liveUpdates: boolean;
 }
 
 /** The only file that uses Firebase. */
@@ -148,6 +160,53 @@ export class FirebaseBackend {
     return ceremonyAt instanceof Timestamp ? ceremonyAt.toDate() : null;
   }
 
+  /** Follows an Edition until the function it returns is called. `failed` is only called when the database refuses. */
+  watchEdition(edition: string, changed: (now: EditionNow) => void, failed: () => void): () => void {
+    return onSnapshot(
+      doc(this.database, 'editions', edition),
+      (found) => {
+        // Without a connection it first says that there is nothing, which is not true.
+        if (!found.exists() && found.metadata.fromCache) return;
+        const { ceremonyAt, announcements, liveUpdates } = found.data() ?? {};
+        changed({
+          ceremony: ceremonyAt instanceof Timestamp ? ceremonyAt.toDate() : null,
+          announcements: (announcements ?? []).map(({ category, winners, at }: DocumentData) => ({ category, winners, at: at.toDate() })),
+          liveUpdates: liveUpdates ?? true,
+        });
+      },
+      failed,
+    );
+  }
+
+  /**
+   * For the Admin and Scorekeepers: all the Winners of a Category from now on. It resolves once the server saved them and
+   * counted the points. Fails at once without a connection, and is never sent later. Repeating it is safe.
+   */
+  async enterWinners(edition: string, category: string, winners: string[]): Promise<'saved' | 'before-lock' | 'not-allowed'> {
+    try {
+      await httpsCallable(this.server, 'enterWinners', { timeout: 30_000 })({ edition, category, winners });
+      return 'saved';
+    } catch (error) {
+      const { code } = error as { code?: string };
+      if (code === 'functions/failed-precondition') return 'before-lock';
+      if (code === 'functions/permission-denied') return 'not-allowed';
+      throw error;
+    }
+  }
+
+  /** Only for the Admin. Fails without a connection, as every transaction does, so that it never changes later by surprise. */
+  async saveLiveUpdates(edition: string, liveUpdates: boolean): Promise<void> {
+    const found = doc(this.database, 'editions', edition);
+    await runTransaction(
+      this.database,
+      async (transaction) => {
+        await transaction.get(found);
+        transaction.update(found, { liveUpdates });
+      },
+      { maxAttempts: 1 },
+    );
+  }
+
   /** The Nominees of an Edition, or null before they are loaded. */
   async readNominees(edition: string): Promise<NomineeList | null> {
     return ((await getDoc(doc(this.database, 'nominees', edition))).data() as NomineeList | undefined) ?? null;
@@ -201,7 +260,7 @@ export class FirebaseBackend {
     const { docs } = await getDocs(query(collection(this.database, 'users'), where('approval', '==', approval)));
     return Promise.all(
       docs.map(async (profile) => {
-        const { displayName, photoUrl, email, joinedAt, invites } = profile.data();
+        const { displayName, photoUrl, email, joinedAt, invites, role } = profile.data();
         const progress = await getDoc(this.progress(edition, profile.id));
         return {
           id: profile.id,
@@ -211,6 +270,7 @@ export class FirebaseBackend {
           joinedAt: joinedAt.toDate(),
           filled: progress.get('filled') ?? 0,
           invite: waitingFor(invites),
+          isScorekeeper: role === 'scorekeeper',
         };
       }),
     );

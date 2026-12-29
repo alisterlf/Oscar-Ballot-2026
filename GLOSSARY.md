@@ -88,7 +88,7 @@ _Avoid_: Banned, rejected, suspended user
 The person who approves and blocks users, enters **Winners** and moderates **Comments**.
 _Avoid_: Owner, moderator
 
-**Scorekeeper**:
+**Scorekeeper** (pt-BR: _Ajudante_):
 An **Approved User** the **Admin** has picked to help enter and correct **Winners**.
 _Avoid_: Second Admin, helper
 

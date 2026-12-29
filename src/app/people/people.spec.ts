@@ -23,6 +23,7 @@ const person = (displayName: string, changes: Partial<Person> = {}): Person => (
   joinedAt: new Date('2027-01-02T15:00:00Z'),
   filled: 0,
   invite: null,
+  isScorekeeper: false,
   ...changes,
 });
 
@@ -44,6 +45,7 @@ class FakeDatabase {
     await this.answer;
     if (!this.working) throw new Error('offline');
     this.received.push([ids, decision]);
+    if (decision === 'make-scorekeeper' || decision === 'remove-scorekeeper') return;
     const all = Object.values(this.people).flat();
     for (const list of Object.values(this.people)) list.splice(0, list.length, ...list.filter(({ id }) => !ids.includes(id)));
     this.people[decision === 'block' ? 'blocked' : 'approved'].push(...all.filter(({ id }) => ids.includes(id)));
@@ -156,6 +158,30 @@ describe("the Admin's list of people", () => {
     await choose(/Bia/);
     await tap('Desbloquear (1)');
     expect(database.received).toEqual([[['bia'], 'unblock']]);
+  });
+
+  it('picks and removes Scorekeepers', async () => {
+    const { tab, choose, tap, rows, database } = await open({ approved: [person('Bia'), person('Caio', { isScorekeeper: true })] });
+    await tab(/Aprovadas/);
+    const helpers = async () => (await rows()).map((row) => row.includes('Ajudante'));
+    expect(await helpers()).toEqual([false, true]);
+    await choose(/Bia/);
+    await tap('Tornar ajudante');
+    expect(await helpers()).toEqual([true, true]);
+    await choose(/Bia|Caio/);
+    await tap('Remover ajudante');
+    expect(await helpers()).toEqual([false, false]);
+    expect(database.received).toEqual([
+      [['bia'], 'make-scorekeeper'],
+      [['bia', 'caio'], 'remove-scorekeeper'],
+    ]);
+  });
+
+  it('only offers it for people who are approved', async () => {
+    const { page, tab } = await open({ pending: [person('Bia')], blocked: [person('Caio')] });
+    expect(page.textContent).not.toContain('ajudante');
+    await tab(/Bloqueadas/);
+    expect(page.textContent).not.toContain('ajudante');
   });
 
   it('never offers to block the Admin', async () => {

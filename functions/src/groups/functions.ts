@@ -2,6 +2,8 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { type FunctionsErrorCode, HttpsError, onCall } from 'firebase-functions/https';
 import { DEFAULTS } from '../defaults.ts';
+import { databasePoints } from '../points/database-points.ts';
+import { countEverythingAgain } from '../points/points.ts';
 import { databaseGroups } from './database-groups.ts';
 import * as rules from './groups.ts';
 
@@ -21,6 +23,9 @@ const ACTIONS = new Map<unknown, (by: string, asked: Asked, groups: rules.Groups
   ['remove', (by, { group, person }, groups) => rules.remove(by, id(group), id(person), groups)],
 ]);
 
+/** They change who is in a Group, so its Leaderboard is made again. Repeating one that failed halfway finishes that too. */
+const CHANGE_MEMBERS = ['create', 'join', 'leave', 'remove'];
+
 /**
  * Everything the app asks about Groups, for whoever is calling. It is one function, and not one for each action, so
  * that only the first request of a visit waits for it to start.
@@ -30,7 +35,9 @@ export const groups = onCall({ ...DEFAULTS, serviceAccount }, async ({ auth, dat
   const act = ACTIONS.get(data?.action);
   if (!act) throw new HttpsError('invalid-argument', `Expected one of: ${[...ACTIONS.keys()].join(', ')}`);
   try {
-    const answer = await act(auth.uid, data, databaseGroups(getFirestore()));
+    const database = getFirestore();
+    const answer = await act(auth.uid, data, databaseGroups(database));
+    if (CHANGE_MEMBERS.includes(data.action)) await countEverythingAgain(databasePoints(database));
     logger.info(`Groups: ${data.action}`);
     return answer;
   } catch (error) {

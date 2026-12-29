@@ -41,6 +41,11 @@ export class PeoplePage {
   private readonly chosen = signal<ReadonlySet<string>>(new Set());
   /** Who is chosen in the list on the screen. */
   protected readonly selected = computed(() => this.people()?.filter(({ id }) => this.chosen().has(id)) ?? []);
+  /** With only Scorekeepers chosen, the button removes them. */
+  protected readonly roleDecision = computed<Decision>(() => {
+    const selected = this.selected();
+    return selected.length && selected.every(({ isScorekeeper }) => isScorekeeper) ? 'remove-scorekeeper' : 'make-scorekeeper';
+  });
   protected readonly working = signal(false);
   protected readonly notice = signal<'done' | 'failed' | null>(null);
 
@@ -99,10 +104,15 @@ export class PeoplePage {
     this.notice.set(null);
     try {
       await (await this.backend.open()).decideAboutPeople(ids, decision);
-      const to: Approval = decision === 'block' ? 'blocked' : 'approved';
-      // The other list is read again when the Admin opens it, or now if it is open.
-      this.lists.update((lists) => ({ ...lists, [from]: lists[from]?.filter(({ id }) => !ids.includes(id)), [to]: undefined }));
-      if (this.tab() === to) this.show(to);
+      if (decision === 'make-scorekeeper' || decision === 'remove-scorekeeper') {
+        const isScorekeeper = decision === 'make-scorekeeper';
+        this.lists.update((lists) => ({ ...lists, [from]: lists[from]?.map((person) => (ids.includes(person.id) ? { ...person, isScorekeeper } : person)) }));
+      } else {
+        const to: Approval = decision === 'block' ? 'blocked' : 'approved';
+        // The other list is read again when the Admin opens it, or now if it is open.
+        this.lists.update((lists) => ({ ...lists, [from]: lists[from]?.filter(({ id }) => !ids.includes(id)), [to]: undefined }));
+        if (this.tab() === to) this.show(to);
+      }
       if (this.tab() !== from) return;
       this.chosen.set(new Set());
       this.notice.set('done');

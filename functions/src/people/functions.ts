@@ -21,14 +21,16 @@ const DECISIONS = new Map<unknown, typeof people.block>([
   ['approve', people.approve],
   ['unblock', people.unblock],
   ['block', people.block],
+  ['make-scorekeeper', people.makeScorekeeper],
+  ['remove-scorekeeper', people.removeScorekeeper],
 ]);
 
-/** For the Admin: lets people in or back in, or turns them down or shuts them out. */
+/** For the Admin: lets people in or back in, turns them down or shuts them out, and picks or removes Scorekeepers. */
 export const decideAboutPeople = onCall({ ...DEFAULTS, serviceAccount, timeoutSeconds: 120 }, async ({ auth, data }) => {
   if (!auth) throw new HttpsError('unauthenticated', 'Nobody is signed in');
   const { ids, decision } = data ?? {};
   const act = DECISIONS.get(decision);
-  if (!act || !isListOfIds(ids)) throw new HttpsError('invalid-argument', 'Expected some ids, and "approve", "unblock" or "block"');
+  if (!act || !isListOfIds(ids)) throw new HttpsError('invalid-argument', 'Expected some ids and a decision');
   await answering(act(ids, auth.uid, databasePeople(getFirestore()), new Date()));
   logger.info(`${decision}: ${ids.length}`);
 });

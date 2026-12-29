@@ -1,0 +1,18 @@
+@use '@angular/material' as mat;
+
+/* Over the page, right above the bottom bar. */
+:host {
+  position: absolute;
+  right: 16px;
+  bottom: 100%;
+  margin-bottom: 16px;
+
+  @include mat.fab-overrides(
+    (
+      container-color: var(--mat-sys-primary),
+      foreground-color: var(--mat-sys-on-primary),
+      extended-label-text-size: 16px,
+      extended-label-text-weight: 700,
+    )
+  );
+}

@@ -122,10 +122,11 @@ export async function saveProfile(page: Page, id: string): Promise<void> {
 }
 
 /** As if the person had picked something in the Edition. */
-export async function saveBallot(page: Page, edition: string, id: string): Promise<void> {
+export async function saveBallot(page: Page, edition: string, id: string, predictions: Record<string, string> = { sound: 'sound-sinners' }): Promise<void> {
+  const fields = Object.fromEntries(Object.entries(predictions).map(([category, nominee]) => [category, { stringValue: nominee }]));
   const response = await page.request.patch(`${DATABASE}/editions/${edition}/ballots/${id}`, {
     headers: asOwner,
-    data: { fields: { predictions: { mapValue: { fields: { sound: { stringValue: 'sound-sinners' } } } } } },
+    data: { fields: { predictions: { mapValue: { fields } } } },
   });
   expect(response.ok()).toBe(true);
 }

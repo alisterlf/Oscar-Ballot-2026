@@ -1,4 +1,6 @@
 import { type DocumentData, type Firestore, Timestamp, type Transaction } from 'firebase-admin/firestore';
+import { databasePoints } from '../points/database-points.ts';
+import { countEverythingAgain } from '../points/points.ts';
 import { changeOthers } from './blocking.ts';
 import type { People, Profile, Records } from './people.ts';
 
@@ -6,6 +8,7 @@ export function databasePeople(database: Firestore): People {
   return {
     together: (work) => database.runTransaction((transaction) => work(records(database, transaction))),
     changeOthers: (id, blocked) => changeOthers(database, id, blocked),
+    countAgain: () => countEverythingAgain(databasePoints(database)),
   };
 }
 

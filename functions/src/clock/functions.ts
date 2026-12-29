@@ -3,6 +3,8 @@ import { logger } from 'firebase-functions';
 import { onSchedule } from 'firebase-functions/scheduler';
 import { lockOf } from '../../../src/app/ballot/lock.ts';
 import { DEFAULTS } from '../defaults.ts';
+import { databasePoints } from '../points/database-points.ts';
+import { prepareLeaderboards } from '../points/points.ts';
 import { check, type Edition, type Task } from './clock.ts';
 import { databaseTotals } from './database-totals.ts';
 import { prepareTotals } from './totals.ts';
@@ -13,6 +15,7 @@ const serviceAccount = 'game-server@alister-ballot.iam.gserviceaccount.com';
 /** What the server does by itself. Add a line here, and keep its rules in a file of their own. */
 const tasks = (database: Firestore): Record<string, Task> => ({
   totals: (edition, now) => prepareTotals(edition, now, databaseTotals(database)),
+  leaderboards: (edition, now) => prepareLeaderboards(edition, now, databasePoints(database)),
 });
 
 /** One minute after each five, because the Lock is at 22:55 and not everything has arrived at that same second. */
