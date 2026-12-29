@@ -4,6 +4,9 @@ export interface Edition {
   lock: Date;
 }
 
+/** After the Lock. A pick made in the last second, or a clock that is a little ahead of the database's, is not left out. */
+export const TIME_TO_ARRIVE = 30_000;
+
 /**
  * Something the server does by itself when its time comes. It is asked every five minutes, for every Edition, and
  * says what it did, or null when there was nothing to do.

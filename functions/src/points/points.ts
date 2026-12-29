@@ -1,7 +1,6 @@
 import { type Announcement, type Ballot, buildLeaderboards, type EditionResults, type Group, type GroupRow, type LatestChange, type Row } from '../../../scoring/scoring.ts';
 import { lockOf } from '../../../src/app/ballot/lock.ts';
-import type { Edition } from '../clock/clock.ts';
-import { TIME_TO_ARRIVE } from '../clock/totals.ts';
+import { type Edition, TIME_TO_ARRIVE } from '../clock/clock.ts';
 import type { Card } from '../people/people.ts';
 
 export type Role = 'admin' | 'scorekeeper' | null;

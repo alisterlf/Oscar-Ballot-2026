@@ -1,10 +1,7 @@
 import type { Ballot } from '../../../src/app/ballot/ballot.ts';
 import type { Category } from '../../../src/app/nominees/nominee-list.ts';
 import { countPicks, type Totals } from '../../../src/app/totals/totals.ts';
-import type { Edition } from './clock.ts';
-
-/** A pick made in the last second, or a clock that is a little ahead of the database's, is not left out. */
-export const TIME_TO_ARRIVE = 30_000;
+import { type Edition, TIME_TO_ARRIVE } from './clock.ts';
 
 export interface TotalsRecords {
   /** The Lock that the saved totals are from, or null when there are none. */
