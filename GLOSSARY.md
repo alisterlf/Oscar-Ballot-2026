@@ -17,7 +17,7 @@ The moment five minutes before the **Ceremony** is scheduled to start, after whi
 _Avoid_: Deadline, cutoff
 
 **Finished Edition**:
-An **Edition** whose **Winners** the **Admin** has checked and closed, so its **Leaderboards** are final.
+An **Edition** whose **Winners** the **Admin** has checked and closed, so its **Leaderboards** are final unless the Admin reopens it to correct a Winner.
 _Avoid_: Closed, archived, past Edition
 
 **Category**:
