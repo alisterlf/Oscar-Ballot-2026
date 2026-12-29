@@ -1,6 +1,7 @@
 // PROTOTYPE. Puts the pictures on phones, and the controls in a bar.
 const q = new URLSearchParams(location.search);
 for (const k in OPTIONS) if (OPTIONS[k].includes(q.get(k))) S[k] = q.get(k);
+if (!q.get("variant")) S.variant = CHOSEN[S.pic];
 const stage = document.getElementById("stage");
 const bar = document.getElementById("bar");
 const full = document.getElementById("full");
@@ -43,7 +44,7 @@ const linkChat = (canvas, caption) => {
   put(f, ".card", copy(canvas));
   return put(f, ".thumb", copy(canvas));
 };
-const letter = (k) => `${k.toUpperCase()}, ${t(...V[k].name[S.pic])}`;
+const letter = (k) => `${k.toUpperCase()}, ${t(...V[k].name[S.pic])}${CHOSEN[S.pic] === k ? t(" (chosen)", " (escolhida)") : ""}`;
 
 function render() {
   document.documentElement.lang = S.lang === "pt" ? "pt-BR" : "en-US";
@@ -101,6 +102,7 @@ bar.addEventListener("click", (e) => {
   }
   const [key, val] = b.dataset.set.split(":");
   S[key] = val;
+  if (key === "pic") S.variant = CHOSEN[val];
   render();
   bar.querySelector(`[data-set="${key}:${val}"]`)?.focus();
 });

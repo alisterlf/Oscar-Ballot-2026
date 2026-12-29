@@ -12,6 +12,8 @@ const S = {
   place: "group",
   show: "phone",
 };
+// The versions the owner chose on 2026-12-29.
+const CHOSEN = { shared: "a", results: "c", preview: "a" };
 const OPTIONS = { pic: ["shared", "results", "preview"], variant: ["a", "b", "c"], lang: ["en", "pt"], theme: ["own", "light", "dark"], diff: ["0", "8", "24"], fill: ["24", "18"], titles: ["typical", "longest"], name: ["short", "long"], score: ["17", "5", "24"], place: ["group", "global", "none"], show: ["phone", "all"] };
 const t = (en, pt) => (S.lang === "pt" ? pt : en);
 const num = (n) => n.toLocaleString(S.lang === "pt" ? "pt-BR" : "en-US");
