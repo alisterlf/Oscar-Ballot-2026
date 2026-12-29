@@ -96,6 +96,8 @@ mat-button-toggle {
   justify-items: center;
   gap: 2px;
   line-height: 1.2;
+  text-align: center;
+  white-space: normal;
 
   app-pick-mark {
     width: 28px;
