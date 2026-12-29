@@ -46,8 +46,13 @@ jobs:
         with:
           workload_identity_provider: projects/570644447945/locations/global/workloadIdentityPools/github/providers/repo
           service_account: github-deploy@alister-ballot-test.iam.gserviceaccount.com
-      # Open PRs share one test project, so the rules of the latest one apply to all.
+      # Open PRs share one test project, so the rules and the Nominees of the latest one apply to all.
       - run: npx firebase deploy --only firestore:rules --project "$PROJECT" --non-interactive
+      - run: npm run load -- "$PROJECT" --shared
+      - run: npm run load:images -- "$PROJECT"
+        continue-on-error: true
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - id: publish
         run: |
           npx firebase hosting:channel:deploy "pr-${{ github.event.number }}" --expires 7d --project "$PROJECT" --non-interactive --json > result.json || { cat result.json; exit 1; }

@@ -1,0 +1,64 @@
+@let state = session.state();
+@if (state.kind === 'signed-out') {
+  <app-sign-in [notice]="state.notice" />
+} @else if (state.kind === 'failed' || list.error()) {
+  <p role="alert">{{ 'start.failed' | translate }}</p>
+  <button matButton="filled" type="button" (click)="state.kind === 'failed' ? session.retry() : list.reload()">{{ 'start.retry' | translate }}</button>
+} @else if (state.kind === 'loading' || list.isLoading()) {
+  <p role="status">{{ 'start.loading' | translate }}</p>
+} @else {
+  <h1>{{ 'nominees.title' | translate: { edition: edition() } }}</h1>
+  @if (categories(); as categories) {
+    <p>{{ 'nominees.count' | translate: count() }}</p>
+    @for (category of categories; track category.id) {
+      <section>
+        <h2>{{ category.name[language()] }}</h2>
+        <ol>
+          @for (nominee of category.nominees; track nominee.id) {
+            <li>
+              @if (nominee.song; as song) {
+                <p class="name">
+                  @if (song.youtube) {
+                    <a [href]="'https://www.youtube.com/watch?v=' + song.youtube">{{ song.title }}</a>
+                  } @else {
+                    {{ song.title }}
+                  }
+                </p>
+              }
+              <p [class.name]="category.nominates === 'film'">
+                @if (nominee.film.imdb; as imdb) {
+                  <a [href]="'https://www.imdb.com/title/' + imdb + '/'">{{ nominee.film.title['pt-BR'] }}</a>
+                } @else {
+                  {{ nominee.film.title['pt-BR'] }}
+                }
+                @if (nominee.film.title['en-US'] !== nominee.film.title['pt-BR']) {
+                  <span lang="en"> · {{ nominee.film.title['en-US'] }}</span>
+                }
+                @if (nominee.country; as country) {
+                  <span> · {{ country[language()] }}</span>
+                }
+              </p>
+              @if (nominee.withdrawn) {
+                <p>{{ 'nominees.withdrawn' | translate }}</p>
+              }
+              @for (credit of nominee.credits; track credit.name) {
+                <p [class.name]="category.nominates === 'person'">
+                  @if (credit.imdb; as imdb) {
+                    <a [href]="'https://www.imdb.com/name/' + imdb + '/'">{{ credit.name }}</a>
+                  } @else {
+                    {{ credit.name }}
+                  }
+                  @for (role of credit.roles; track role) {
+                    <span> · {{ 'roles.' + role | translate }}</span>
+                  }
+                </p>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  } @else {
+    <p>{{ 'nominees.none' | translate }}</p>
+  }
+}

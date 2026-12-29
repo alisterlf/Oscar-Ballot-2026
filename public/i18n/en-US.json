@@ -53,6 +53,30 @@
     "noDate": "The date isn't in yet.",
     "soon": "You're in. Ballots open here soon."
   },
+  "nominees": {
+    "title": "{{edition}} Nominees",
+    "count": "{{categories}} Categories, {{nominees}} Nominees, {{films}} Films",
+    "none": "This Edition's list has not been loaded yet.",
+    "withdrawn": "Withdrawn Nominee"
+  },
+  "roles": {
+    "acting": "Acting",
+    "directing": "Directing",
+    "production": "Producing",
+    "writing": "Writing",
+    "script-collaboration": "Script collaboration",
+    "casting": "Casting",
+    "cinematography": "Cinematography",
+    "editing": "Editing",
+    "production-design": "Production design",
+    "set-decoration": "Set decoration",
+    "costume-design": "Costume design",
+    "makeup-and-hairstyling": "Makeup and hairstyling",
+    "sound": "Sound",
+    "visual-effects": "Visual effects",
+    "music": "Music",
+    "lyrics": "Lyrics"
+  },
   "privacy": {
     "title": "Privacy",
     "updated": "Last changed on December 29, 2026",

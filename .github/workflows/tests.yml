@@ -20,6 +20,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # A Nominee that is on the main branch cannot vanish without a reason.
+      - if: github.base_ref
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          npm run load -- --since FETCH_HEAD
 
   rules:
     name: Access rules

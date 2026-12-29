@@ -53,6 +53,30 @@
     "noDate": "A data ainda não foi cadastrada.",
     "soon": "Tudo certo com seu cadastro. As cartelas abrem aqui em breve."
   },
+  "nominees": {
+    "title": "Indicados de {{edition}}",
+    "count": "{{categories}} categorias, {{nominees}} indicados, {{films}} filmes",
+    "none": "A lista desta edição ainda não foi carregada.",
+    "withdrawn": "Indicado retirado"
+  },
+  "roles": {
+    "acting": "Atuação",
+    "directing": "Direção",
+    "production": "Produção",
+    "writing": "Roteiro",
+    "script-collaboration": "Colaboração no roteiro",
+    "casting": "Direção de elenco",
+    "cinematography": "Direção de fotografia",
+    "editing": "Montagem",
+    "production-design": "Design de produção",
+    "set-decoration": "Decoração de set",
+    "costume-design": "Figurino",
+    "makeup-and-hairstyling": "Maquiagem e penteados",
+    "sound": "Som",
+    "visual-effects": "Efeitos visuais",
+    "music": "Música",
+    "lyrics": "Letra"
+  },
   "privacy": {
     "title": "Privacidade",
     "updated": "Última mudança em 29 de dezembro de 2026",

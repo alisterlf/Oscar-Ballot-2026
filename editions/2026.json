@@ -1,0 +1,1147 @@
+{
+  "categories": [
+    {
+      "id": "best-picture",
+      "name": { "en-US": "Best Picture", "pt-BR": "Melhor Filme" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "best-picture-bugonia",
+          "film": "bugonia",
+          "credits": [
+            { "name": "Ed Guiney", "roles": ["production"], "imdb": "nm0347384" },
+            { "name": "Andrew Lowe", "roles": ["production"], "imdb": "nm1103466" },
+            { "name": "Yorgos Lanthimos", "roles": ["production"], "imdb": "nm0487166" },
+            { "name": "Emma Stone", "roles": ["production"], "imdb": "nm1297015" },
+            { "name": "Lars Knudsen", "roles": ["production"], "imdb": "nm1185381" }
+          ]
+        },
+        {
+          "id": "best-picture-f1",
+          "film": "f1",
+          "credits": [
+            { "name": "Chad Oman", "roles": ["production"], "imdb": "nm0648288" },
+            { "name": "Brad Pitt", "roles": ["production"], "imdb": "nm0000093" },
+            { "name": "Dede Gardner", "roles": ["production"], "imdb": "nm0306890" },
+            { "name": "Jeremy Kleiner", "roles": ["production"], "imdb": "nm1250070" },
+            { "name": "Joseph Kosinski", "roles": ["production"], "imdb": "nm2676052" },
+            { "name": "Jerry Bruckheimer", "roles": ["production"], "imdb": "nm0000988" }
+          ]
+        },
+        {
+          "id": "best-picture-frankenstein",
+          "film": "frankenstein",
+          "credits": [
+            { "name": "Guillermo del Toro", "roles": ["production"], "imdb": "nm0868219" },
+            { "name": "J. Miles Dale", "roles": ["production"], "imdb": "nm0197703" },
+            { "name": "Scott Stuber", "roles": ["production"], "imdb": "nm0835959" }
+          ]
+        },
+        {
+          "id": "best-picture-hamnet",
+          "film": "hamnet",
+          "credits": [
+            { "name": "Liza Marshall", "roles": ["production"], "imdb": "nm0551017" },
+            { "name": "Pippa Harris", "roles": ["production"], "imdb": "nm0365208" },
+            { "name": "Nicolas Gonda", "roles": ["production"], "imdb": "nm1868038" },
+            { "name": "Steven Spielberg", "roles": ["production"], "imdb": "nm0000229" },
+            { "name": "Sam Mendes", "roles": ["production"], "imdb": "nm0005222" }
+          ]
+        },
+        {
+          "id": "best-picture-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [
+            { "name": "Eli Bush", "roles": ["production"], "imdb": "nm4791912" },
+            { "name": "Ronald Bronstein", "roles": ["production"], "imdb": "nm2563482" },
+            { "name": "Josh Safdie", "roles": ["production"], "imdb": "nm1343394" },
+            { "name": "Anthony Katagas", "roles": ["production"], "imdb": "nm0441097" },
+            { "name": "Timothée Chalamet", "roles": ["production"], "imdb": "nm3154303" }
+          ]
+        },
+        {
+          "id": "best-picture-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [
+            { "name": "Adam Somner", "roles": ["production"], "imdb": "nm0814114" },
+            { "name": "Sara Murphy", "roles": ["production"], "imdb": "nm2072976" },
+            { "name": "Paul Thomas Anderson", "roles": ["production"], "imdb": "nm0000759" }
+          ]
+        },
+        {
+          "id": "best-picture-the-secret-agent",
+          "film": "the-secret-agent",
+          "credits": [{ "name": "Emilie Lesclaux", "roles": ["production"], "imdb": "nm2201794" }]
+        },
+        {
+          "id": "best-picture-sentimental-value",
+          "film": "sentimental-value",
+          "credits": [
+            { "name": "Maria Ekerhovd", "roles": ["production"], "imdb": "nm2250929" },
+            { "name": "Andrea Berentsen Ottmar", "roles": ["production"], "imdb": "nm5269292" }
+          ]
+        },
+        {
+          "id": "best-picture-sinners",
+          "film": "sinners",
+          "credits": [
+            { "name": "Zinzi Coogler", "roles": ["production"], "imdb": "nm3362858" },
+            { "name": "Sev Ohanian", "roles": ["production"], "imdb": "nm3539578" },
+            { "name": "Ryan Coogler", "roles": ["production"], "imdb": "nm3363032" }
+          ]
+        },
+        {
+          "id": "best-picture-train-dreams",
+          "film": "train-dreams",
+          "credits": [
+            { "name": "Marissa McMahon", "roles": ["production"], "imdb": "nm0997470" },
+            { "name": "Teddy Schwarzman", "roles": ["production"], "imdb": "nm3267061" },
+            { "name": "Will Janowitz", "roles": ["production"], "imdb": "nm1052666" },
+            { "name": "Ashley Schlaifer", "roles": ["production"], "imdb": "nm4328012" },
+            { "name": "Michael Heimler", "roles": ["production"], "imdb": "nm5715332" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leading-actor",
+      "name": { "en-US": "Leading Actor", "pt-BR": "Ator" },
+      "nominates": "person",
+      "nominees": [
+        {
+          "id": "leading-actor-timothee-chalamet",
+          "film": "marty-supreme",
+          "credits": [{ "name": "Timothée Chalamet", "roles": ["acting"], "imdb": "nm3154303" }]
+        },
+        {
+          "id": "leading-actor-leonardo-dicaprio",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Leonardo DiCaprio", "roles": ["acting"], "imdb": "nm0000138" }]
+        },
+        {
+          "id": "leading-actor-ethan-hawke",
+          "film": "blue-moon",
+          "credits": [{ "name": "Ethan Hawke", "roles": ["acting"], "imdb": "nm0000160" }]
+        },
+        {
+          "id": "leading-actor-michael-b-jordan",
+          "film": "sinners",
+          "credits": [{ "name": "Michael B. Jordan", "roles": ["acting"], "imdb": "nm0430107" }]
+        },
+        {
+          "id": "leading-actor-wagner-moura",
+          "film": "the-secret-agent",
+          "credits": [{ "name": "Wagner Moura", "roles": ["acting"], "imdb": "nm0609944" }]
+        }
+      ]
+    },
+    {
+      "id": "leading-actress",
+      "name": { "en-US": "Leading Actress", "pt-BR": "Atriz" },
+      "nominates": "person",
+      "nominees": [
+        {
+          "id": "leading-actress-jessie-buckley",
+          "film": "hamnet",
+          "credits": [{ "name": "Jessie Buckley", "roles": ["acting"], "imdb": "nm2976580" }]
+        },
+        {
+          "id": "leading-actress-rose-byrne",
+          "film": "if-i-had-legs-id-kick-you",
+          "credits": [{ "name": "Rose Byrne", "roles": ["acting"], "imdb": "nm0126284" }]
+        },
+        {
+          "id": "leading-actress-kate-hudson",
+          "film": "song-sung-blue",
+          "credits": [{ "name": "Kate Hudson", "roles": ["acting"], "imdb": "nm0005028" }]
+        },
+        {
+          "id": "leading-actress-renate-reinsve",
+          "film": "sentimental-value",
+          "credits": [{ "name": "Renate Reinsve", "roles": ["acting"], "imdb": "nm4561559" }]
+        },
+        {
+          "id": "leading-actress-emma-stone",
+          "film": "bugonia",
+          "credits": [{ "name": "Emma Stone", "roles": ["acting"], "imdb": "nm1297015" }]
+        }
+      ]
+    },
+    {
+      "id": "supporting-actor",
+      "name": { "en-US": "Supporting Actor", "pt-BR": "Ator Coadjuvante" },
+      "nominates": "person",
+      "nominees": [
+        {
+          "id": "supporting-actor-benicio-del-toro",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Benicio Del Toro", "roles": ["acting"], "imdb": "nm0001125" }]
+        },
+        {
+          "id": "supporting-actor-jacob-elordi",
+          "film": "frankenstein",
+          "credits": [{ "name": "Jacob Elordi", "roles": ["acting"], "imdb": "nm8624059" }]
+        },
+        {
+          "id": "supporting-actor-delroy-lindo",
+          "film": "sinners",
+          "credits": [{ "name": "Delroy Lindo", "roles": ["acting"], "imdb": "nm0005148" }]
+        },
+        {
+          "id": "supporting-actor-sean-penn",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Sean Penn", "roles": ["acting"], "imdb": "nm0000576" }]
+        },
+        {
+          "id": "supporting-actor-stellan-skarsgard",
+          "film": "sentimental-value",
+          "credits": [{ "name": "Stellan Skarsgård", "roles": ["acting"], "imdb": "nm0001745" }]
+        }
+      ]
+    },
+    {
+      "id": "supporting-actress",
+      "name": { "en-US": "Supporting Actress", "pt-BR": "Atriz Coadjuvante" },
+      "nominates": "person",
+      "nominees": [
+        {
+          "id": "supporting-actress-elle-fanning",
+          "film": "sentimental-value",
+          "credits": [{ "name": "Elle Fanning", "roles": ["acting"], "imdb": "nm1102577" }]
+        },
+        {
+          "id": "supporting-actress-inga-ibsdotter-lilleaas",
+          "film": "sentimental-value",
+          "credits": [{ "name": "Inga Ibsdotter Lilleaas", "roles": ["acting"], "imdb": "nm6635521" }]
+        },
+        {
+          "id": "supporting-actress-amy-madigan",
+          "film": "weapons",
+          "credits": [{ "name": "Amy Madigan", "roles": ["acting"], "imdb": "nm0001496" }]
+        },
+        {
+          "id": "supporting-actress-wunmi-mosaku",
+          "film": "sinners",
+          "credits": [{ "name": "Wunmi Mosaku", "roles": ["acting"], "imdb": "nm2148911" }]
+        },
+        {
+          "id": "supporting-actress-teyana-taylor",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Teyana Taylor", "roles": ["acting"], "imdb": "nm3692520" }]
+        }
+      ]
+    },
+    {
+      "id": "directing",
+      "name": { "en-US": "Directing", "pt-BR": "Direção" },
+      "nominates": "person",
+      "nominees": [
+        {
+          "id": "directing-chloe-zhao",
+          "film": "hamnet",
+          "credits": [{ "name": "Chloé Zhao", "roles": ["directing"], "imdb": "nm2125482" }]
+        },
+        {
+          "id": "directing-josh-safdie",
+          "film": "marty-supreme",
+          "credits": [{ "name": "Josh Safdie", "roles": ["directing"], "imdb": "nm1343394" }]
+        },
+        {
+          "id": "directing-paul-thomas-anderson",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Paul Thomas Anderson", "roles": ["directing"], "imdb": "nm0000759" }]
+        },
+        {
+          "id": "directing-joachim-trier",
+          "film": "sentimental-value",
+          "credits": [{ "name": "Joachim Trier", "roles": ["directing"], "imdb": "nm1258686" }]
+        },
+        {
+          "id": "directing-ryan-coogler",
+          "film": "sinners",
+          "credits": [{ "name": "Ryan Coogler", "roles": ["directing"], "imdb": "nm3363032" }]
+        }
+      ]
+    },
+    {
+      "id": "original-screenplay",
+      "name": { "en-US": "Original Screenplay", "pt-BR": "Roteiro Original" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "original-screenplay-blue-moon",
+          "film": "blue-moon",
+          "credits": [{ "name": "Robert Kaplow", "roles": ["writing"], "imdb": "nm2904878" }]
+        },
+        {
+          "id": "original-screenplay-it-was-just-an-accident",
+          "film": "it-was-just-an-accident",
+          "credits": [
+            { "name": "Jafar Panahi", "roles": ["writing"], "imdb": "nm0070159" },
+            { "name": "Nader Saïvar", "roles": ["script-collaboration"], "imdb": "nm9824985" },
+            { "name": "Shadmehr Rastin", "roles": ["script-collaboration"], "imdb": "nm2158640" },
+            { "name": "Mehdi Mahmoudian", "roles": ["script-collaboration"], "imdb": "nm18145788" }
+          ]
+        },
+        {
+          "id": "original-screenplay-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [
+            { "name": "Ronald Bronstein", "roles": ["writing"], "imdb": "nm2563482" },
+            { "name": "Josh Safdie", "roles": ["writing"], "imdb": "nm1343394" }
+          ]
+        },
+        {
+          "id": "original-screenplay-sentimental-value",
+          "film": "sentimental-value",
+          "credits": [
+            { "name": "Eskil Vogt", "roles": ["writing"], "imdb": "nm1258777" },
+            { "name": "Joachim Trier", "roles": ["writing"], "imdb": "nm1258686" }
+          ]
+        },
+        {
+          "id": "original-screenplay-sinners",
+          "film": "sinners",
+          "credits": [{ "name": "Ryan Coogler", "roles": ["writing"], "imdb": "nm3363032" }]
+        }
+      ]
+    },
+    {
+      "id": "adapted-screenplay",
+      "name": { "en-US": "Adapted Screenplay", "pt-BR": "Roteiro Adaptado" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "adapted-screenplay-bugonia",
+          "film": "bugonia",
+          "credits": [{ "name": "Will Tracy", "roles": ["writing"], "imdb": "nm4301557" }]
+        },
+        {
+          "id": "adapted-screenplay-frankenstein",
+          "film": "frankenstein",
+          "credits": [{ "name": "Guillermo del Toro", "roles": ["writing"], "imdb": "nm0868219" }]
+        },
+        {
+          "id": "adapted-screenplay-hamnet",
+          "film": "hamnet",
+          "credits": [
+            { "name": "Chloé Zhao", "roles": ["writing"], "imdb": "nm2125482" },
+            { "name": "Maggie O'Farrell", "roles": ["writing"], "imdb": "nm9133641" }
+          ]
+        },
+        {
+          "id": "adapted-screenplay-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Paul Thomas Anderson", "roles": ["writing"], "imdb": "nm0000759" }]
+        },
+        {
+          "id": "adapted-screenplay-train-dreams",
+          "film": "train-dreams",
+          "credits": [
+            { "name": "Clint Bentley", "roles": ["writing"], "imdb": "nm3286079" },
+            { "name": "Greg Kwedar", "roles": ["writing"], "imdb": "nm3613117" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casting",
+      "name": { "en-US": "Casting", "pt-BR": "Elenco" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "casting-hamnet",
+          "film": "hamnet",
+          "credits": [{ "name": "Nina Gold", "roles": ["casting"], "imdb": "nm0002274" }]
+        },
+        {
+          "id": "casting-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [{ "name": "Jennifer Venditti", "roles": ["casting"], "imdb": "nm1204539" }]
+        },
+        {
+          "id": "casting-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Cassandra Kulukundis", "roles": ["casting"], "imdb": "nm0474697" }]
+        },
+        {
+          "id": "casting-the-secret-agent",
+          "film": "the-secret-agent",
+          "credits": [{ "name": "Gabriel Domingues", "roles": ["casting"], "imdb": "nm7681192" }]
+        },
+        {
+          "id": "casting-sinners",
+          "film": "sinners",
+          "credits": [{ "name": "Francine Maisler", "roles": ["casting"], "imdb": "nm0537892" }]
+        }
+      ]
+    },
+    {
+      "id": "cinematography",
+      "name": { "en-US": "Cinematography", "pt-BR": "Fotografia" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "cinematography-frankenstein",
+          "film": "frankenstein",
+          "credits": [{ "name": "Dan Laustsen", "roles": ["cinematography"], "imdb": "nm0491565" }]
+        },
+        {
+          "id": "cinematography-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [{ "name": "Darius Khondji", "roles": ["cinematography"], "imdb": "nm0451787" }]
+        },
+        {
+          "id": "cinematography-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Michael Bauman", "roles": ["cinematography"], "imdb": "nm0062177" }]
+        },
+        {
+          "id": "cinematography-sinners",
+          "film": "sinners",
+          "credits": [{ "name": "Autumn Durald Arkapaw", "roles": ["cinematography"], "imdb": "nm2557161" }]
+        },
+        {
+          "id": "cinematography-train-dreams",
+          "film": "train-dreams",
+          "credits": [{ "name": "Adolpho Veloso", "roles": ["cinematography"], "imdb": "nm4110224" }]
+        }
+      ]
+    },
+    {
+      "id": "film-editing",
+      "name": { "en-US": "Film Editing", "pt-BR": "Montagem" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "film-editing-f1",
+          "film": "f1",
+          "credits": [{ "name": "Stephen Mirrione", "roles": ["editing"], "imdb": "nm0592537" }]
+        },
+        {
+          "id": "film-editing-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [
+            { "name": "Ronald Bronstein", "roles": ["editing"], "imdb": "nm2563482" },
+            { "name": "Josh Safdie", "roles": ["editing"], "imdb": "nm1343394" }
+          ]
+        },
+        {
+          "id": "film-editing-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Andy Jurgensen", "roles": ["editing"], "imdb": "nm1425140" }]
+        },
+        {
+          "id": "film-editing-sentimental-value",
+          "film": "sentimental-value",
+          "credits": [{ "name": "Olivier Bugge Coutté", "roles": ["editing"], "imdb": "nm1256846" }]
+        },
+        {
+          "id": "film-editing-sinners",
+          "film": "sinners",
+          "credits": [{ "name": "Michael P. Shawver", "roles": ["editing"], "imdb": "nm4019350" }]
+        }
+      ]
+    },
+    {
+      "id": "production-design",
+      "name": { "en-US": "Production Design", "pt-BR": "Design de Produção" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "production-design-frankenstein",
+          "film": "frankenstein",
+          "credits": [
+            { "name": "Tamara Deverell", "roles": ["production-design"], "imdb": "nm0222383" },
+            { "name": "Shane Vieau", "roles": ["set-decoration"], "imdb": "nm0896580" }
+          ]
+        },
+        {
+          "id": "production-design-hamnet",
+          "film": "hamnet",
+          "credits": [
+            { "name": "Fiona Crombie", "roles": ["production-design"], "imdb": "nm2356249" },
+            { "name": "Alice Felton", "roles": ["set-decoration"], "imdb": "nm1818912" }
+          ]
+        },
+        {
+          "id": "production-design-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [
+            { "name": "Jack Fisk", "roles": ["production-design"], "imdb": "nm0279926" },
+            { "name": "Adam Willis", "roles": ["set-decoration"], "imdb": "nm1853964" }
+          ]
+        },
+        {
+          "id": "production-design-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [
+            { "name": "Florencia Martin", "roles": ["production-design"], "imdb": "nm3151515" },
+            { "name": "Anthony Carlino", "roles": ["set-decoration"], "imdb": "nm2518113" }
+          ]
+        },
+        {
+          "id": "production-design-sinners",
+          "film": "sinners",
+          "credits": [
+            { "name": "Hannah Beachler", "roles": ["production-design"], "imdb": "nm1667545" },
+            { "name": "Monique Champagne", "roles": ["set-decoration"], "imdb": "nm3053001" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "costume-design",
+      "name": { "en-US": "Costume Design", "pt-BR": "Figurino" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "costume-design-avatar-fire-and-ash",
+          "film": "avatar-fire-and-ash",
+          "credits": [{ "name": "Deborah L. Scott", "roles": ["costume-design"], "imdb": "nm0779045" }]
+        },
+        {
+          "id": "costume-design-frankenstein",
+          "film": "frankenstein",
+          "credits": [{ "name": "Kate Hawley", "roles": ["costume-design"], "imdb": "nm1661457" }]
+        },
+        {
+          "id": "costume-design-hamnet",
+          "film": "hamnet",
+          "credits": [{ "name": "Malgosia Turzanska", "roles": ["costume-design"], "imdb": "nm3018027" }]
+        },
+        {
+          "id": "costume-design-marty-supreme",
+          "film": "marty-supreme",
+          "credits": [{ "name": "Miyako Bellizzi", "roles": ["costume-design"], "imdb": "nm7279887" }]
+        },
+        {
+          "id": "costume-design-sinners",
+          "film": "sinners",
+          "credits": [{ "name": "Ruth E. Carter", "roles": ["costume-design"], "imdb": "nm0141921" }]
+        }
+      ]
+    },
+    {
+      "id": "makeup-and-hairstyling",
+      "name": { "en-US": "Makeup and Hairstyling", "pt-BR": "Maquiagem e Penteados" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "makeup-and-hairstyling-frankenstein",
+          "film": "frankenstein",
+          "credits": [
+            { "name": "Mike Hill", "roles": ["makeup-and-hairstyling"], "imdb": "nm2432825" },
+            { "name": "Jordan Samuel", "roles": ["makeup-and-hairstyling"], "imdb": "nm0760397" },
+            { "name": "Cliona Furey", "roles": ["makeup-and-hairstyling"], "imdb": "nm1691633" }
+          ]
+        },
+        {
+          "id": "makeup-and-hairstyling-kokuho",
+          "film": "kokuho",
+          "credits": [
+            { "name": "Kyoko Toyokawa", "roles": ["makeup-and-hairstyling"], "imdb": "nm0870318" },
+            { "name": "Naomi Hibino", "roles": ["makeup-and-hairstyling"], "imdb": "nm18145741" },
+            { "name": "Tadashi Nishimatsu", "roles": ["makeup-and-hairstyling"], "imdb": "nm18145742" }
+          ]
+        },
+        {
+          "id": "makeup-and-hairstyling-sinners",
+          "film": "sinners",
+          "credits": [
+            { "name": "Ken Diaz", "roles": ["makeup-and-hairstyling"], "imdb": "nm0225004" },
+            { "name": "Mike Fontaine", "roles": ["makeup-and-hairstyling"], "imdb": "nm2885534" },
+            { "name": "Shunika Terry", "roles": ["makeup-and-hairstyling"], "imdb": "nm2675680" }
+          ]
+        },
+        {
+          "id": "makeup-and-hairstyling-the-smashing-machine",
+          "film": "the-smashing-machine",
+          "credits": [
+            { "name": "Kazu Hiro", "roles": ["makeup-and-hairstyling"], "imdb": "nm0875308" },
+            { "name": "Glen Griffin", "roles": ["makeup-and-hairstyling"], "imdb": "nm0341205" },
+            { "name": "Bjoern Rehbein", "roles": ["makeup-and-hairstyling"], "imdb": "nm0716790" }
+          ]
+        },
+        {
+          "id": "makeup-and-hairstyling-the-ugly-stepsister",
+          "film": "the-ugly-stepsister",
+          "credits": [
+            { "name": "Thomas Foldberg", "roles": ["makeup-and-hairstyling"], "imdb": "nm1237707" },
+            { "name": "Anne Cathrine Sauerberg", "roles": ["makeup-and-hairstyling"], "imdb": "nm0766611" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": { "en-US": "Sound", "pt-BR": "Som" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "sound-f1",
+          "film": "f1",
+          "credits": [
+            { "name": "Gareth John", "roles": ["sound"], "imdb": "nm0424163" },
+            { "name": "Al Nelson", "roles": ["sound"], "imdb": "nm0625131" },
+            { "name": "Gwendolyn Yates Whittle", "roles": ["sound"], "imdb": "nm0946705" },
+            { "name": "Gary A. Rizzo", "roles": ["sound"], "imdb": "nm0729886" },
+            { "name": "Juan Peralta", "roles": ["sound"], "imdb": "nm0672752" }
+          ]
+        },
+        {
+          "id": "sound-frankenstein",
+          "film": "frankenstein",
+          "credits": [
+            { "name": "Greg Chapman", "roles": ["sound"], "imdb": "nm0152382" },
+            { "name": "Nathan Robitaille", "roles": ["sound"], "imdb": "nm0733255" },
+            { "name": "Nelson Ferreira", "roles": ["sound"], "imdb": "nm0274399" },
+            { "name": "Christian Cooke", "roles": ["sound"], "imdb": "nm0177397" },
+            { "name": "Brad Zoern", "roles": ["sound"], "imdb": "nm0957576" }
+          ]
+        },
+        {
+          "id": "sound-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [
+            { "name": "José Antonio García", "roles": ["sound"], "imdb": "nm0306223" },
+            { "name": "Christopher Scarabosio", "roles": ["sound"], "imdb": "nm0769042" },
+            { "name": "Tony Villaflor", "roles": ["sound"], "imdb": "nm4878340" }
+          ]
+        },
+        {
+          "id": "sound-sinners",
+          "film": "sinners",
+          "credits": [
+            { "name": "Chris Welcker", "roles": ["sound"], "imdb": "nm2597982" },
+            { "name": "Benjamin A. Burtt", "roles": ["sound"], "imdb": "nm8991894" },
+            { "name": "Felipe Pacheco", "roles": ["sound"], "imdb": "nm8395675" },
+            { "name": "Brandon Proctor", "roles": ["sound"], "imdb": "nm0698367" },
+            { "name": "Steve Boeddeker", "roles": ["sound"], "imdb": "nm0006655" }
+          ]
+        },
+        {
+          "id": "sound-sirat",
+          "film": "sirat",
+          "credits": [
+            { "name": "Amanda Villavieja", "roles": ["sound"], "imdb": "nm1072367" },
+            { "name": "Laia Casanovas", "roles": ["sound"], "imdb": "nm4349901" },
+            { "name": "Yasmina Praderas", "roles": ["sound"], "imdb": "nm2015411" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visual-effects",
+      "name": { "en-US": "Visual Effects", "pt-BR": "Efeitos Visuais" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "visual-effects-avatar-fire-and-ash",
+          "film": "avatar-fire-and-ash",
+          "credits": [
+            { "name": "Joe Letteri", "roles": ["visual-effects"], "imdb": "nm0504784" },
+            { "name": "Richard Baneham", "roles": ["visual-effects"], "imdb": "nm0051824" },
+            { "name": "Eric Saindon", "roles": ["visual-effects"], "imdb": "nm0756590" },
+            { "name": "Daniel Barrett", "roles": ["visual-effects"], "imdb": "nm2280778" }
+          ]
+        },
+        {
+          "id": "visual-effects-f1",
+          "film": "f1",
+          "credits": [
+            { "name": "Ryan Tudhope", "roles": ["visual-effects"], "imdb": "nm0876095" },
+            { "name": "Nicolas Chevallier", "roles": ["visual-effects"], "imdb": "nm1349988" },
+            { "name": "Robert Harrington", "roles": ["visual-effects"], "imdb": "nm7301327" },
+            { "name": "Keith Dawson", "roles": ["visual-effects"], "imdb": "nm1337882" }
+          ]
+        },
+        {
+          "id": "visual-effects-jurassic-world-rebirth",
+          "film": "jurassic-world-rebirth",
+          "credits": [
+            { "name": "David Vickery", "roles": ["visual-effects"], "imdb": "nm1316134" },
+            { "name": "Stephen Aplin", "roles": ["visual-effects"], "imdb": "nm0032064" },
+            { "name": "Charmaine Chan", "roles": ["visual-effects"], "imdb": "nm2683373" },
+            { "name": "Neil Corbould", "roles": ["visual-effects"], "imdb": "nm0179273" }
+          ]
+        },
+        {
+          "id": "visual-effects-the-lost-bus",
+          "film": "the-lost-bus",
+          "credits": [
+            { "name": "Charlie Noble", "roles": ["visual-effects"], "imdb": "nm0633563" },
+            { "name": "David Zaretti", "roles": ["visual-effects"], "imdb": "nm3973854" },
+            { "name": "Russell Bowen", "roles": ["visual-effects"], "imdb": "nm3923070" },
+            { "name": "Brandon K. McLaughlin", "roles": ["visual-effects"], "imdb": "nm0572287" }
+          ]
+        },
+        {
+          "id": "visual-effects-sinners",
+          "film": "sinners",
+          "credits": [
+            { "name": "Michael Ralla", "roles": ["visual-effects"], "imdb": "nm1677432" },
+            { "name": "Espen Nordahl", "roles": ["visual-effects"], "imdb": "nm2256596" },
+            { "name": "Guido Wolter", "roles": ["visual-effects"], "imdb": "nm3083445" },
+            { "name": "Donnie Dean", "roles": ["visual-effects"], "imdb": "nm3185336" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "original-score",
+      "name": { "en-US": "Original Score", "pt-BR": "Trilha Sonora" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "original-score-bugonia",
+          "film": "bugonia",
+          "credits": [{ "name": "Jerskin Fendrix", "roles": ["music"], "imdb": "nm14930772" }]
+        },
+        {
+          "id": "original-score-frankenstein",
+          "film": "frankenstein",
+          "credits": [{ "name": "Alexandre Desplat", "roles": ["music"], "imdb": "nm0006035" }]
+        },
+        {
+          "id": "original-score-hamnet",
+          "film": "hamnet",
+          "credits": [{ "name": "Max Richter", "roles": ["music"], "imdb": "nm2068037" }]
+        },
+        {
+          "id": "original-score-one-battle-after-another",
+          "film": "one-battle-after-another",
+          "credits": [{ "name": "Jonny Greenwood", "roles": ["music"], "imdb": "nm0339351" }]
+        },
+        {
+          "id": "original-score-sinners",
+          "film": "sinners",
+          "credits": [{ "name": "Ludwig Göransson", "roles": ["music"], "imdb": "nm3234869" }]
+        }
+      ]
+    },
+    {
+      "id": "original-song",
+      "name": { "en-US": "Original Song", "pt-BR": "Canção Original" },
+      "nominates": "song",
+      "nominees": [
+        {
+          "id": "original-song-dear-me",
+          "film": "diane-warren-relentless",
+          "song": { "title": "Dear Me", "youtube": "ZF-OP0DXvzg" },
+          "credits": [{ "name": "Diane Warren", "roles": ["music", "lyrics"], "imdb": "nm0005534" }]
+        },
+        {
+          "id": "original-song-golden",
+          "film": "kpop-demon-hunters",
+          "song": { "title": "Golden", "youtube": "yebNIHKAC4A" },
+          "credits": [
+            { "name": "EJAE", "roles": ["music", "lyrics"], "imdb": "nm12363614" },
+            { "name": "Mark Sonnenblick", "roles": ["music", "lyrics"], "imdb": "nm5196834" },
+            { "name": "Joong Gyu Kwak", "roles": ["music", "lyrics"], "imdb": "nm17958850" },
+            { "name": "Yu Han Lee", "roles": ["music", "lyrics"], "imdb": "nm17958851" },
+            { "name": "Hee Dong Nam", "roles": ["music", "lyrics"], "imdb": "nm17958853" },
+            { "name": "Jeong Hoon Seo", "roles": ["music", "lyrics"], "imdb": "nm15612471" },
+            { "name": "Teddy Park", "roles": ["music", "lyrics"], "imdb": "nm10259072" }
+          ]
+        },
+        {
+          "id": "original-song-i-lied-to-you",
+          "film": "sinners",
+          "song": { "title": "I Lied To You", "youtube": "aGJlfjRUb1s" },
+          "credits": [
+            { "name": "Raphael Saadiq", "roles": ["music", "lyrics"], "imdb": "nm1277289" },
+            { "name": "Ludwig Göransson", "roles": ["music", "lyrics"], "imdb": "nm3234869" }
+          ]
+        },
+        {
+          "id": "original-song-sweet-dreams-of-joy",
+          "film": "viva-verdi",
+          "song": { "title": "Sweet Dreams Of Joy", "youtube": "FNQYlxx784M" },
+          "credits": [{ "name": "Nicholas Pike", "roles": ["music", "lyrics"], "imdb": "nm0006229" }]
+        },
+        {
+          "id": "original-song-train-dreams",
+          "film": "train-dreams",
+          "song": { "title": "Train Dreams", "youtube": "NNGEkvT2XlI" },
+          "credits": [
+            { "name": "Nick Cave", "roles": ["music", "lyrics"], "imdb": "nm0147022" },
+            { "name": "Bryce Dessner", "roles": ["music"], "imdb": "nm2425842" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "animated-feature",
+      "name": { "en-US": "Animated Feature", "pt-BR": "Animação" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "animated-feature-arco",
+          "film": "arco",
+          "credits": [
+            { "name": "Ugo Bienvenu", "roles": ["directing", "production"], "imdb": "nm4589136" },
+            { "name": "Félix de Givry", "roles": ["production"], "imdb": "nm5064713" },
+            { "name": "Sophie Mas", "roles": ["production"], "imdb": "nm0556021" },
+            { "name": "Natalie Portman", "roles": ["production"], "imdb": "nm0000204" }
+          ]
+        },
+        {
+          "id": "animated-feature-elio",
+          "film": "elio",
+          "credits": [
+            { "name": "Madeline Sharafian", "roles": ["directing"], "imdb": "nm6461347" },
+            { "name": "Domee Shi", "roles": ["directing"], "imdb": "nm7626019" },
+            { "name": "Adrian Molina", "roles": ["directing"], "imdb": "nm2937122" },
+            { "name": "Mary Alice Drumm", "roles": ["production"], "imdb": "nm1216321" }
+          ]
+        },
+        {
+          "id": "animated-feature-kpop-demon-hunters",
+          "film": "kpop-demon-hunters",
+          "credits": [
+            { "name": "Maggie Kang", "roles": ["directing"], "imdb": "nm3133422" },
+            { "name": "Chris Appelhans", "roles": ["directing"], "imdb": "nm2282774" },
+            { "name": "Michelle L.M. Wong", "roles": ["production"], "imdb": "nm7970662" }
+          ]
+        },
+        {
+          "id": "animated-feature-little-amelie",
+          "film": "little-amelie",
+          "credits": [
+            { "name": "Maïlys Vallade", "roles": ["directing"], "imdb": "nm4922823" },
+            { "name": "Liane-Cho Han", "roles": ["directing"], "imdb": "nm3442046" },
+            { "name": "Nidia Santiago", "roles": ["production"], "imdb": "nm4751170" },
+            { "name": "Henri Magalon", "roles": ["production"], "imdb": "nm1436417" }
+          ]
+        },
+        {
+          "id": "animated-feature-zootopia-2",
+          "film": "zootopia-2",
+          "credits": [
+            { "name": "Jared Bush", "roles": ["directing"], "imdb": "nm1158544" },
+            { "name": "Byron Howard", "roles": ["directing"], "imdb": "nm0397174" },
+            { "name": "Yvett Merino", "roles": ["production"], "imdb": "nm2486917" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "international-feature",
+      "name": { "en-US": "International Feature", "pt-BR": "Filme Internacional" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "international-feature-the-secret-agent",
+          "film": "the-secret-agent",
+          "country": { "en-US": "Brazil", "pt-BR": "Brasil" },
+          "credits": []
+        },
+        {
+          "id": "international-feature-it-was-just-an-accident",
+          "film": "it-was-just-an-accident",
+          "country": { "en-US": "France", "pt-BR": "França" },
+          "credits": []
+        },
+        {
+          "id": "international-feature-sentimental-value",
+          "film": "sentimental-value",
+          "country": { "en-US": "Norway", "pt-BR": "Noruega" },
+          "credits": []
+        },
+        {
+          "id": "international-feature-sirat",
+          "film": "sirat",
+          "country": { "en-US": "Spain", "pt-BR": "Espanha" },
+          "credits": []
+        },
+        {
+          "id": "international-feature-the-voice-of-hind-rajab",
+          "film": "the-voice-of-hind-rajab",
+          "country": { "en-US": "Tunisia", "pt-BR": "Tunísia" },
+          "credits": []
+        }
+      ]
+    },
+    {
+      "id": "documentary-feature",
+      "name": { "en-US": "Documentary Feature", "pt-BR": "Documentário" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "documentary-feature-the-alabama-solution",
+          "film": "the-alabama-solution",
+          "credits": [
+            { "name": "Andrew Jarecki", "roles": ["directing", "production"], "imdb": "nm1285613" },
+            { "name": "Charlotte Kaufman", "roles": ["directing", "production"], "imdb": "nm0442110" }
+          ]
+        },
+        {
+          "id": "documentary-feature-come-see-me-in-the-good-light",
+          "film": "come-see-me-in-the-good-light",
+          "credits": [
+            { "name": "Ryan White", "roles": ["directing", "production"], "imdb": "nm1713913" },
+            { "name": "Jessica Hargrave", "roles": ["production"], "imdb": "nm5357937" },
+            { "name": "Tig Notaro", "roles": ["production"], "imdb": "nm0449299" },
+            { "name": "Stef Willen", "roles": ["production"], "imdb": "nm1936366" }
+          ]
+        },
+        {
+          "id": "documentary-feature-cutting-through-rocks",
+          "film": "cutting-through-rocks",
+          "credits": [
+            { "name": "Sara Khaki", "roles": ["directing", "production"], "imdb": "nm5328353" },
+            { "name": "Mohammadreza Eyni", "roles": ["directing", "production"], "imdb": "nm6746115" }
+          ]
+        },
+        {
+          "id": "documentary-feature-mr-nobody-against-putin",
+          "film": "mr-nobody-against-putin",
+          "credits": [
+            { "name": "David Borenstein", "roles": ["directing", "production"], "imdb": "nm6018607" },
+            { "name": "Pavel Talankin", "roles": ["directing"], "imdb": "nm16820317" },
+            { "name": "Helle Faber", "roles": ["production"], "imdb": "nm1318821" },
+            { "name": "Alžběta Karásková", "roles": ["production"], "imdb": "nm8853469" }
+          ]
+        },
+        {
+          "id": "documentary-feature-the-perfect-neighbor",
+          "film": "the-perfect-neighbor",
+          "credits": [
+            { "name": "Geeta Gandbhir", "roles": ["directing", "production"], "imdb": "nm0304135" },
+            { "name": "Alisa Payne", "roles": ["production"], "imdb": "nm10749368" },
+            { "name": "Nikon Kwantu", "roles": ["production"], "imdb": "nm6098670" },
+            { "name": "Sam Bisbee", "roles": ["production"], "imdb": "nm0083851" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "animated-short",
+      "name": { "en-US": "Animated Short", "pt-BR": "Curta de Animação" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "animated-short-butterfly",
+          "film": "butterfly",
+          "credits": [
+            { "name": "Florence Miailhe", "roles": ["directing"], "imdb": "nm0583939" },
+            { "name": "Ron Dyens", "roles": ["production"], "imdb": "nm1054433" }
+          ]
+        },
+        {
+          "id": "animated-short-forevergreen",
+          "film": "forevergreen",
+          "credits": [
+            { "name": "Nathan Engelhardt", "roles": ["directing"], "imdb": "nm2920776" },
+            { "name": "Jeremy Spears", "roles": ["directing"], "imdb": "nm3728874" }
+          ]
+        },
+        {
+          "id": "animated-short-the-girl-who-cried-pearls",
+          "film": "the-girl-who-cried-pearls",
+          "credits": [
+            { "name": "Chris Lavis", "roles": ["directing"], "imdb": "nm2650321" },
+            { "name": "Maciek Szczerbowski", "roles": ["directing"], "imdb": "nm2649299" }
+          ]
+        },
+        {
+          "id": "animated-short-retirement-plan",
+          "film": "retirement-plan",
+          "credits": [
+            { "name": "John Kelly", "roles": ["directing"], "imdb": "nm16359334" },
+            { "name": "Andrew Freedman", "roles": ["production"], "imdb": "nm1737306" }
+          ]
+        },
+        {
+          "id": "animated-short-the-three-sisters",
+          "film": "the-three-sisters",
+          "credits": [{ "name": "Konstantin Bronzit", "roles": ["directing"], "imdb": "nm0111588" }]
+        }
+      ]
+    },
+    {
+      "id": "live-action-short",
+      "name": { "en-US": "Live Action Short", "pt-BR": "Curta de Ficção" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "live-action-short-butchers-stain",
+          "film": "butchers-stain",
+          "credits": [
+            { "name": "Meyer Levinson-Blount", "roles": ["directing"], "imdb": "nm18040407" },
+            { "name": "Oron Caspi", "roles": ["production"], "imdb": "nm5328550" }
+          ]
+        },
+        {
+          "id": "live-action-short-a-friend-of-dorothy",
+          "film": "a-friend-of-dorothy",
+          "credits": [
+            { "name": "Lee Knight", "roles": ["directing"], "imdb": "nm5241260" },
+            { "name": "James Dean", "roles": ["production"], "imdb": "nm1444721" }
+          ]
+        },
+        {
+          "id": "live-action-short-jane-austens-period-drama",
+          "film": "jane-austens-period-drama",
+          "credits": [
+            { "name": "Julia Aks", "roles": ["directing"], "imdb": "nm2539508" },
+            { "name": "Steve Pinder", "roles": ["directing"], "imdb": "nm7448751" }
+          ]
+        },
+        {
+          "id": "live-action-short-the-singers",
+          "film": "the-singers",
+          "credits": [
+            { "name": "Sam A. Davis", "roles": ["directing"], "imdb": "nm4085454" },
+            { "name": "Jack Piatt", "roles": ["production"], "imdb": "nm2990059" }
+          ]
+        },
+        {
+          "id": "live-action-short-two-people-exchanging-saliva",
+          "film": "two-people-exchanging-saliva",
+          "credits": [
+            { "name": "Alexandre Singh", "roles": ["directing", "production"], "imdb": "nm10306972" },
+            { "name": "Natalie Musteata", "roles": ["directing", "production"], "imdb": "nm10306973" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documentary-short",
+      "name": { "en-US": "Documentary Short", "pt-BR": "Documentário em Curta" },
+      "nominates": "film",
+      "nominees": [
+        {
+          "id": "documentary-short-all-the-empty-rooms",
+          "film": "all-the-empty-rooms",
+          "credits": [
+            { "name": "Joshua Seftel", "roles": ["directing", "production"], "imdb": "nm0781733" },
+            { "name": "Conall Jones", "roles": ["production"], "imdb": "nm2261114" }
+          ]
+        },
+        {
+          "id": "documentary-short-armed-only-with-a-camera",
+          "film": "armed-only-with-a-camera",
+          "credits": [
+            { "name": "Craig Renaud", "roles": ["directing", "production"], "imdb": "nm1867345" },
+            { "name": "Juan Arredondo", "roles": ["production"], "imdb": "nm3743017" }
+          ]
+        },
+        {
+          "id": "documentary-short-children-no-more",
+          "film": "children-no-more",
+          "credits": [
+            { "name": "Hilla Medalia", "roles": ["directing", "production"], "imdb": "nm1857245" },
+            { "name": "Sheila Nevins", "roles": ["production"], "imdb": "nm0627521" }
+          ]
+        },
+        {
+          "id": "documentary-short-the-devil-is-busy",
+          "film": "the-devil-is-busy",
+          "credits": [
+            { "name": "Christalyn Hampton", "roles": ["directing", "production"], "imdb": "nm3654746" },
+            { "name": "Geeta Gandbhir", "roles": ["directing"], "imdb": "nm0304135" }
+          ]
+        },
+        {
+          "id": "documentary-short-perfectly-a-strangeness",
+          "film": "perfectly-a-strangeness",
+          "credits": [{ "name": "Alison McAlpine", "roles": ["directing", "production"], "imdb": "nm3226817" }]
+        }
+      ]
+    }
+  ],
+  "films": [
+    { "id": "a-friend-of-dorothy", "title": { "en-US": "A Friend of Dorothy" }, "imdb": "tt35489516", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "all-the-empty-rooms", "title": { "en-US": "All the Empty Rooms", "pt-BR": "Quartos Vazios" }, "imdb": "tt37798645", "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "arco", "title": { "en-US": "Arco", "pt-BR": "Arco" }, "imdb": "tt14883538", "colors": ["#2b3fa8", "#dbe4ff"] },
+    {
+      "id": "armed-only-with-a-camera",
+      "title": { "en-US": "Armed Only with a Camera: The Life and Death of Brent Renaud", "pt-BR": "Armado com uma Câmera: Vida e Morte de Brent Renaud" },
+      "imdb": "tt35515733",
+      "colors": ["#7bc8e8", "#0a2a45"]
+    },
+    { "id": "avatar-fire-and-ash", "title": { "en-US": "Avatar: Fire and Ash", "pt-BR": "Avatar: Fogo e Cinzas" }, "imdb": "tt1757678", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "blue-moon", "title": { "en-US": "Blue Moon", "pt-BR": "Blue Moon: Música e Solidão" }, "imdb": "tt32536315", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "bugonia", "title": { "en-US": "Bugonia", "pt-BR": "Bugonia" }, "imdb": "tt12300742", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "butchers-stain", "title": { "en-US": "Butcher's Stain" }, "imdb": "tt39232815", "colors": ["#86d3a5", "#0b3625"] },
+    { "id": "butterfly", "title": { "en-US": "Butterfly" }, "imdb": "tt30970587", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "children-no-more", "title": { "en-US": "Children No More: \"Were and Are Gone\"" }, "imdb": "tt38691874", "colors": ["#5b2a86", "#f0d9ff"] },
+    {
+      "id": "come-see-me-in-the-good-light",
+      "title": { "en-US": "Come See Me in the Good Light", "pt-BR": "Embaixo da Luz de Neon" },
+      "imdb": "tt34966013",
+      "colors": ["#86d3a5", "#0b3625"]
+    },
+    { "id": "cutting-through-rocks", "title": { "en-US": "Cutting through Rocks", "pt-BR": "Rompendo Rochas" }, "imdb": "tt10196414", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "diane-warren-relentless", "title": { "en-US": "Diane Warren: Relentless" }, "imdb": "tt14588692", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "elio", "title": { "en-US": "Elio", "pt-BR": "Elio" }, "imdb": "tt4900148", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "f1", "title": { "en-US": "F1", "pt-BR": "F1: O Filme" }, "imdb": "tt16311594", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "forevergreen", "title": { "en-US": "Forevergreen" }, "imdb": "tt36454323", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "frankenstein", "title": { "en-US": "Frankenstein", "pt-BR": "Frankenstein" }, "imdb": "tt1312221", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "hamnet", "title": { "en-US": "Hamnet", "pt-BR": "Hamnet: A Vida Antes de Hamlet" }, "imdb": "tt14905854", "colors": ["#5b2a86", "#f0d9ff"] },
+    {
+      "id": "if-i-had-legs-id-kick-you",
+      "title": { "en-US": "If I Had Legs I'd Kick You", "pt-BR": "Se Eu Tivesse Pernas, Eu Te Chutaria" },
+      "imdb": "tt18382850",
+      "colors": ["#ff8a3d", "#361300"]
+    },
+    { "id": "it-was-just-an-accident", "title": { "en-US": "It Was Just an Accident", "pt-BR": "Foi Apenas um Acidente" }, "imdb": "tt36491653", "colors": ["#86d3a5", "#0b3625"] },
+    {
+      "id": "jane-austens-period-drama",
+      "title": { "en-US": "Jane Austen's Period Drama", "pt-BR": "O Drama Menstrual de Jane Austen" },
+      "imdb": "tt31171760",
+      "colors": ["#ff8a3d", "#361300"]
+    },
+    { "id": "jurassic-world-rebirth", "title": { "en-US": "Jurassic World Rebirth", "pt-BR": "Jurassic World: Recomeço" }, "imdb": "tt31036941", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "kokuho", "title": { "en-US": "Kokuho", "pt-BR": "Kokuho: O Preço da Perfeição" }, "imdb": "tt35231039", "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "kpop-demon-hunters", "title": { "en-US": "KPop Demon Hunters", "pt-BR": "Guerreiras do K-Pop" }, "imdb": "tt14205554", "colors": ["#1f5c4d", "#c4f3d9"] },
+    { "id": "little-amelie", "title": { "en-US": "Little Amélie or the Character of Rain", "pt-BR": "A Pequena Amélie" }, "imdb": "tt29313285", "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "marty-supreme", "title": { "en-US": "Marty Supreme", "pt-BR": "Marty Supreme" }, "imdb": "tt32916440", "colors": ["#f5b8d0", "#520f33"] },
+    {
+      "id": "mr-nobody-against-putin",
+      "title": { "en-US": "Mr. Nobody against Putin", "pt-BR": "Um Zé Ninguém Contra Putin" },
+      "imdb": "tt34965515",
+      "colors": ["#ff8a3d", "#361300"]
+    },
+    {
+      "id": "one-battle-after-another",
+      "title": { "en-US": "One Battle after Another", "pt-BR": "Uma Batalha Após a Outra" },
+      "imdb": "tt30144839",
+      "colors": ["#1f5c4d", "#c4f3d9"]
+    },
+    { "id": "perfectly-a-strangeness", "title": { "en-US": "Perfectly a Strangeness" }, "imdb": "tt32205767", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "retirement-plan", "title": { "en-US": "Retirement Plan" }, "imdb": "tt33019507", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "sentimental-value", "title": { "en-US": "Sentimental Value", "pt-BR": "Valor Sentimental" }, "imdb": "tt27714581", "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "sinners", "title": { "en-US": "Sinners", "pt-BR": "Pecadores" }, "imdb": "tt31193180", "colors": ["#ff8a3d", "#361300"] },
+    { "id": "sirat", "title": { "en-US": "Sirāt", "pt-BR": "Sirât" }, "imdb": "tt32298285", "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "song-sung-blue", "title": { "en-US": "Song Sung Blue", "pt-BR": "Song Sung Blue: Um Sonho a Dois" }, "imdb": "tt30343021", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "the-alabama-solution", "title": { "en-US": "The Alabama Solution", "pt-BR": "Alabama: Presos do Sistema" }, "imdb": "tt35307139", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "the-devil-is-busy", "title": { "en-US": "The Devil Is Busy", "pt-BR": "O Diabo Não Tem Descanso" }, "imdb": "tt34205548", "colors": ["#c9d94a", "#262e00"] },
+    {
+      "id": "the-girl-who-cried-pearls",
+      "title": { "en-US": "The Girl Who Cried Pearls", "pt-BR": "A Garota que Chorava Pérolas" },
+      "imdb": "tt36956820",
+      "colors": ["#7d4f24", "#ffe9c9"]
+    },
+    { "id": "the-lost-bus", "title": { "en-US": "The Lost Bus", "pt-BR": "O Ônibus Perdido" }, "imdb": "tt21103218", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "the-perfect-neighbor", "title": { "en-US": "The Perfect Neighbor", "pt-BR": "A Vizinha Perfeita" }, "imdb": "tt34962891", "colors": ["#1f5c4d", "#c4f3d9"] },
+    { "id": "the-secret-agent", "title": { "en-US": "The Secret Agent", "pt-BR": "O Agente Secreto" }, "imdb": "tt27847051", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "the-singers", "title": { "en-US": "The Singers", "pt-BR": "Os Cantores" }, "imdb": "tt33508491", "colors": ["#1f5c4d", "#c4f3d9"] },
+    {
+      "id": "the-smashing-machine",
+      "title": { "en-US": "The Smashing Machine", "pt-BR": "Coração de Lutador: The Smashing Machine" },
+      "imdb": "tt11214558",
+      "colors": ["#c9d94a", "#262e00"]
+    },
+    { "id": "the-three-sisters", "title": { "en-US": "The Three Sisters" }, "imdb": "tt35676079", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "the-ugly-stepsister", "title": { "en-US": "The Ugly Stepsister", "pt-BR": "A Meia-Irmã Feia" }, "imdb": "tt29344903", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "the-voice-of-hind-rajab", "title": { "en-US": "The Voice of Hind Rajab", "pt-BR": "A Voz de Hind Rajab" }, "imdb": "tt36943034", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "train-dreams", "title": { "en-US": "Train Dreams", "pt-BR": "Sonhos de Trem" }, "imdb": "tt29768334", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "two-people-exchanging-saliva", "title": { "en-US": "Two People Exchanging Saliva" }, "imdb": "tt33365259", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "viva-verdi", "title": { "en-US": "Viva Verdi!", "pt-BR": "Viva Verdi!" }, "imdb": "tt3595454", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "weapons", "title": { "en-US": "Weapons", "pt-BR": "A Hora do Mal" }, "imdb": "tt26581740", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "zootopia-2", "title": { "en-US": "Zootopia 2", "pt-BR": "Zootopia 2" }, "imdb": "tt26443597", "colors": ["#7bc8e8", "#0a2a45"] }
+  ]
+}

@@ -42,6 +42,44 @@ describe('an Edition', () => {
   });
 });
 
+describe('the Nominee list', () => {
+  beforeEach(() => database.withSecurityRulesDisabled((admin) => setDoc(doc(admin.firestore(), 'nominees/2026'), { categories: [], films: [] })));
+
+  it('can be read by anyone signed in, even before it is loaded', async () => {
+    await assertSucceeds(getDoc(doc(ana(), 'nominees/2026')));
+    await assertSucceeds(getDoc(doc(ana(), 'nominees/2027')));
+  });
+  it('cannot be read without signing in', () => assertFails(getDoc(doc(stranger(), 'nominees/2026'))));
+  it('cannot be changed from the app', async () => {
+    await assertFails(setDoc(doc(ana(), 'nominees/2026'), { categories: [], films: [] }));
+    await assertFails(setDoc(doc(ana(), 'nominees/2027'), { categories: [], films: [] }));
+    await assertFails(updateDoc(doc(ana(), 'nominees/2026'), { films: ['another'] }));
+    await assertFails(deleteDoc(doc(ana(), 'nominees/2026')));
+  });
+});
+
+describe('the image addresses', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const expiring = (days: number) => ({ films: {}, nominees: {}, expiresAt: Timestamp.fromMillis(Date.now() + days * DAY) });
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (admin) => {
+      await setDoc(doc(admin.firestore(), 'images/2026'), expiring(1));
+      await setDoc(doc(admin.firestore(), 'images/2025'), expiring(-1));
+    }),
+  );
+
+  it('can be read by anyone signed in, even when there are none', async () => {
+    await assertSucceeds(getDoc(doc(ana(), 'images/2026')));
+    await assertSucceeds(getDoc(doc(ana(), 'images/2027')));
+  });
+  it('cannot be read after they expire', () => assertFails(getDoc(doc(ana(), 'images/2025'))));
+  it('cannot be read without signing in', () => assertFails(getDoc(doc(stranger(), 'images/2026'))));
+  it('cannot be changed from the app', async () => {
+    await assertFails(setDoc(doc(ana(), 'images/2026'), expiring(2)));
+    await assertFails(deleteDoc(doc(ana(), 'images/2026')));
+  });
+});
+
 describe('joining', () => {
   const join = (changes: object) => setDoc(doc(ana(), 'users/ana'), { ...profile(), ...changes });
 

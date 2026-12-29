@@ -19,7 +19,7 @@ npm start           # the app, in another, at http://localhost:4200
 
 | Command | What it checks | Needs Java |
 | --- | --- | --- |
-| `npm test` | Logic, and texts missing in one language | No |
+| `npm test` | Logic, the Nominees, and texts missing in one language | No |
 | `npm run test:rules` | Who can read and change what in the database | Yes |
 | `npm run test:app` | The built app in Chrome, with a fake Google sign-in. Run `npm run build` first | Yes |
 
@@ -27,7 +27,9 @@ npm start           # the app, in another, at http://localhost:4200
 
 | Path | What it has |
 | --- | --- |
-| `src/app/backend` | The only code that uses Firebase |
+| `editions` | The Nominees of each Edition, and [how to change them](editions/README.md) |
+| `load` | Checks the Nominees and saves them in the database |
+| `src/app/backend` | The only code in the app that uses Firebase |
 | `public/i18n` | Every text, in both languages |
 | `firestore.rules` | The access rules |
 | `tests` | Tests for the texts, the access rules and the whole app |
@@ -36,6 +38,5 @@ npm start           # the app, in another, at http://localhost:4200
 
 - Every pull request runs all the tests and gets a temporary link on the test project, `alister-ballot-test`.
 - Merging to `main` publishes to the live project, `alister-ballot`.
-- No key is stored. GitHub proves which repo and branch it is running from.
-
-`awards.json` has the 2026 nominees from the old site, for the rehearsal. The new app does not read it.
+- Both also load the Nominees in `editions`, unless a check finds a mistake.
+- No Google key is stored. GitHub proves which repo and branch it is running from.
