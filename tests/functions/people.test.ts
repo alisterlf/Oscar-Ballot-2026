@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { approve, block, join, makeAdmin, unblock, type Card, type People, type Profile, type Records } from '../../functions/src/people/people.ts';
+import { approve, block, join, makeAdmin, makeScorekeeper, removeScorekeeper, unblock, type Card, type People, type Profile, type Records } from '../../functions/src/people/people.ts';
 
 const NOW = new Date('2027-01-10T12:00:00Z');
 const EARLIER = new Date('2027-01-02T12:00:00Z');
@@ -40,6 +40,11 @@ class FakePeople implements People, Records {
   async changeOthers(id: string, blocked: boolean) {
     if (this.broken) throw new Error('Google refused');
     this.others.push(`${id} ${blocked ? 'blocked' : 'back'}`);
+  }
+  /** Who had a card each time the points were counted. */
+  readonly counts: string[][] = [];
+  async countAgain() {
+    this.counts.push([...this.cards.keys()]);
   }
 }
 
@@ -211,6 +216,61 @@ describe('approving and blocking', () => {
     if (changes) people.profiles.set('eva', profile(changes));
     for (const act of [approve, unblock, block]) await expect(act(['bia'], 'eva', people, NOW)).rejects.toMatchObject({ reason: 'not-admin' });
     expect(people.profiles.get('bia')).toEqual(profile());
+  });
+});
+
+describe('counting the points again', () => {
+  beforeEach(() => {
+    people.profiles.set('admin', profile({ approval: 'approved', role: 'admin' }));
+    for (const id of ['bia', 'caio']) people.profiles.set(id, profile());
+  });
+
+  // Someone approved after the Lock appears with their full score.
+  it('happens once for everyone who was let in, or shut out, together', async () => {
+    await approve(['bia', 'caio'], 'admin', people, NOW);
+    await block(['bia', 'caio'], 'admin', people, NOW);
+    expect(people.counts).toEqual([['bia', 'caio'], []]);
+  });
+
+  it('does not happen when nobody changed', async () => {
+    await unblock(['bia', 'gone'], 'admin', people, NOW);
+    expect(people.counts).toEqual([]);
+  });
+});
+
+describe('choosing Scorekeepers', () => {
+  beforeEach(() => {
+    people.profiles.set('admin', profile({ approval: 'approved', role: 'admin' }));
+    people.profiles.set('bia', profile({ approval: 'approved' }));
+    people.profiles.set('caio', profile({ approval: 'approved' }));
+  });
+  const roles = () => Object.fromEntries([...people.profiles].map(([id, { role }]) => [id, role ?? null]));
+
+  it('can be more than one, and each can be removed', async () => {
+    await makeScorekeeper(['bia', 'caio'], 'admin', people);
+    expect(roles()).toEqual({ admin: 'admin', bia: 'scorekeeper', caio: 'scorekeeper' });
+    await removeScorekeeper(['bia'], 'admin', people);
+    expect(roles()).toEqual({ admin: 'admin', bia: null, caio: 'scorekeeper' });
+  });
+
+  it('skips whoever is not an Approved User', async () => {
+    people.profiles.set('duda', profile({ approval: 'blocked' }));
+    people.profiles.set('eva', profile());
+    await makeScorekeeper(['duda', 'eva', 'gone', 'bia'], 'admin', people);
+    expect(roles()).toMatchObject({ bia: 'scorekeeper', duda: null, eva: null });
+    expect(people.profiles.has('gone')).toBe(false);
+  });
+
+  it('never takes the role of the Admin', async () => {
+    await makeScorekeeper(['admin'], 'admin', people);
+    await removeScorekeeper(['admin'], 'admin', people);
+    expect(roles()['admin']).toBe('admin');
+  });
+
+  it('is only for the Admin', async () => {
+    await makeScorekeeper(['bia'], 'admin', people);
+    for (const act of [makeScorekeeper, removeScorekeeper]) await expect(act(['bia'], 'bia', people)).rejects.toMatchObject({ reason: 'not-admin' });
+    expect(roles()).toMatchObject({ bia: 'scorekeeper' });
   });
 });
 

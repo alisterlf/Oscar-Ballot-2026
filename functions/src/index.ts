@@ -4,3 +4,4 @@ initializeApp();
 
 export { cleanUpAccounts, eraseAccount } from './accounts/functions.ts';
 export { decideAboutPeople, join } from './people/functions.ts';
+export { enterWinners } from './points/functions.ts';

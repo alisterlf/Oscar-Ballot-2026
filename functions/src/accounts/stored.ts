@@ -1,4 +1,6 @@
 import type { Firestore } from '@google-cloud/firestore';
+import { databasePoints } from '../points/database-points.ts';
+import { countEverythingAgain } from '../points/points.ts';
 
 type Erase = (database: Firestore, id: string) => Promise<unknown>;
 
@@ -21,6 +23,11 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   nominees: 'nothing about people',
   images: 'nothing about people',
   cards: (database, id) => database.doc(`cards/${id}`).delete(),
+
+  // After the card and the Groups. Everyone below moves up, and a count that was still running cannot bring the person back.
+  'editions/leaderboards': (database) => countEverythingAgain(databasePoints(database)),
+  'editions/places': eraseInEditions('places'),
+  'editions/counts': 'nothing about people',
 
   // Last: while the Profile is there, the app still opens for the person, who can try again.
   users: (database, id) => database.recursiveDelete(database.doc(`users/${id}`)),
