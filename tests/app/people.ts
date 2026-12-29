@@ -18,7 +18,11 @@ export async function signInWithGoogle(page: Page, { name, email }: Person): Pro
   const opening = page.waitForEvent('popup');
   await page.getByRole('button', { name: /Google/ }).click();
   const google = await opening;
-  await google.getByText('Add new account').click();
+  // The window shows its button a moment before the button works.
+  await expect(async () => {
+    await google.getByText('Add new account').click({ timeout: 1000 });
+    await expect(google.locator('#email-input')).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await google.locator('#email-input').fill(email);
   await google.locator('#display-name-input').fill(name);
   await google.locator('#sign-in').click();

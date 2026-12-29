@@ -55,7 +55,7 @@ export class Session {
     if (!account) return;
     const { id, photoUrl } = account;
     const backend = await this.backend.open();
-    await backend.createProfile(id, { displayName, photoUrl, language: this.language.current() });
+    await backend.createProfile({ displayName, language: this.language.current() });
     this.current.set({ kind: 'joined', id, displayName, photoUrl });
   }
 

@@ -1,6 +1,6 @@
 import { FirebaseOptions, initializeApp } from 'firebase/app';
-import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut, User } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut } from 'firebase/auth';
+import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, runTransaction, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
 import { isLanguage, Language } from '../language/language';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
@@ -43,7 +43,7 @@ export class FirebaseBackend {
   }
 
   watchAccount(changed: (account: Account | null) => void): void {
-    onAuthStateChanged(this.auth, async (user) => changed(user && (await toAccount(user))));
+    onAuthStateChanged(this.auth, (user) => changed(user && { id: user.uid, googleName: user.displayName ?? '', photoUrl: user.photoURL }));
   }
 
   /** Resolves to false when the person closes Google's window. */
@@ -83,8 +83,23 @@ export class FirebaseBackend {
     return { displayName, photoUrl, language: isLanguage(language) ? language : 'en-US' };
   }
 
-  createProfile(id: string, profile: Profile): Promise<void> {
-    return setDoc(doc(this.database, 'users', id), { ...profile, approval: 'pending', joinedAt: serverTimestamp() });
+  /**
+   * Fails without a connection, as every transaction does. A plain write would wait for the connection
+   * to return, with no answer for the person.
+   */
+  async createProfile(choices: Pick<Profile, 'displayName' | 'language'>): Promise<void> {
+    const { currentUser } = this.auth;
+    if (!currentUser) throw new Error('Nobody is signed in');
+    // The access rules compare the photo with the one in the sign-in token.
+    const { claims } = await currentUser.getIdTokenResult();
+    await runTransaction(this.database, async (transaction) => {
+      transaction.set(doc(this.database, 'users', currentUser.uid), {
+        ...choices,
+        photoUrl: claims['picture'] ?? null,
+        approval: 'pending',
+        joinedAt: serverTimestamp(),
+      });
+    });
   }
 
   saveLanguage(id: string, language: Language): Promise<void> {
@@ -96,13 +111,6 @@ export class FirebaseBackend {
     const ceremonyAt = (await getDoc(doc(this.database, 'editions', edition))).get('ceremonyAt');
     return ceremonyAt instanceof Timestamp ? ceremonyAt.toDate() : null;
   }
-}
-
-/** The photo comes from the sign-in token, because the access rules compare it with that. */
-async function toAccount(user: User): Promise<Account> {
-  const { claims } = await user.getIdTokenResult();
-  const photo = claims['picture'];
-  return { id: user.uid, googleName: user.displayName ?? '', photoUrl: typeof photo === 'string' ? photo : null };
 }
 
 function isAuthError(error: unknown, ...codes: string[]): boolean {
