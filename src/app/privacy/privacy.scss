@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+.updated {
+  margin-top: 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+section {
+  max-width: 65ch;
+  margin-top: 32px;
+}
+
+h2 {
+  font-size: 28px;
+}
+
+section p {
+  margin-top: 10px;
+}

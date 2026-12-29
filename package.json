@@ -1,0 +1,48 @@
+{
+  "name": "awards-ballot",
+  "version": "0.0.0",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "format": "prettier --write .",
+    "test": "ng test --watch=false && npm run test:texts",
+    "test:texts": "tsc -p tests && vitest run tests/texts",
+    "test:rules": "firebase emulators:exec --log-verbosity QUIET --only firestore --project demo-awards-ballot \"vitest run tests/rules\"",
+    "test:app": "firebase emulators:exec --log-verbosity QUIET --only auth,firestore,hosting --project demo-awards-ballot \"playwright test\"",
+    "emulators": "firebase emulators:start --project demo-awards-ballot"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^22.3.5",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/material": "^22.3.5",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.0",
+    "@fontsource-variable/sofia-sans": "^6.0.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
+    "@ngx-translate/core": "^18.2.0",
+    "firebase": "^13.5.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "firebase-tools": "^16.0.1",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Awards Ballot</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme) document.querySelector('meta[name="color-scheme"]').content = theme;
+      } catch {}
+    </script>
+    <meta name="description" content="Predict the Oscar winners with friends and family. Palpites para o Oscar entre amigos e família." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eaed" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1113" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Awards Ballot needs JavaScript. O Awards Ballot precisa de JavaScript.</noscript>
+  </body>
+</html>

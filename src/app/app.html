@@ -1,0 +1,11 @@
+<div class="page">
+  <app-settings />
+  <main>
+    <router-outlet />
+  </main>
+  <footer>
+    <a routerLink="/privacy">{{ 'app.privacy' | translate }}</a>
+    <p>{{ 'app.notAffiliated' | translate }}</p>
+  </footer>
+</div>
+<app-update-bar />

@@ -1,41 +1,41 @@
-# Oscar Ballot 2026
+# Awards Ballot
 
-Welcome to the Oscar Ballot 2026 repository! This project is designed to help you keep track of your Oscar predictions and see how well you do compared to the actual results.
+A free game for friends and family: pick who you think will win each Oscar, and who you are cheering for. It will be open for the 2027 Oscars at `awards-ballot.alister.dev`, in Brazilian Portuguese and US English.
 
-## How to Use
+Not affiliated with the Academy of Motion Picture Arts and Sciences.
 
-Navigate to the project GitHub Pages at:
+The app is being rebuilt. The plan and every decision are in [the map](https://github.com/alisterlf/Oscar-Ballot-2026/issues/1), the words we use are in [GLOSSARY.md](GLOSSARY.md), and the choices that are hard to undo are in [docs/adr](docs/adr).
 
-- https://alisterlf.github.io/Oscar-Ballot-2026/
+## Working on it
 
-## Categories
+It needs Node 24.15 or newer. The local test database also needs Java 25.
 
-- Best Picture
-- Best Director
-- Best Actor
-- Best Actress
-- Best Supporting Actor
-- Best Supporting Actress
-- Best Original Screenplay
-- Best Adapted Screenplay
-- Best Cinematography
-- Best Film Editing
-- Best Production Design
-- Best Costume Design
-- Best Makeup and Hairstyling
-- Best Visual Effects
-- Best Sound
-- Best Original Score
-- Best Original Song
-- Best Animated Feature
-- Best International Feature
-- Best Documentary Feature
-- Best Documentary Short Subject
-- Best Animated Short Film
-- Best Live Action Short Film
+```
+npm ci
+npm run build       # once: the emulators serve the built app
+npm run emulators   # local sign-in and database, in one terminal
+npm start           # the app, in another, at http://localhost:4200
+```
 
-## Contributing
+| Command | What it checks | Needs Java |
+| --- | --- | --- |
+| `npm test` | Logic, and texts missing in one language | No |
+| `npm run test:rules` | Who can read and change what in the database | Yes |
+| `npm run test:app` | The built app in Chrome, with a fake Google sign-in. Run `npm run build` first | Yes |
 
-If you would like to contribute to this project, please fork the repository and create a pull request with your changes.
+## Where things are
 
-Happy predicting!
+| Path | What it has |
+| --- | --- |
+| `src/app/backend` | The only code that uses Firebase |
+| `public/i18n` | Every text, in both languages |
+| `firestore.rules` | The access rules |
+| `tests` | Tests for the texts, the access rules and the whole app |
+
+## Publishing
+
+- Every pull request runs all the tests and gets a temporary link on the test project, `alister-ballot-test`.
+- Merging to `main` publishes to the live project, `alister-ballot`.
+- No key is stored. GitHub proves which repo and branch it is running from.
+
+`index.html`, `main.js`, `styles.css` and `awards.json` at the root are [the old site](https://alisterlf.github.io/Oscar-Ballot-2026/). They stay until the new address works.

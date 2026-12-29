@@ -1,0 +1,10 @@
+# The old site, until the new address works
+/index.html
+/main.js
+/styles.css
+/awards.json
+
+/dist
+/.angular
+/package-lock.json
+*.md
