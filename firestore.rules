@@ -25,6 +25,10 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(id));
     }
 
+    function isMember(group) {
+      return request.auth.uid in get(/databases/$(database)/documents/groups/$(group)).data.members;
+    }
+
     function validLanguage(language) {
       return language in ['pt-BR', 'en-US'];
     }
@@ -56,7 +60,11 @@ service cloud.firestore {
     }
 
     match /editions/{edition} {
+      // It has the Winners, which only the server adds.
       allow get: if signedIn();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liveUpdates'])
+        && request.resource.data.liveUpdates is bool;
 
       match /ballots/{id} {
         allow get: if isMe(id);
@@ -92,6 +100,16 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/editions/$(edition))
           && request.resource.data.keys().hasOnly(['films'])
           && validWatched(request.resource.data.get('films', {}));
+      }
+
+      // The server makes these again after every Winner. One is for everyone, and the others have the id of their Group.
+      match /leaderboards/{board} {
+        allow get: if isApproved() && (board == 'everyone' || isAdmin() || isMember(board));
+      }
+
+      // The person's own place among everyone, for whoever is not in the first 100.
+      match /places/{id} {
+        allow get: if isMe(id) && isApproved();
       }
     }
 

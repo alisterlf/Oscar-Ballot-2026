@@ -63,6 +63,61 @@ describe('an Edition', () => {
     await assertFails(setDoc(doc(ana(), 'editions/2027'), { ceremonyAt: Timestamp.now() }));
     await assertFails(deleteDoc(doc(ana(), 'editions/2027')));
   });
+  it('has a switch for live updates that only the Admin can change', async () => {
+    await assertSucceeds(updateDoc(doc(admin(), 'editions/2027'), { liveUpdates: false }));
+    await assertSucceeds(updateDoc(doc(admin(), 'editions/2027'), { liveUpdates: true }));
+    await assertFails(updateDoc(doc(admin(), 'editions/2027'), { liveUpdates: 'on' }));
+    await assertFails(updateDoc(doc(admin(), 'editions/2027'), { liveUpdates: deleteField() }));
+    for (const person of [stranger, ana, bia, caio, duda, scorekeeper]) await assertFails(updateDoc(doc(person(), 'editions/2027'), { liveUpdates: false }));
+  });
+  // Only the server adds a Winner, because it also checks it and counts the points.
+  it('does not take a Winner from any phone, or a new Edition', async () => {
+    const announcements = [{ category: 'sound', winners: ['sound-f1'], at: Timestamp.now() }];
+    for (const person of [caio, scorekeeper, admin]) {
+      await assertFails(updateDoc(doc(person(), 'editions/2027'), { announcements }));
+      await assertFails(updateDoc(doc(person(), 'editions/2027'), { announcements, liveUpdates: true }));
+      await assertFails(setDoc(doc(person(), 'editions/2031'), { liveUpdates: true }));
+    }
+  });
+});
+
+describe('the Leaderboards', () => {
+  const [EVERYONE, FAMILY] = ['editions/2027/leaderboards/everyone', 'editions/2027/leaderboards/family'];
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (owner) => {
+      await setDoc(doc(owner.firestore(), EVERYONE), { players: 2, latest: null, rows: [] });
+      await setDoc(doc(owner.firestore(), FAMILY), { latest: null, rows: [], noPredictions: [] });
+      await setDoc(doc(owner.firestore(), 'groups/family'), { name: 'Family', members: ['caio', 'duda'] });
+      for (const id of ['caio', 'duda']) await setDoc(doc(owner.firestore(), `editions/2027/places/${id}`), { person: id, place: 1 });
+      await setDoc(doc(owner.firestore(), 'editions/2027/counts/latest'), { started: 1 });
+    }),
+  );
+
+  it('of everyone can be read by Approved Users, and nobody else', async () => {
+    for (const person of [caio, scorekeeper, admin]) await assertSucceeds(getDoc(doc(person(), EVERYONE)));
+    for (const person of [stranger, ana, bia, duda]) await assertFails(getDoc(doc(person(), EVERYONE)));
+  });
+  it('of a Group can be read by who is in it and the Admin, and nobody else', async () => {
+    for (const person of [caio, admin]) await assertSucceeds(getDoc(doc(person(), FAMILY)));
+    // Duda is blocked, and was not taken out of the Group yet.
+    for (const person of [stranger, ana, bia, duda, scorekeeper]) await assertFails(getDoc(doc(person(), FAMILY)));
+    await assertFails(getDoc(doc(caio(), 'editions/2027/leaderboards/no-such-group')));
+  });
+  it('have a place of their own for each person, that nobody else can read', async () => {
+    await assertSucceeds(getDoc(doc(caio(), 'editions/2027/places/caio')));
+    await assertSucceeds(getDoc(doc(scorekeeper(), 'editions/2027/places/scorekeeper')));
+    for (const person of [stranger, ana, bia, duda, scorekeeper, admin]) await assertFails(getDoc(doc(person(), 'editions/2027/places/caio')));
+    await assertFails(getDoc(doc(duda(), 'editions/2027/places/duda')));
+  });
+  it('cannot be listed, or changed from the app', async () => {
+    for (const person of [caio, scorekeeper, admin]) {
+      await assertFails(getDocs(collection(person(), 'editions/2027/leaderboards')));
+      await assertFails(getDocs(collection(person(), 'editions/2027/places')));
+      await assertFails(setDoc(doc(person(), EVERYONE), { players: 0 }));
+      await assertFails(setDoc(doc(person(), 'editions/2027/places/caio'), { person: 'caio', place: 1 }));
+      await assertFails(setDoc(doc(person(), 'editions/2027/counts/latest'), { started: 0 }));
+    }
+  });
 });
 
 describe('the Nominee list', () => {
