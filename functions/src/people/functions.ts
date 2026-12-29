@@ -17,12 +17,18 @@ export const join = onCall({ ...DEFAULTS, serviceAccount }, async ({ auth, data 
   await answering(people.join(auth.uid, { displayName: data?.displayName, language: data?.language }, google, databasePeople(getFirestore()), new Date()));
 });
 
+const DECISIONS = new Map<unknown, typeof people.block>([
+  ['approve', people.approve],
+  ['unblock', people.unblock],
+  ['block', people.block],
+]);
+
 /** For the Admin: lets people in or back in, or turns them down or shuts them out. */
 export const decideAboutPeople = onCall({ ...DEFAULTS, serviceAccount, timeoutSeconds: 120 }, async ({ auth, data }) => {
   if (!auth) throw new HttpsError('unauthenticated', 'Nobody is signed in');
   const { ids, decision } = data ?? {};
-  const act = decision === 'approve' ? people.approve : decision === 'block' ? people.block : null;
-  if (!act || !isListOfIds(ids)) throw new HttpsError('invalid-argument', 'Expected some ids, and "approve" or "block"');
+  const act = DECISIONS.get(decision);
+  if (!act || !isListOfIds(ids)) throw new HttpsError('invalid-argument', 'Expected some ids, and "approve", "unblock" or "block"');
   await answering(act(ids, auth.uid, databasePeople(getFirestore()), new Date()));
   logger.info(`${decision}: ${ids.length}`);
 });

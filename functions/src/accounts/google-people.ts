@@ -36,8 +36,13 @@ export function googlePeople(): People {
     },
 
     async joined() {
-      const [profiles, cards] = await Promise.all(['users', 'cards'].map((collection) => database.collection(collection).select().get()));
-      return [...new Set([...profiles!.docs, ...cards!.docs].map(({ id }) => id))];
+      const profiles = await database.collection('users').select().get();
+      return profiles.docs.map(({ id }) => id);
+    },
+
+    async withCard() {
+      const cards = await database.collection('cards').select().get();
+      return cards.docs.map(({ id }) => id);
     },
 
     async signIns() {

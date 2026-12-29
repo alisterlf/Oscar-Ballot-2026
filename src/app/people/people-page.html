@@ -43,7 +43,7 @@
             </button>
           }
           @if (tab() !== 'approved') {
-            <button matButton="filled" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="decide('approve')">
+            <button matButton="filled" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="decide(tab() === 'pending' ? 'approve' : 'unblock')">
               {{ ((tab() === 'pending' ? 'people.approve' : 'people.unblock') | translate) + counted(selected().length) }}
             </button>
           }

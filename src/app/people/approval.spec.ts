@@ -17,12 +17,23 @@ class FakeBackend {
   profile: Profile | null = { displayName: 'Ana', photoUrl: null, language: 'pt-BR', approval: 'pending', role: null, hasEmail: true };
   answer: 'joined' | 'full' = 'joined';
   joins: object[] = [];
+  /** What another phone saved after this one looked. */
+  saved?: Profile;
+  wait: Promise<void> = Promise.resolve();
+  account: Account | null = ANA;
 
   open = async () => this;
-  watchAccount = (changed: (account: Account | null) => void) => changed(ANA);
+  changed: (account: Account | null) => void = () => {};
+  watchAccount = (changed: (account: Account | null) => void) => {
+    this.changed = changed;
+    changed(this.account);
+  };
   readProfile = async () => this.profile && { ...this.profile };
   join = async ({ displayName, language }: Profile) => {
     this.joins.push({ displayName, language });
+    await this.wait;
+    // As the server does, it keeps the Profile of someone who already joined.
+    if (this.answer === 'joined') this.profile ??= this.saved ?? { displayName, language, photoUrl: null, approval: 'pending', role: null, hasEmail: true };
     return this.answer;
   };
 }
@@ -112,6 +123,29 @@ describe('joining', () => {
     backend.answer = 'joined';
     page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
     await vi.waitFor(() => expect(session.state()).toMatchObject({ kind: 'joined', approval: 'pending', role: null }));
+  });
+
+  it('shows what is saved, when the person had already joined on another phone', async () => {
+    const { session } = await open((backend) => {
+      backend.profile = null;
+      backend.saved = { displayName: 'Ana Souza', photoUrl: null, language: 'pt-BR', approval: 'approved', role: null, hasEmail: true };
+    });
+    await session.join('Aninha');
+    expect(session.state()).toMatchObject({ kind: 'joined', displayName: 'Ana Souza', approval: 'approved' });
+  });
+
+  it('stays signed out when the answer comes after the person left', async () => {
+    let answer = () => {};
+    const { backend, session } = await open((backend) => {
+      backend.profile = null;
+      backend.wait = new Promise((resolve) => (answer = resolve));
+    });
+    const joining = session.join('Ana');
+    await vi.waitFor(() => expect(backend.joins).toHaveLength(1));
+    backend.changed(null);
+    answer();
+    await joining;
+    expect(session.state().kind).toBe('signed-out');
   });
 
   it('adds the email of someone who joined with the app before this one, only once', async () => {

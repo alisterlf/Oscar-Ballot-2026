@@ -47,8 +47,7 @@ export class PeoplePage {
   constructor() {
     this.session.start();
     effect(() => {
-      const [me, tab] = [this.me(), this.tab()];
-      if (me && !untracked(this.lists)[tab]) this.load(tab);
+      if (this.me()) untracked(() => this.show(this.tab()));
     });
   }
 
@@ -66,6 +65,7 @@ export class PeoplePage {
     this.tab.set(tab);
     this.chosen.set(new Set());
     this.notice.set(null);
+    if (!this.lists()[tab]) this.load(tab);
   }
 
   protected async load(tab: Approval): Promise<void> {
@@ -77,7 +77,7 @@ export class PeoplePage {
         .sort((one, other) => (tab === 'pending' ? +one.joinedAt - +other.joinedAt : one.displayName.localeCompare(other.displayName, this.language())));
       this.lists.update((lists) => ({ ...lists, [tab]: sorted }));
     } catch {
-      this.notice.set('failed');
+      if (this.tab() === tab) this.notice.set('failed');
     }
   }
 
@@ -87,16 +87,17 @@ export class PeoplePage {
   }
 
   protected async decide(decision: Decision): Promise<void> {
-    const ids = this.selected().map(({ id }) => id);
+    const [from, ids] = [this.tab(), this.selected().map(({ id }) => id)];
     if (this.working() || !ids.length) return;
     this.working.set(true);
     this.notice.set(null);
     try {
       await (await this.backend.open()).decideAboutPeople(ids, decision);
-      const from = this.tab();
-      const to: Approval = decision === 'approve' ? 'approved' : 'blocked';
-      // The other list is read again when the Admin opens it.
+      const to: Approval = decision === 'block' ? 'blocked' : 'approved';
+      // The other list is read again when the Admin opens it, or now if it is open.
       this.lists.update((lists) => ({ ...lists, [from]: lists[from]?.filter(({ id }) => !ids.includes(id)), [to]: undefined }));
+      if (this.tab() === to) this.show(to);
+      if (this.tab() !== from) return;
       this.chosen.set(new Set());
       this.notice.set('done');
     } catch {

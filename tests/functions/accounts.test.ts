@@ -6,11 +6,13 @@ class FakePeople implements People {
   readonly data = new Map<string, Date>();
   readonly signInRecords = new Map<string, Date>();
   readonly deleted = new Set<string>();
+  readonly cards = new Set<string>();
   broken?: 'data' | 'list' | 'sign-in';
 
   async eraseData(id: string) {
     this.failIf('data');
     this.data.delete(id);
+    this.cards.delete(id);
   }
   async listAsDeleted(id: string) {
     this.failIf('list');
@@ -26,6 +28,9 @@ class FakePeople implements People {
   }
   async joined() {
     return [...this.data.keys()];
+  }
+  async withCard() {
+    return [...this.cards];
   }
   async joinedAt(id: string) {
     return this.data.get(id) ?? null;
@@ -94,6 +99,15 @@ describe('the daily cleanup', () => {
     await cleanUp(people, now);
     expect([...people.data.keys()]).toEqual(['bia']);
     expect(people.deleted).toEqual(new Set(['ana']));
+  });
+
+  // An approval can arrive while the account is being erased.
+  it('erases a public card left without a Profile, with or without a sign-in record', async () => {
+    people.signInRecords.set('caio', new Date('2027-01-01T12:00:00Z'));
+    people.cards.add('ana').add('caio').add('duda');
+    await cleanUp(people, now);
+    expect([...people.cards]).toEqual(['ana']);
+    expect(people.deleted).toEqual(new Set(['caio', 'duda']));
   });
 
   it('keeps someone who signs in and joins while it runs', async () => {

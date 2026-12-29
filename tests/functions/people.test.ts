@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { approve, block, join, makeAdmin, type Card, type People, type Profile, type Records } from '../../functions/src/people/people.ts';
+import { approve, block, join, makeAdmin, unblock, type Card, type People, type Profile, type Records } from '../../functions/src/people/people.ts';
 
 const NOW = new Date('2027-01-10T12:00:00Z');
 const EARLIER = new Date('2027-01-02T12:00:00Z');
@@ -71,6 +71,13 @@ describe('joining', () => {
     expect(people.cards.size).toBe(0);
   });
 
+  // Left by an approval that crossed the erasing of their old account.
+  it('takes away a card that was left behind, so that nobody comes back approved', async () => {
+    people.cards.set('ana', { displayName: 'Ana', photoUrl: null });
+    await join('ana', choices, google, people, NOW);
+    expect(people.cards.size).toBe(0);
+  });
+
   it('asks the 51st person waiting to try later, and saves nothing', async () => {
     crowd(49, 'pending');
     await join('ana', choices, google, people, NOW);
@@ -133,10 +140,25 @@ describe('approving and blocking', () => {
     expect(people.profiles.get('bia')).toMatchObject({ approval: 'blocked', blockedAt: EARLIER });
     expect(people.cards.size).toBe(0);
 
-    await approve(['bia'], 'admin', people, NOW);
+    await unblock(['bia'], 'admin', people, NOW);
     expect(people.profiles.get('bia')).toMatchObject({ approval: 'approved', approvedAt: NOW });
     expect(people.cards.get('bia')).toEqual(CARD);
     expect(people.others).toEqual(['bia back', 'bia blocked', 'bia back']);
+  });
+
+  // The Admin can have an old list open, also on another device.
+  it('does not let a Blocked User back in with the others who are waiting', async () => {
+    await block(['bia'], 'admin', people, EARLIER);
+    await approve(['bia', 'caio'], 'admin', people, NOW);
+    expect(people.profiles.get('bia')!.approval).toBe('blocked');
+    expect([...people.cards.keys()]).toEqual(['caio']);
+    expect(people.others).toEqual(['bia blocked', 'caio back']);
+  });
+
+  it('does not approve a Pending User by unblocking', async () => {
+    await unblock(['bia'], 'admin', people, NOW);
+    expect(people.profiles.get('bia')).toEqual(profile());
+    expect(people.cards.size).toBe(0);
   });
 
   it('turns down someone who was still waiting', async () => {
@@ -153,7 +175,7 @@ describe('approving and blocking', () => {
   it('ends the work of a Scorekeeper who is blocked, also after they are back', async () => {
     people.profiles.set('duda', profile({ approval: 'approved', role: 'scorekeeper' }));
     await block(['duda'], 'admin', people, NOW);
-    await approve(['duda'], 'admin', people, NOW);
+    await unblock(['duda'], 'admin', people, NOW);
     expect(people.profiles.get('duda')!.role).toBeNull();
   });
 
@@ -187,7 +209,7 @@ describe('approving and blocking', () => {
     ['a Scorekeeper', { approval: 'approved', role: 'scorekeeper' }],
   ] as [string, Partial<Profile> | null][])('refuses %s', async (_, changes) => {
     if (changes) people.profiles.set('eva', profile(changes));
-    for (const act of [approve, block]) await expect(act(['bia'], 'eva', people, NOW)).rejects.toMatchObject({ reason: 'not-admin' });
+    for (const act of [approve, unblock, block]) await expect(act(['bia'], 'eva', people, NOW)).rejects.toMatchObject({ reason: 'not-admin' });
     expect(people.profiles.get('bia')).toEqual(profile());
   });
 });

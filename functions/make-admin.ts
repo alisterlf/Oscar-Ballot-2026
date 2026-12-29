@@ -7,6 +7,8 @@ import { makeAdmin, Refused } from './src/people/people.ts';
 // For the owner. The README of this folder says how.
 const [project, email] = process.argv.slice(2);
 if (!project || !email) throw new Error('Say which project and whose Google email: npm run make-admin -- alister-ballot someone@example.com');
+// Google asks who pays for looking up a sign-in record, when it is a person who asks.
+process.env['GOOGLE_CLOUD_QUOTA_PROJECT'] ??= project;
 initializeApp({ projectId: project });
 
 const { uid } = await getAuth().getUserByEmail(email);

@@ -6,7 +6,7 @@ What the app cannot do by itself, on the phone. It is published by merging to `m
 | --- | --- | --- |
 | `eraseAccount` | The app | Erases whoever is calling, at once and with no undo |
 | `join` | The app | Makes whoever is calling a Pending User, unless 50 people are already waiting |
-| `decideAboutPeople` | The app, only for the Admin | Approves or blocks one or more people. Approving a Blocked User lets them back in |
+| `decideAboutPeople` | The app, only for the Admin | Approves, blocks or unblocks one or more people. It skips whoever is no longer where the Admin saw them, because the list on the phone can be old |
 | `cleanUpAccounts` | Google, every day at 04:00 in Brasília | Erases people who signed in and did not finish joining in 7 days, and data left without a sign-in record |
 
 ## Erasing a person

@@ -68,22 +68,33 @@ export async function join(
       return;
     }
     if ((await records.waiting()) >= MOST_WAITING) throw new Refused('full');
+    // An approval that crossed the erasing of their old account could have left one.
+    records.removeCard(id);
     records.createProfile(id, { displayName, language, ...google, approval: 'pending', joinedAt: now });
   });
 }
 
-/** Lets people in, or back in. If it fails halfway, calling it again finishes the work. */
-export async function approve(ids: string[], by: string, people: People, now: Date): Promise<void> {
+/** Lets Pending Users in. */
+export const approve = (ids: string[], by: string, people: People, now: Date) => letIn('pending', ids, by, people, now);
+
+/** Lets Blocked Users back in. */
+export const unblock = (ids: string[], by: string, people: People, now: Date) => letIn('blocked', ids, by, people, now);
+
+/**
+ * Skips people who are not where the Admin saw them, because the list on the phone can be old.
+ * If it fails halfway, calling it again finishes the work.
+ */
+async function letIn(from: 'pending' | 'blocked', ids: string[], by: string, people: People, now: Date): Promise<void> {
   await onlyAdmin(by, people);
   for (const id of ids) {
-    const found = await people.together(async (records) => {
+    const isIn = await people.together(async (records) => {
       const profile = await records.profile(id);
-      if (!profile) return false;
+      if (!profile || ![from, 'approved'].includes(profile.approval)) return false;
       if (profile.approval !== 'approved') records.changeProfile(id, { approval: 'approved', approvedAt: now });
       records.saveCard(id, { displayName: profile.displayName, photoUrl: profile.photoUrl });
       return true;
     });
-    if (found) await people.changeOthers(id, false);
+    if (isIn) await people.changeOthers(id, false);
   }
 }
 

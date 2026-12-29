@@ -56,10 +56,10 @@ export class Session {
   async join(displayName: string): Promise<'joined' | 'full'> {
     const account = this.account;
     if (!account) return 'joined';
-    const { id, photoUrl } = account;
     const backend = await this.backend.open();
     const answer = await backend.join({ displayName, language: this.language.current() });
-    if (answer === 'joined') this.current.set({ kind: 'joined', id, displayName, photoUrl, approval: 'pending', role: null });
+    // They may have joined on another phone, with another name, or left while the server was answering.
+    if (answer === 'joined' && this.account === account) await this.show(backend, account);
     return answer;
   }
 

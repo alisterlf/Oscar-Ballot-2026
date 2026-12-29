@@ -31,19 +31,22 @@ class FakeDatabase {
   people: Record<Approval, Person[]> = { pending: [], approved: [], blocked: [] };
   received: [string[], Decision][] = [];
   working = true;
+  answer: Promise<void> = Promise.resolve();
 
   open = async () => this;
   read: Approval[] = [];
   readPeople = async (approval: Approval) => {
     this.read.push(approval);
+    if (!this.working) throw new Error('offline');
     return this.people[approval];
   };
   decideAboutPeople = async (ids: string[], decision: Decision) => {
+    await this.answer;
     if (!this.working) throw new Error('offline');
     this.received.push([ids, decision]);
     const all = Object.values(this.people).flat();
     for (const list of Object.values(this.people)) list.splice(0, list.length, ...list.filter(({ id }) => !ids.includes(id)));
-    this.people[decision === 'approve' ? 'approved' : 'blocked'].push(...all.filter(({ id }) => ids.includes(id)));
+    this.people[decision === 'block' ? 'blocked' : 'approved'].push(...all.filter(({ id }) => ids.includes(id)));
   };
 }
 
@@ -133,7 +136,7 @@ describe("the Admin's list of people", () => {
     await tab(/Bloqueadas/);
     await choose(/Bia/);
     await tap('Desbloquear (1)');
-    expect(database.received).toEqual([[['bia'], 'approve']]);
+    expect(database.received).toEqual([[['bia'], 'unblock']]);
   });
 
   it('never offers to block the Admin', async () => {
@@ -152,6 +155,33 @@ describe("the Admin's list of people", () => {
     await tap('Aprovar (1)');
     expect(page.textContent).not.toContain('Não deu para confirmar.');
     expect(database.received).toEqual([[['bia'], 'approve']]);
+  });
+
+  it('shows where people went, even when the Admin changes tabs before the answer', async () => {
+    const { choose, tap, tab, database, rows, page } = await open({ pending: [person('Bia'), person('Caio')] });
+    let answer = () => {};
+    database.answer = new Promise((resolve) => (answer = resolve));
+    await choose(/Bia/);
+    page.querySelectorAll<HTMLButtonElement>('.actions button')[1].click();
+    page.querySelectorAll<HTMLButtonElement>('nav button')[1].click();
+    answer();
+    await vi.waitFor(() => expect(database.received).toHaveLength(1));
+    expect((await rows()).join()).toContain('Bia');
+    await tab(/Esperando/);
+    expect((await rows()).join()).not.toContain('Bia');
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it('can try again when the list did not open, also by tapping the same tab', async () => {
+    const { tab, tap, database, page, rows } = await open({ approved: [person('Bia')] });
+    database.working = false;
+    await tab(/Aprovadas/);
+    expect(page.textContent).toContain('Tentar de novo');
+    await tab(/Aprovadas/);
+    expect(page.textContent).toContain('Tentar de novo');
+    database.working = true;
+    await tap('Tentar de novo');
+    expect(await rows()).toHaveLength(1);
   });
 
   it('asks for nobody when anyone else opens it', async () => {

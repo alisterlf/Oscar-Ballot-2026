@@ -7,8 +7,10 @@ export interface People {
   listAsDeleted(id: string): Promise<void>;
   eraseSignIn(id: string): Promise<void>;
 
-  /** The ids of everyone with a Profile, or with a public card left by an approval that crossed the erasing. */
+  /** The ids of everyone with a Profile. */
   joined(): Promise<string[]>;
+  /** The ids of everyone with a public card. */
+  withCard(): Promise<string[]>;
   signIns(): Promise<{ id: string; createdAt: Date }[]>;
   /** Null for someone without a Profile. */
   joinedAt(id: string): Promise<Date | null>;
@@ -28,10 +30,11 @@ export async function eraseAccount(id: string, people: People): Promise<void> {
 /**
  * Erases people who signed in and did not finish joining in time, and data left without a sign-in
  * record: a phone that was already signed in can still save things for up to an hour after the
- * account is erased.
+ * account is erased, and an approval on its way can leave a public card.
  */
 export async function cleanUp(people: People, now: Date): Promise<{ neverJoined: number; leftBehind: number }> {
   const joined = new Set(await people.joined());
+  const withCard = await people.withCard();
   const signIns = await people.signIns();
   const signedIn = new Set(signIns.map(({ id }) => id));
 
@@ -43,7 +46,7 @@ export async function cleanUp(people: People, now: Date): Promise<{ neverJoined:
     people,
   );
   const leftBehind = await eraseEach(
-    [...joined].filter((id) => !signedIn.has(id)),
+    [...new Set([...joined, ...withCard])].filter((id) => !signedIn.has(id)),
     async (id) => !(await people.hasSignIn(id)),
     people,
   );

@@ -1,7 +1,6 @@
 export type Approval = 'pending' | 'approved' | 'blocked';
 
-/** What the Admin decides. Approving a Blocked User lets them back in. */
-export type Decision = 'approve' | 'block';
+export type Decision = 'approve' | 'unblock' | 'block';
 
 /** What the Admin sees of someone. Never the picks, because the Admin also plays. */
 export interface Person {
