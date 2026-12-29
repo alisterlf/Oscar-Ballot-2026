@@ -10,6 +10,8 @@ const openEraseAccount = async (page: Page) => {
   await page.getByRole('menuitem', { name: 'Apagar minha conta' }).click();
   await expect(page.getByRole('dialog', { name: 'Apagar sua conta?' })).toBeVisible();
 };
+// Exact, because the message that says it could not confirm has the same words in it.
+const saysErased = (page: Page) => page.getByText('Sua conta foi apagada.', { exact: true });
 const confirm = (page: Page) => page.getByRole('dialog').getByRole('button', { name: 'Apagar minha conta' }).click();
 
 test('a person erases their account, and nothing of it is left', async ({ page, browser }) => {
@@ -26,7 +28,7 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
   await page.getByRole('link', { name: 'Privacidade' }).click();
   await openEraseAccount(page);
   await confirm(page);
-  await expect(page.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
+  await expect(saysErased(page)).toBeVisible(slowly);
   await expect(page.getByRole('button', { name: /Google/ })).toBeVisible();
   expect(await hasProfile(page, anaId)).toBe(false);
   expect(await hasSignInRecord(page, ana)).toBe(false);
@@ -38,7 +40,7 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
 
   await page.reload();
   await expect(page.getByRole('button', { name: /Google/ })).toBeVisible();
-  await expect(page.getByText('Sua conta foi apagada.')).toBeHidden();
+  await expect(saysErased(page)).toBeHidden();
 });
 
 test('erasing without a connection says so, and works once it is back', async ({ page, context }) => {
@@ -53,7 +55,7 @@ test('erasing without a connection says so, and works once it is back', async ({
 
   await context.setOffline(false);
   await confirm(page);
-  await expect(page.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
+  await expect(saysErased(page)).toBeVisible(slowly);
   expect(await hasSignInRecord(page, caio)).toBe(false);
 });
 
@@ -71,7 +73,7 @@ test('when the answer gets lost on the way, trying again finishes', async ({ pag
 
   await page.unroute(SERVER);
   await confirm(page);
-  await expect(page.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
+  await expect(saysErased(page)).toBeVisible(slowly);
   expect(await hasProfile(page, id)).toBe(false);
   expect(await isListedAsDeleted(page, id)).toBe(true);
 });
