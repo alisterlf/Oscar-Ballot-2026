@@ -76,5 +76,9 @@
 </ul>
 
 @if (store.images()) {
-  <p class="credit">{{ 'ballot.imagesFrom' | translate }}</p>
+  <div class="credit">
+    <!-- TMDB's own file, as it came. -->
+    <img src="/icons/tmdb.svg" alt="TMDB" width="70" height="30" />
+    <p>{{ 'ballot.imagesFrom' | translate }}</p>
+  </div>
 }
