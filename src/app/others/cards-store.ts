@@ -3,7 +3,7 @@ import { Backend } from '../backend/backend';
 import { BallotStore } from '../ballot/ballot-store';
 import { Session } from '../session/session';
 
-/** Everyone else who is approved. Read once while the app is open, so going back to the list keeps the place in it. */
+/** Everyone else who is approved. It keeps the last list, so that going back to it does not start from nothing. */
 @Injectable({ providedIn: 'root' })
 export class CardsStore {
   private readonly backend = inject(Backend);
@@ -23,7 +23,8 @@ export class CardsStore {
   readonly status = computed(() => (!this.me() ? 'closed' : this.opened.error() ? 'failed' : this.opened.hasValue() ? 'open' : 'loading'));
   readonly cards = computed(() => (this.opened.hasValue() ? this.opened.value() : []));
 
-  retry(): void {
-    this.opened.reload();
+  /** Someone may have been let in or shut out. The old list stays until the new one is here. */
+  lookAgain(): void {
+    if (this.status() !== 'closed') this.opened.reload();
   }
 }

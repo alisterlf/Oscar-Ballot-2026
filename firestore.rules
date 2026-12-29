@@ -34,12 +34,16 @@ service cloud.firestore {
       return name is string && name.size() >= 1 && name.size() <= 30 && name == name.trim();
     }
 
-    // The same five minutes are in src/app/ballot/lock.ts. Without a Ceremony time, nobody can pick yet.
-    function beforeLock(edition) {
-      return request.time < get(/databases/$(database)/documents/editions/$(edition)).data.ceremonyAt - duration.value(5, 'm');
+    // The same five minutes are in src/app/ballot/lock.ts. Without a Ceremony time this fails, so nobody can pick yet.
+    function lockOf(edition) {
+      return get(/databases/$(database)/documents/editions/$(edition)).data.ceremonyAt - duration.value(5, 'm');
     }
 
-    // Without a Ceremony time this fails, as the one above does, so nothing opens.
+    function beforeLock(edition) {
+      return request.time < lockOf(edition);
+    }
+
+    // Without a Ceremony time this fails too, so nothing opens.
     function afterLock(edition) {
       return !beforeLock(edition);
     }
@@ -113,9 +117,10 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || resource.data.expiresAt > request.time);
     }
 
-    // How many people picked each Nominee, without names. The server makes it after the Lock.
+    // How many people picked each Nominee, without names. The server makes it after the Lock. If the Ceremony moved,
+    // the ones from the Lock before stay closed until the server counts again.
     match /totals/{edition} {
-      allow get: if isApproved() && afterLock(edition);
+      allow get: if isApproved() && afterLock(edition) && (resource == null || resource.data.lock.toMillis() == lockOf(edition).toMillis());
     }
 
     // The name and photo that Approved Users see of each other.

@@ -159,7 +159,7 @@
     "people": "Escolhas de {{people}} pessoas",
     "peopleOne": "Escolhas de 1 pessoa",
     "soon": "Os totais de todo mundo aparecem aqui em alguns minutos.",
-    "failed": "Não deu para buscar os totais de todo mundo. Confira sua conexão e tente de novo.",
+    "failed": "Não deu para buscar os totais de todo mundo. Confira sua conexão, e o app tenta de novo sozinho.",
     "prediction": "{{count}} palpites",
     "predictionOne": "1 palpite",
     "favorite": "{{count}} torcidas",

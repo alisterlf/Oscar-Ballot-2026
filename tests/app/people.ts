@@ -223,8 +223,12 @@ async function runScheduled(page: Page, name: string): Promise<boolean> {
 }
 
 /** The owner's own command for the made-up Edition, where picks close in that many minutes. */
-export function makeTrial(minutes: number): void {
-  execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'load/trial.ts', PROJECT, String(minutes)], { timeout: 15_000 });
+export const makeTrial = (minutes: number) => trial(String(minutes));
+
+export const eraseTrial = () => trial('erase');
+
+function trial(what: string): void {
+  execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'load/trial.ts', PROJECT, what], { timeout: 15_000 });
 }
 
 /** What the Admin's approval does. The test that uses the real one is approving.spec.ts, because there is only one Admin. */

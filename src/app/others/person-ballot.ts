@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, linkedSignal, resource, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { Router } from '@angular/router';
@@ -30,16 +30,25 @@ export class PersonBallot {
   protected readonly store = inject(BallotStore);
   protected readonly language = inject(LanguageService).current;
 
-  /** Their id. */
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  /** Their id, and the one of who is looking. */
   readonly person = input.required<string>();
-  readonly isMine = input.required<boolean>();
+  readonly me = input.required<string>();
+  readonly isAdmin = input.required<boolean>();
+  protected readonly isMine = computed(() => this.person() === this.me());
 
   private readonly opened = resource({
-    params: () => this.person(),
-    loader: async ({ params: person }) => {
+    params: () => ({ person: this.person(), me: this.me() }),
+    loader: async ({ params: { person, me } }) => {
       const backend = await this.backend.open();
-      const [card, ballot] = await Promise.all([backend.readCard(person), backend.readBallot(EDITION, person)]);
-      return card && { ...card, ballot };
+      const [card, ballot, mine] = await Promise.all([
+        backend.readCard(person),
+        backend.readBallot(EDITION, person),
+        // Another phone may have changed the own one since the app opened here.
+        backend.readBallot(EDITION, me),
+      ]);
+      return card && { ...card, ballot, mine };
     },
   });
   protected readonly theirs = computed(() => (this.opened.hasValue() ? this.opened.value() : null));
@@ -51,7 +60,8 @@ export class PersonBallot {
     return this.theirs() ? 'open' : 'refused';
   });
 
-  protected readonly isPrivate = computed(() => !this.isMine() && (!this.store.isLocked() || !this.theirs()?.isApproved));
+  /** Only the Admin gets this far then. For anyone else, the clock of the phone is just late. */
+  protected readonly isPrivate = computed(() => this.isAdmin() && !this.isMine() && (!this.store.isLocked() || !this.theirs()?.isApproved));
   protected readonly isEmpty = computed(() => {
     const ballot = this.theirs()?.ballot;
     return !ballot || (!Object.keys(ballot.predictions).length && !Object.keys(ballot.favorites).length);
@@ -59,11 +69,16 @@ export class PersonBallot {
 
   protected readonly isComparing = linkedSignal({ source: this.person, computation: () => false });
   protected readonly alike = computed(() => {
-    const ballot = this.theirs()?.ballot;
-    if (!ballot) return { prediction: new Set<string>(), favorite: new Set<string>() };
-    const ids = (pick: 'prediction' | 'favorite') => new Set(same(ballot, this.store.ballot(), this.store.categories(), pick).map(({ id }) => id));
+    const theirs = this.theirs();
+    if (!theirs) return { prediction: new Set<string>(), favorite: new Set<string>() };
+    const ids = (pick: 'prediction' | 'favorite') => new Set(same(theirs.ballot, theirs.mine, this.store.categories(), pick).map(({ id }) => id));
     return { prediction: ids('prediction'), favorite: ids('favorite') };
   });
+
+  constructor() {
+    // Whoever uses a screen reader hears where they are.
+    afterRenderEffect(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+  }
 
   /** The text for one Category, or null when nothing is the same. */
   protected alikeIn(category: string): string | null {
@@ -76,7 +91,7 @@ export class PersonBallot {
     this.opened.reload();
   }
 
-  /** Going back, and not to a new page, keeps the place in the list of people. */
+  /** Going back, and not to a new page, keeps the list as it was. */
   protected back(): void {
     const state = this.location.getState() as Partial<typeof FROM_LIST> | null;
     if (state?.fromList) this.location.back();

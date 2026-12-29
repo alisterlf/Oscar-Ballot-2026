@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { approve, join, makeTrial, newPerson, runCheck, slowly } from './people';
+import { approve, eraseTrial, hasBallot, hasCard, hasProfile, join, makeTrial, newPerson, runCheck, saveBallot, slowly } from './people';
 
 /** Picks in the open Category until the database has it. The screen shows it before that, and a reload can cut the saving short. */
 async function pick(page: Page, name: string): Promise<void> {
@@ -36,9 +36,8 @@ test('after the Lock, Approved Users open, compare and count the Ballots, and a 
   makeTrial(-1);
   await page.goto('/category/sound');
   await expect(page.getByText('Os totais de todo mundo aparecem aqui em alguns minutos.')).toBeVisible();
-  expect(await runCheck(page)).toBe(true);
-  // Google can ask twice.
-  expect(await runCheck(page)).toBe(true);
+  // Google can ask twice, even at the same time.
+  expect(await Promise.all([runCheck(page), runCheck(page)])).toEqual([true, true]);
   await page.reload();
   await expect(page.getByText('Escolhas de 2 pessoas')).toBeVisible();
   const sinners = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Pecadores' }) });
@@ -62,4 +61,14 @@ test('after the Lock, Approved Users open, compare and count the Ballots, and a 
   await caiosPhone.goto('/');
   await expect(caiosPhone.getByText('Palpites fechados')).toBeVisible(slowly);
   await expect(caiosPhone.getByRole('link', { name: 'Ver as cartelas dos outros' })).toBeHidden();
+
+  // The only command that erases. It takes the made-up Edition, and nothing else.
+  await saveBallot(page, '2026', anaId);
+  eraseTrial();
+  expect([await hasBallot(page, 'trial', anaId), await hasBallot(page, '2026', anaId)]).toEqual([false, true]);
+  expect([await hasProfile(page, anaId), await hasCard(page, biaId)]).toEqual([true, true]);
+  await page.goto('/nominees/trial');
+  await expect(page.getByText('A lista desta edição ainda não foi carregada.')).toBeVisible();
+  await page.goto('/nominees/2026');
+  await expect(page.getByText('24 categorias, 125 indicados, 50 filmes')).toBeVisible();
 });

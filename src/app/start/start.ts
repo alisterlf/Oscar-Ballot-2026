@@ -55,7 +55,7 @@ import { SignIn } from './sign-in';
         } @else if (tab() === 'ballots') {
           <app-everyone />
         } @else if (person(); as person) {
-          <app-person-ballot [person]="person" [isMine]="person === state.id" />
+          <app-person-ballot [person]="person" [me]="state.id" [isAdmin]="state.role === 'admin'" />
         } @else if (opened(); as opened) {
           @if (openedNominee(); as nominee) {
             <app-nominee-page [category]="opened" [nominee]="nominee" />

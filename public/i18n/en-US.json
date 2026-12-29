@@ -159,7 +159,7 @@
     "people": "Picks from {{people}} people",
     "peopleOne": "Picks from 1 person",
     "soon": "Everyone's totals show up here in a few minutes.",
-    "failed": "We couldn't get everyone's totals. Check your connection and try again.",
+    "failed": "We couldn't get everyone's totals. Check your connection, and the app tries again by itself.",
     "prediction": "{{count}} predictions",
     "predictionOne": "1 prediction",
     "favorite": "{{count}} favorites",

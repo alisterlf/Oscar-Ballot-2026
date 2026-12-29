@@ -16,6 +16,7 @@ import { PickMark } from './pick-mark';
     @let prediction = posters().prediction;
     @if (prediction && prediction.id === posters().favorite?.id) {
       <div class="picks same">
+        <span class="cdk-visually-hidden">{{ ('ballot.prediction' | translate) + ', ' + ('ballot.favorite' | translate) }}</span>
         <app-poster [poster]="prediction.poster" />
         <div class="both">
           <app-pick-mark pick="prediction" look="plain" />
@@ -27,6 +28,7 @@ import { PickMark } from './pick-mark';
         @for (one of picks; track one.pick) {
           <div class="pick">
             @if (posters()[one.pick]; as picked) {
+              <span class="cdk-visually-hidden">{{ one.word | translate }}</span>
               <app-poster [poster]="picked.poster" />
               <app-pick-mark [class.heart]="one.pick === 'favorite'" [pick]="one.pick" look="plain" />
             } @else {

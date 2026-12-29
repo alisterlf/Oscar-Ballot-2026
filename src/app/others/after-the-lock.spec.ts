@@ -149,6 +149,16 @@ describe('finding the Ballots of other people', () => {
     expect(database.asked.cards).toBe(0);
   });
 
+  it('looks again every time the list opens, because someone may have been let in or shut out', async () => {
+    const { says, press, database, page } = await openAddress('/ballots', YESTERDAY());
+    await says('Bia');
+    await press('Voltar para a cartela');
+    database.cards = [{ id: 'caio', displayName: 'Caio', photoUrl: null }];
+    await press('Ver as cartelas dos outros');
+    await says('Caio');
+    expect(page.textContent).not.toContain('Bia');
+  });
+
   it('without a connection says so, and can try again', async () => {
     const { says, press, database } = await openAddress('/ballots', YESTERDAY(), {
       change: (database) => (database.readCards = async () => Promise.reject(new Error('offline'))),
@@ -185,6 +195,29 @@ describe('the Ballot of someone else', () => {
     expect(posters(category('Som'))).toEqual(['F1: O Filme', 'Sirât']);
   });
 
+  // This phone read the own Ballot when the app opened, and another one changed it before the Lock.
+  it('is compared with the own one as it is now', async () => {
+    const { press, says, page, category, database } = await openAddress('/', YESTERDAY());
+    database.ballots['ana'] = { predictions: { casting: 'casting-sinners' }, favorites: {} };
+    await press('Ver as cartelas dos outros');
+    await says('Bia');
+    await press('Bia');
+    await says('Comparar com a minha');
+    await press('Comparar com a minha');
+    expect(category('Elenco').textContent).toContain('Mesmo palpite');
+    expect(page.textContent).toContain('Mesma torcida em 0 de 24');
+  });
+
+  it('says in words whose picks are which, for people who do not see the marks', async () => {
+    const { press, says, category } = await openAddress('/ballots/bia', YESTERDAY());
+    await says('Comparar com a minha');
+    const words = (part: Element) => [...part.querySelectorAll('.cdk-visually-hidden')].map((one) => one.textContent!.trim());
+    expect(words(category('Som'))).toEqual(['Vai ganhar', 'Torcida']);
+    expect(words(category('Elenco'))).toEqual(['Vai ganhar, Torcida']);
+    await press('Comparar com a minha');
+    expect([...category('Som').querySelectorAll('[role="group"]')].map((one) => one.getAttribute('aria-label'))).toEqual(['Bia', 'Você']);
+  });
+
   it.each([
     ['before the Lock', TOMORROW(), {}, 'bia'],
     ['to a Pending User', YESTERDAY(), { approval: 'pending' }, 'bia'],
@@ -201,6 +234,15 @@ describe('the Ballot of someone else', () => {
     const { says, page } = await openAddress('/ballots/bia', TOMORROW(), { me: ADMIN });
     await says('Só você e Bia podem ver esta cartela agora.');
     expect(page.querySelectorAll('li').length).toBe(24);
+  });
+
+  // The clock of the phone is late, and the database already opened it.
+  it('is not called private to anyone but the Admin', async () => {
+    const { says, page } = await openAddress('/ballots/bia', TOMORROW(), {
+      change: (database) => (database.readBallot = async (_, person) => database.ballots[person]),
+    });
+    await says('Comparar com a minha');
+    expect(page.textContent).not.toContain('podem ver esta cartela agora');
   });
 
   it('of someone who is not approved opens to the Admin, also after the Lock', async () => {
@@ -246,6 +288,21 @@ describe('how many people picked each Nominee', () => {
     await press('Voltar para a cartela');
     await press('Som');
     await says('3 palpites');
+  });
+
+  it('shows up by itself while the Category is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const { says, database } = await openAddress('/category/sound', YESTERDAY());
+      await says('Os totais de todo mundo aparecem aqui em alguns minutos.');
+      database.totals = TOTALS;
+      vi.advanceTimersByTime(60_000);
+      await says('3 palpites');
+      vi.advanceTimersByTime(300_000);
+      expect(database.asked.totals).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('is not asked for again once it is here', async () => {

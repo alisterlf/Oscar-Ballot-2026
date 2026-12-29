@@ -214,15 +214,28 @@ describe('the Ballot of someone else', () => {
 describe('how many people picked each Nominee', () => {
   beforeEach(() =>
     database.withSecurityRulesDisabled(async (owner) => {
+      const now = Date.now();
+      const inMinutes = (minutes: number) => Timestamp.fromMillis(now + minutes * 60_000);
       await setDoc(doc(owner.firestore(), 'editions/2026'), { ceremonyAt: inMinutes(6) });
       await setDoc(doc(owner.firestore(), 'editions/2025'), { ceremonyAt: inMinutes(4) });
-      for (const edition of ['2026', '2025']) await setDoc(doc(owner.firestore(), 'totals', edition), { people: 1, predictions: {}, favorites: {} });
+      await setDoc(doc(owner.firestore(), 'editions/2024'), { liveUpdates: false });
+      const totals = { people: 1, predictions: {}, favorites: {} };
+      await setDoc(doc(owner.firestore(), 'totals/2026'), { ...totals, lock: inMinutes(1) });
+      await setDoc(doc(owner.firestore(), 'totals/2025'), { ...totals, lock: inMinutes(-1) });
+      for (const edition of ['2024', '2023']) await setDoc(doc(owner.firestore(), 'totals', edition), { ...totals, lock: inMinutes(-1) });
     }),
   );
 
   it('can be read by Approved Users a minute after the Lock, even before the server counted', async () => {
     for (const person of [caio, scorekeeper, admin]) await assertSucceeds(getDoc(doc(person(), 'totals/2025')));
     await assertSucceeds(getDoc(doc(caio(), 'totals/2027')));
+  });
+  it('cannot be read when it was counted for another Lock, because the Ceremony moved', async () => {
+    await database.withSecurityRulesDisabled((owner) => updateDoc(doc(owner.firestore(), 'totals/2025'), { lock: inMinutes(-60) }));
+    await assertFails(getDoc(doc(caio(), 'totals/2025')));
+  });
+  it('cannot be read while the Ceremony has no date, or there is no such Edition', async () => {
+    for (const edition of ['2024', '2023']) await assertFails(getDoc(doc(caio(), 'totals', edition)));
   });
   it('cannot be read by anyone a minute before the Lock, not even the Admin', async () => {
     for (const person of [stranger, ana, bia, caio, duda, scorekeeper, admin]) await assertFails(getDoc(doc(person(), 'totals/2026')));

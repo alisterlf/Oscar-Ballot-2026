@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { RouterLink } from '@angular/router';
@@ -17,7 +17,7 @@ import { FROM_LIST } from './person-ballot';
       <a matIconButton routerLink="/" [attr.aria-label]="'ballot.back' | translate">
         <app-back-arrow />
       </a>
-      <h1>{{ 'others.title' | translate }}</h1>
+      <h1 #heading tabindex="-1">{{ 'others.title' | translate }}</h1>
     </header>
 
     <div role="status">
@@ -30,7 +30,7 @@ import { FROM_LIST } from './person-ballot';
         }
         @case ('failed') {
           <p>{{ 'start.failed' | translate }}</p>
-          <button matButton="filled" type="button" (click)="store.retry()">{{ 'start.retry' | translate }}</button>
+          <button matButton="filled" type="button" (click)="store.lookAgain()">{{ 'start.retry' | translate }}</button>
         }
         @case ('open') {
           @if (!people().length) {
@@ -59,4 +59,11 @@ export class Everyone {
 
   protected readonly fromList = FROM_LIST;
   protected readonly people = computed(() => [...this.store.cards()].sort((one, other) => one.displayName.localeCompare(other.displayName, this.language())));
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
+  constructor() {
+    this.store.lookAgain();
+    // Whoever uses a screen reader hears where they are.
+    afterNextRender(() => this.heading().nativeElement.focus({ preventScroll: true }));
+  }
 }

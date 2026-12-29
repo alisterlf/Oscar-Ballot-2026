@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, DOCUMENT, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TotalsStore } from './totals-store';
 
@@ -27,5 +27,8 @@ export class TotalsNotice {
 
   constructor() {
     this.store.lookAgain();
+    const { defaultView: window } = inject(DOCUMENT);
+    const timer = window?.setInterval(() => this.store.lookAgain(), 60_000);
+    inject(DestroyRef).onDestroy(() => window?.clearInterval(timer));
   }
 }
