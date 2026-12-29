@@ -17,6 +17,17 @@ export interface Profile {
   /** The last time. It starts the 30 days until a Blocked User is erased. */
   blockedAt?: Date;
   role?: 'admin' | 'scorekeeper' | null;
+  /** The invites to Groups that they opened while waiting. After the approval, only the ones that did not work. */
+  invites?: RememberedInvite[];
+}
+
+export interface RememberedInvite {
+  /** As it was when they opened it. */
+  groupName: string;
+  /** While it waits for the approval. */
+  token?: string;
+  /** Why they did not enter: the link was replaced, or 200 people were there already. */
+  problem?: 'ended' | 'full';
 }
 
 /** What Approved Users see of each other. Whoever has one is an Approved User, also for the access rules. */
@@ -109,7 +120,7 @@ export async function block(ids: string[], by: string, people: People, now: Date
     const found = await people.together(async (records) => {
       const profile = await records.profile(id);
       if (!profile) return false;
-      if (profile.approval !== 'blocked') records.changeProfile(id, { approval: 'blocked', blockedAt: now, role: null });
+      if (profile.approval !== 'blocked') records.changeProfile(id, { approval: 'blocked', blockedAt: now, role: null, invites: [] });
       records.removeCard(id);
       return true;
     });
@@ -126,6 +137,7 @@ export async function makeAdmin(id: string, people: People, now: Date): Promise<
     records.changeProfile(id, profile.approval === 'approved' ? { role: 'admin' } : { role: 'admin', approval: 'approved', approvedAt: now });
     records.saveCard(id, { displayName: profile.displayName, photoUrl: profile.photoUrl });
   });
+  await people.changeOthers(id, false);
 }
 
 async function onlyAdmin(id: string, people: People): Promise<void> {
