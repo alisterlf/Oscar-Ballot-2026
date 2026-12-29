@@ -24,6 +24,14 @@ _Avoid_: Award, prize
 One entry competing in one **Category**. The same person can be two Nominees in one Category, for two different films.
 _Avoid_: Candidate, contender, film
 
+**Film**:
+A movie with at least one **Nominee** in an **Edition**. One Film can have Nominees in several **Categories**.
+_Avoid_: Movie, title
+
+**Watched**:
+A mark a person puts on a **Film** they have seen. Only they can see it, and the **Lock** does not affect it.
+_Avoid_: Seen, viewed
+
 **Winner**:
 A **Nominee** that received the award in its **Category**. A tie gives a Category more than one Winner.
 _Avoid_: Result
@@ -53,7 +61,7 @@ The person who approves users, enters **Winners** and moderates **Comments**.
 _Avoid_: Owner, moderator
 
 **Group**:
-A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an invite link from the Group's creator.
+A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an invite link from the Group's creator, and the Group carries over from one **Edition** to the next.
 _Avoid_: League, pool, team
 
 **Leaderboard**:
