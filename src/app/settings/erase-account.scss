@@ -4,13 +4,17 @@
   display: block;
 }
 
-mat-dialog-content {
-  display: grid;
-  gap: 12px;
+h1 {
+  font-size: 44px;
+  outline: none;
+}
+
+p {
+  margin-top: 16px;
 }
 
 ul {
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -24,17 +28,20 @@ li {
   }
 }
 
-.no-undo {
+.no-undo,
+.failed {
   font-weight: 700;
 }
 
 .failed {
   color: var(--mat-sys-error);
-  font-weight: 700;
 }
 
-mat-dialog-actions {
-  row-gap: 8px;
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
 }
 
 .erase {

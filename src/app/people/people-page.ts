@@ -1,12 +1,12 @@
-import { Component, computed, effect, inject, signal, TemplateRef, untracked } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
 import { Backend } from '../backend/backend';
 import { EDITION } from '../ballot/edition';
 import { BackArrow } from '../icons/back-arrow';
@@ -18,13 +18,12 @@ import type { Approval, Decision, Person } from './person';
 /** Where the Admin lets people in and shuts them out. The access rules and the server check who is asking. */
 @Component({
   selector: 'app-people-page',
-  imports: [BackArrow, MatButton, MatCheckbox, MatDialogModule, MatIconButton, MatListModule, MatTabsModule, RouterLink, TranslatePipe],
+  imports: [BackArrow, CdkTrapFocus, MatButton, MatCardModule, MatCheckbox, MatIconButton, MatListModule, MatTabsModule, RouterLink, TranslatePipe],
   templateUrl: './people-page.html',
   styleUrl: './people-page.scss',
 })
 export class PeoplePage {
   private readonly backend = inject(Backend);
-  private readonly dialog = inject(MatDialog);
   private readonly language = inject(LanguageService).current;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -41,6 +40,10 @@ export class PeoplePage {
   private readonly chosen = signal<ReadonlySet<string>>(new Set());
   /** Who is chosen in the list on the screen. */
   protected readonly selected = computed(() => this.people()?.filter(({ id }) => this.chosen().has(id)) ?? []);
+  private readonly nobody = computed(() => !this.selected().length);
+  /** Whether the page is asking before it blocks who is chosen. It stops by itself when nobody is. */
+  protected readonly asking = linkedSignal({ source: this.nobody, computation: () => false });
+  protected readonly notBlocked = signal(false);
   protected readonly working = signal(false);
   protected readonly notice = signal<'done' | 'failed' | null>(null);
 
@@ -87,16 +90,18 @@ export class PeoplePage {
     }
   }
 
-  protected async block(confirm: TemplateRef<unknown>): Promise<void> {
-    const dialog = this.dialog.open<unknown, unknown, boolean>(confirm, { width: '448px', maxWidth: 'calc(100vw - 32px)' });
-    if (await firstValueFrom(dialog.afterClosed())) await this.decide('block');
+  protected ask(asking: boolean): void {
+    this.notBlocked.set(false);
+    this.asking.set(asking);
   }
 
   protected async decide(decision: Decision): Promise<void> {
     const [from, ids] = [this.tab(), this.selected().map(({ id }) => id)];
     if (this.working() || !ids.length) return;
+    if (decision !== 'block') this.asking.set(false);
     this.working.set(true);
     this.notice.set(null);
+    this.notBlocked.set(false);
     try {
       await (await this.backend.open()).decideAboutPeople(ids, decision);
       const to: Approval = decision === 'block' ? 'blocked' : 'approved';
@@ -107,7 +112,8 @@ export class PeoplePage {
       this.chosen.set(new Set());
       this.notice.set('done');
     } catch {
-      this.notice.set('failed');
+      if (this.asking()) this.notBlocked.set(true);
+      else this.notice.set('failed');
     } finally {
       this.working.set(false);
     }

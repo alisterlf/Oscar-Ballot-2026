@@ -34,29 +34,50 @@ mat-list-option {
   overflow-wrap: anywhere;
 }
 
-mat-dialog-content p + p {
-  margin-top: 12px;
-}
-
 .about {
   margin-top: 16px;
   font-size: 15px;
 }
 
-.actions {
+/* What can be done stays in view while the list scrolls, with the question about it. */
+.top {
   position: sticky;
   top: 0;
   z-index: 1;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 100dvh;
+  padding-block: 8px;
+  background: var(--mat-sys-surface);
+}
+
+.actions {
+  display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding-block: 8px;
-  background: var(--mat-sys-surface);
 
   mat-checkbox {
     margin-right: auto;
   }
+}
+
+/* On a phone lying down, it scrolls by itself. */
+.question {
+  overflow-y: auto;
+
+  p {
+    margin-top: 12px;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .done,

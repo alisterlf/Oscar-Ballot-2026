@@ -51,7 +51,7 @@ test('friends enter a Group by its link, an old link stops at once, and the Grou
   // Bia has been in it longer than Caio.
   await page.getByRole('button', { name: 'Idioma, tema e conta' }).click();
   await page.getByRole('menuitem', { name: 'Apagar minha conta' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Apagar minha conta' }).click();
+  await page.getByRole('button', { name: 'Apagar minha conta' }).click();
   await expect(page.getByText('Sua conta foi apagada.', { exact: true })).toBeVisible(slowly);
   await biasPhone.reload();
   await expect(personIn(biasPhone, 'Bia (você)')).toContainText('Cuida do grupo', slowly);

@@ -33,7 +33,7 @@
     }
     <button mat-menu-item (click)="session.signOut()">{{ 'settings.signOut' | translate }}</button>
     @if (session.state().kind === 'joined') {
-      <button mat-menu-item (click)="eraseAccount()">{{ 'eraseAccount.confirm' | translate }}</button>
+      <a mat-menu-item routerLink="/erase-account" [state]="fromMenu">{{ 'eraseAccount.confirm' | translate }}</a>
     }
   }
 </mat-menu>

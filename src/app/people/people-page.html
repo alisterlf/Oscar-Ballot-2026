@@ -29,33 +29,64 @@
 
     @if (people(); as people) {
       @if (people.length) {
-        <div class="actions">
-          <mat-checkbox
-            [checked]="selected().length === people.length"
-            [indeterminate]="selected().length > 0 && selected().length < people.length"
-            (change)="chooseAll($event.checked)"
-          >
-            {{ 'people.all' | translate }}
-          </mat-checkbox>
-          @if (tab() !== 'blocked') {
-            <button matButton="outlined" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="block(confirmBlock)">
-              {{ 'people.block' | translate }}
-            </button>
+        <div class="top">
+          <div class="actions">
+            <mat-checkbox
+              [checked]="selected().length === people.length"
+              [indeterminate]="selected().length > 0 && selected().length < people.length"
+              (change)="chooseAll($event.checked)"
+            >
+              {{ 'people.all' | translate }}
+            </mat-checkbox>
+            @if (tab() !== 'blocked') {
+              <button matButton="outlined" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="ask(true)">
+                {{ 'people.block' | translate }}
+              </button>
+            }
+            @if (tab() !== 'approved') {
+              <button
+                matButton="filled"
+                type="button"
+                [disabled]="!selected().length || working()"
+                disabledInteractive
+                (click)="decide(tab() === 'pending' ? 'approve' : 'unblock')"
+              >
+                {{ ((tab() === 'pending' ? 'people.approve' : 'people.unblock') | translate) + counted(selected().length) }}
+              </button>
+            }
+            <a
+              matButton="outlined"
+              [disabled]="selected().length !== 1"
+              disabledInteractive
+              [routerLink]="selected().length === 1 ? ['/ballots', selected()[0].id] : null"
+              [state]="fromList"
+            >
+              {{ 'people.ballot' | translate }}
+            </a>
+          </div>
+          @if (asking()) {
+            @let one = selected().length === 1;
+            <mat-card class="question" appearance="outlined" role="group" aria-labelledby="question" [cdkTrapFocus]="false" cdkTrapFocusAutoCapture>
+              <mat-card-header>
+                <mat-card-title id="question">{{
+                  (one ? 'people.blockTitle' : 'people.blockTitleMany') | translate: { name: selected()[0]?.displayName, count: selected().length }
+                }}</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>{{ 'people.blockAbout' | translate }}</p>
+                <p>{{ 'people.blockUndo' | translate }}</p>
+                <div role="alert">
+                  @if (notBlocked()) {
+                    <p class="failed">{{ 'people.failed' | translate }}</p>
+                  }
+                </div>
+                <div class="buttons">
+                  <button matButton="filled" type="button" [disabled]="working()" disabledInteractive (click)="decide('block')">{{ 'people.block' | translate }}</button>
+                  <button matButton="outlined" type="button" [disabled]="working()" disabledInteractive (click)="ask(false)">{{ 'people.cancel' | translate }}</button>
+                </div>
+              </mat-card-content>
+            </mat-card>
           }
-          @if (tab() !== 'approved') {
-            <button matButton="filled" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="decide(tab() === 'pending' ? 'approve' : 'unblock')">
-              {{ ((tab() === 'pending' ? 'people.approve' : 'people.unblock') | translate) + counted(selected().length) }}
-            </button>
-          }
-          <a
-            matButton="outlined"
-            [disabled]="selected().length !== 1"
-            disabledInteractive
-            [routerLink]="selected().length === 1 ? ['/ballots', selected()[0].id] : null"
-            [state]="fromList"
-          >
-            {{ 'people.ballot' | translate }}
-          </a>
         </div>
 
         <mat-selection-list [attr.aria-label]="'people.' + tab() | translate">
@@ -82,16 +113,3 @@
     }
   </mat-tab-nav-panel>
 }
-
-<ng-template #confirmBlock>
-  @let one = selected().length === 1;
-  <h2 matDialogTitle>{{ (one ? 'people.blockTitle' : 'people.blockTitleMany') | translate: { name: selected()[0]?.displayName, count: selected().length } }}</h2>
-  <mat-dialog-content>
-    <p>{{ 'people.blockAbout' | translate }}</p>
-    <p>{{ 'people.blockUndo' | translate }}</p>
-  </mat-dialog-content>
-  <mat-dialog-actions>
-    <button matButton="outlined" type="button" matDialogClose>{{ 'people.cancel' | translate }}</button>
-    <button matButton="filled" type="button" [matDialogClose]="true">{{ 'people.block' | translate }}</button>
-  </mat-dialog-actions>
-</ng-template>

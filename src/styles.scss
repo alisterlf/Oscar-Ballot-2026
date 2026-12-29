@@ -76,23 +76,6 @@
       button-color: var(--mat-sys-inverse-on-surface),
     )
   );
-
-  @include mat.dialog-overrides(
-    (
-      container-color: var(--mat-sys-surface-container),
-      container-shape: 6px,
-      subhead-color: var(--mat-sys-on-surface),
-      subhead-font: var(--condensed),
-      subhead-size: 40px,
-      subhead-weight: 800,
-      subhead-line-height: 0.92,
-      subhead-tracking: 0,
-      supporting-text-color: var(--mat-sys-on-surface),
-      supporting-text-size: 17px,
-      supporting-text-line-height: 1.4,
-      supporting-text-tracking: 0,
-    )
-  );
 }
 
 /* Here the ring is inside the button, so it takes the color of the text. */
