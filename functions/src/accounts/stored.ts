@@ -20,6 +20,8 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   'editions/watched': eraseInEditions('watched'),
   nominees: 'nothing about people',
   images: 'nothing about people',
+  // Without names, so they stay as they are.
+  totals: 'nothing about people',
   cards: (database, id) => database.doc(`cards/${id}`).delete(),
 
   // Last: while the Profile is there, the app still opens for the person, who can try again.

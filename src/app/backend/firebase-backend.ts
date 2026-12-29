@@ -9,6 +9,7 @@ import {
   Firestore,
   getDoc,
   getDocs,
+  getDocsFromServer,
   getFirestore,
   query,
   runTransaction,
@@ -23,8 +24,9 @@ import { connectFunctionsEmulator, Functions, getFunctions, httpsCallable } from
 import { type Ballot, type Change, LISTS, withChange } from '../ballot/ballot';
 import { isLanguage, Language } from '../language/language';
 import { NomineeList } from '../nominees/nominee-list';
-import type { Approval, Decision, Person } from '../people/person';
+import type { Approval, Card, Decision, Person } from '../people/person';
 import type { Images } from '../posters/images';
+import type { Totals } from '../totals/totals';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
 /** The same as in functions/src/defaults.ts. */
@@ -153,6 +155,7 @@ export class FirebaseBackend {
     return ((await getDoc(doc(this.database, 'images', edition))).data() as Images | undefined) ?? null;
   }
 
+  /** Someone else's only opens after the Lock, between Approved Users. The Admin can read any of them. */
   async readBallot(edition: string, person: string): Promise<Ballot> {
     return toBallot((await getDoc(this.ballot(edition, person))).data());
   }
@@ -169,6 +172,25 @@ export class FirebaseBackend {
     };
     // By default it tries five times, with longer and longer waits, before saying that it failed.
     await runTransaction(this.database, save, { maxAttempts: 1 });
+  }
+
+  /** Everyone who is approved, for people who are approved too. Fails without a connection, instead of finding nobody. */
+  async readCards(): Promise<Card[]> {
+    const { docs } = await getDocsFromServer(collection(this.database, 'cards'));
+    return docs.map((card) => toCard(card.id, card.data()));
+  }
+
+  /** The name and photo of one person, or null when there is nobody. Refused for who is not approved, except to the Admin. */
+  async readCard(person: string): Promise<(Card & { isApproved: boolean }) | null> {
+    const card = (await getDoc(doc(this.database, 'cards', person))).data();
+    if (card) return { ...toCard(person, card), isApproved: true };
+    const profile = (await getDoc(doc(this.database, 'users', person))).data();
+    return profile ? { ...toCard(person, profile), isApproved: false } : null;
+  }
+
+  /** How many people picked each Nominee, or null until the server has counted. Refused before the Lock. */
+  async readTotals(edition: string): Promise<Totals | null> {
+    return ((await getDoc(doc(this.database, 'totals', edition))).data() as Totals | undefined) ?? null;
   }
 
   /** Only for the Admin. It never reads the picks. */
@@ -224,6 +246,10 @@ export class FirebaseBackend {
 
 function toBallot(saved: DocumentData | undefined): Ballot {
   return { predictions: saved?.['predictions'] ?? {}, favorites: saved?.['favorites'] ?? {} };
+}
+
+function toCard(id: string, { displayName, photoUrl }: DocumentData): Card {
+  return { id, displayName, photoUrl: photoUrl ?? null };
 }
 
 function isAuthError(error: unknown, ...codes: string[]): boolean {

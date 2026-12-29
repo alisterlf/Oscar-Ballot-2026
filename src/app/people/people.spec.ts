@@ -119,6 +119,16 @@ describe("the Admin's list of people", () => {
     expect(page.textContent).toContain('Ninguém por aqui');
   });
 
+  it('leads to the Ballot of the one person who is chosen', async () => {
+    const { page, choose, chooseAll } = await open({ pending: [person('Bia'), person('Caio')] });
+    const link = () => [...page.querySelectorAll('.actions a')].find((one) => one.textContent!.includes('Ver cartela'))!.getAttribute('href');
+    await vi.waitFor(() => expect(link()).toBeNull());
+    await choose(/Caio/);
+    expect(link()).toBe('/ballots/caio');
+    await chooseAll();
+    expect(link()).toBeNull();
+  });
+
   it('asks before blocking', async () => {
     const { choose, tap, dialog, database } = await open({ pending: [person('Bia'), person('Caio')] });
     await choose(/Bia/);

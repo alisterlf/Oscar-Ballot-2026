@@ -39,6 +39,11 @@ service cloud.firestore {
       return request.time < get(/databases/$(database)/documents/editions/$(edition)).data.ceremonyAt - duration.value(5, 'm');
     }
 
+    // Without a Ceremony time this fails, as the one above does, so nothing opens.
+    function afterLock(edition) {
+      return !beforeLock(edition);
+    }
+
     // Nominee ids by Category id. An id that is not on the list only fails to score, so this just keeps them small.
     function validPicks(picks) {
       return picks is map
@@ -59,7 +64,10 @@ service cloud.firestore {
       allow get: if signedIn();
 
       match /ballots/{id} {
-        allow get: if isMe(id);
+        // Its owner needs a card too, so nobody but the Admin sees the Ballot of a Pending or Blocked User.
+        allow get: if isMe(id)
+          || (afterLock(edition) && isApproved() && exists(/databases/$(database)/documents/cards/$(id)))
+          || isAdmin();
 
         allow create, update: if isMe(id)
           && hasJoined(id)
@@ -105,9 +113,14 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || resource.data.expiresAt > request.time);
     }
 
+    // How many people picked each Nominee, without names. The server makes it after the Lock.
+    match /totals/{edition} {
+      allow get: if isApproved() && afterLock(edition);
+    }
+
     // The name and photo that Approved Users see of each other.
     match /cards/{id} {
-      allow get: if isApproved();
+      allow read: if isApproved();
     }
 
     // Has the email. The server makes it, and changes the approval and the role.

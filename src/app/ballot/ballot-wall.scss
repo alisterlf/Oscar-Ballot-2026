@@ -45,6 +45,10 @@ header {
   }
 }
 
+.others {
+  margin-top: 18px;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -71,7 +75,7 @@ ul {
   list-style: none;
 }
 
-a {
+li a {
   display: block;
   text-decoration: none;
 }
@@ -83,41 +87,6 @@ h2 {
   letter-spacing: 0.01em;
 }
 
-.picks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.pick {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 4px;
-
-  app-pick-mark {
-    width: 30px;
-    height: 30px;
-  }
-}
-
-.both {
-  display: grid;
-  align-self: end;
-  gap: 6px;
-  padding-left: 4px;
-
-  app-pick-mark {
-    width: 46px;
-    height: 46px;
-  }
-}
-
-.same {
-  /* As tall as the others, which have the marks below. */
-  padding-bottom: 34px;
-}
-
 .credit {
   display: flex;
   align-items: center;
@@ -125,26 +94,4 @@ h2 {
   margin-top: 32px;
   font-size: 13px;
   color: var(--mat-sys-on-surface-variant);
-}
-
-.heart {
-  color: var(--favorite);
-}
-
-.none {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 4px;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border: 2px dashed var(--mat-sys-outline-variant);
-  color: var(--mat-sys-on-surface-variant);
-
-  small {
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: center;
-  }
 }

@@ -11,6 +11,7 @@ import { Backend } from '../backend/backend';
 import { EDITION } from '../ballot/edition';
 import { BackArrow } from '../icons/back-arrow';
 import { LanguageService } from '../language/language-service';
+import { FROM_LIST } from '../others/person-ballot';
 import { Session } from '../session/session';
 import type { Approval, Decision, Person } from './person';
 
@@ -27,6 +28,7 @@ export class PeoplePage {
   private readonly language = inject(LanguageService).current;
   protected readonly session = inject(Session);
 
+  protected readonly fromList = FROM_LIST;
   protected readonly tabs: Approval[] = ['pending', 'approved', 'blocked'];
   protected readonly tab = signal<Approval>('pending');
   private readonly lists = signal<Partial<Record<Approval, Person[]>>>({});

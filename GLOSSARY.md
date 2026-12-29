@@ -64,6 +64,10 @@ _Avoid_: Guess, vote, bet
 The **Nominee** a person is cheering for in a **Category**, whether or not they think it will win.
 _Avoid_: Vote, wish, cheer
 
+**Totals** (pt-BR: _Totais_):
+How many **Approved Users** picked each **Nominee**, as **Prediction** and as **Favorite**, in one **Edition**. They have no names, and are counted once, when the **Lock** passes.
+_Avoid_: Crowd favorites, votes, poll
+
 **Ballot Link**:
 A web address an **Approved User** creates so that other Approved Users can see their **Ballot** for one **Edition**, even before the **Lock**. It follows later changes until they turn it off.
 _Avoid_: Shared link, public link, invite link

@@ -1,0 +1,77 @@
+<header>
+  <button matIconButton type="button" [attr.aria-label]="'others.back' | translate" (click)="back()">
+    <app-back-arrow />
+  </button>
+  @if (theirs(); as theirs) {
+    @if (theirs.photoUrl; as photo) {
+      <img [src]="photo" alt="" width="40" height="40" referrerpolicy="no-referrer" />
+    }
+    <h1>{{ 'others.ballotOf' | translate: { name: theirs.displayName } }}</h1>
+  }
+</header>
+
+<div role="status">
+  @switch (status()) {
+    @case ('loading') {
+      <p>{{ 'start.loading' | translate }}</p>
+    }
+    @case ('refused') {
+      <p>{{ 'others.refused' | translate }}</p>
+    }
+    @case ('failed') {
+      <p>{{ 'start.failed' | translate }}</p>
+      <button matButton="filled" type="button" (click)="retry()">{{ 'start.retry' | translate }}</button>
+    }
+  }
+</div>
+
+@if (theirs(); as theirs) {
+  @if (isPrivate()) {
+    <p class="private">{{ 'others.private' | translate: { name: theirs.displayName } }}</p>
+  }
+  @if (isEmpty()) {
+    <p>{{ 'others.empty' | translate: { name: theirs.displayName } }}</p>
+  } @else {
+    @if (!isMine()) {
+      <mat-button-toggle [checked]="isComparing()" (change)="isComparing.set($event.source.checked)">{{ 'others.compare' | translate }}</mat-button-toggle>
+    }
+
+    @if (isComparing()) {
+      <div class="alike">
+        <p>
+          <app-pick-mark pick="prediction" look="plain" />
+          {{ 'others.samePredictions' | translate: { count: alike().prediction.size, categories: store.categories().length } }}
+        </p>
+        <p>
+          <app-pick-mark class="heart" pick="favorite" look="plain" />
+          {{ 'others.sameFavorites' | translate: { count: alike().favorite.size, categories: store.categories().length } }}
+        </p>
+      </div>
+      <div class="whose">
+        <strong>{{ theirs.displayName }}</strong>
+        <strong>{{ 'others.you' | translate }}</strong>
+      </div>
+      <ul class="comparing">
+        @for (category of store.categories(); track category.id) {
+          <li>
+            <h2>{{ category.name[language()] }}</h2>
+            @if (alikeIn(category.id); as alike) {
+              <p>{{ alike | translate }}</p>
+            }
+            <app-two-picks [category]="category" [ballot]="theirs.ballot" />
+            <app-two-picks [category]="category" [ballot]="store.ballot()" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul>
+        @for (category of store.categories(); track category.id) {
+          <li>
+            <h2>{{ category.name[language()] }}</h2>
+            <app-two-picks [category]="category" [ballot]="theirs.ballot" />
+          </li>
+        }
+      </ul>
+    }
+  }
+}
