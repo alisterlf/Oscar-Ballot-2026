@@ -16,6 +16,7 @@ import {
 import { type Ballot, type Change, LISTS } from '../ballot/ballot';
 import { isLanguage, Language } from '../language/language';
 import { NomineeList } from '../nominees/nominee-list';
+import type { Images } from '../posters/images';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
 
@@ -131,6 +132,11 @@ export class FirebaseBackend {
   /** The Nominees of an Edition, or null before they are loaded. */
   async readNominees(edition: string): Promise<NomineeList | null> {
     return ((await getDoc(doc(this.database, 'nominees', edition))).data() as NomineeList | undefined) ?? null;
+  }
+
+  /** Where the images are, or null when there are none. After they expire, the access rules refuse to say. */
+  async readImages(edition: string): Promise<Images | null> {
+    return ((await getDoc(doc(this.database, 'images', edition))).data() as Images | undefined) ?? null;
   }
 
   async readBallot(edition: string, person: string): Promise<Ballot> {

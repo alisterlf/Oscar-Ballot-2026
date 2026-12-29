@@ -39,7 +39,7 @@
         <h2>{{ tile.name }}</h2>
         @if (tile.prediction && tile.prediction.id === tile.favorite?.id) {
           <div class="picks same">
-            <app-text-poster [text]="tile.prediction.poster.text" [colors]="tile.prediction.poster.colors" />
+            <app-poster [poster]="tile.prediction.poster" />
             <div class="both">
               <app-pick-mark pick="prediction" look="plain" />
               <app-pick-mark class="heart" pick="favorite" look="plain" />
@@ -50,7 +50,7 @@
             @for (one of picks; track one.pick) {
               <div class="pick">
                 @if (tile[one.pick]; as picked) {
-                  <app-text-poster [text]="picked.poster.text" [colors]="picked.poster.colors" />
+                  <app-poster [poster]="picked.poster" />
                   <app-pick-mark [class.heart]="one.pick === 'favorite'" [pick]="one.pick" look="plain" />
                 } @else {
                   <div class="none">
@@ -66,3 +66,7 @@
     </li>
   }
 </ul>
+
+@if (store.images()) {
+  <p class="credit">{{ 'ballot.imagesFrom' | translate }}</p>
+}

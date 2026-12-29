@@ -8,7 +8,7 @@
 <ul>
   @for (nominee of nominees(); track nominee.id) {
     <li>
-      <app-text-poster [text]="nominee.poster.text" [colors]="nominee.poster.colors" />
+      <app-poster [poster]="nominee.poster" />
       <div class="about">
         <h2>{{ nominee.name }}</h2>
         <p>{{ nominee.detail }}</p>

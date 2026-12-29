@@ -6,14 +6,14 @@ import { LanguageService } from '../language/language-service';
 import type { Category } from '../nominees/nominee-list';
 import { namesOf } from '../nominees/nominee-names';
 import { PickMark } from '../picks/pick-mark';
-import { TextPoster } from '../posters/text-poster';
+import { Poster } from '../posters/poster';
 import type { Pick } from './ballot';
 import { BallotStore } from './ballot-store';
 
 /** The Nominees of one Category, to pick from. */
 @Component({
   selector: 'app-category-page',
-  imports: [MatButton, PickMark, RouterLink, TextPoster, TranslatePipe],
+  imports: [MatButton, PickMark, Poster, RouterLink, TranslatePipe],
   templateUrl: './category-page.html',
   styleUrl: './category-page.scss',
 })
@@ -30,7 +30,11 @@ export class CategoryPage {
   ];
   protected readonly nominees = computed(() => {
     const { nominates, nominees } = this.category();
-    return nominees.map((nominee) => ({ id: nominee.id, withdrawn: !!nominee.withdrawn, ...namesOf(nominates, nominee, this.store.films().get(nominee.film)!, this.language()) }));
+    return nominees.map((nominee) => ({
+      id: nominee.id,
+      withdrawn: !!nominee.withdrawn,
+      ...namesOf(nominates, nominee, this.store.films().get(nominee.film)!, this.language(), this.store.images()),
+    }));
   });
   protected readonly picked = computed(() => ({ prediction: this.nameOf('prediction'), favorite: this.nameOf('favorite') }));
   protected readonly next = computed(() => (this.store.canChange() ? this.store.nextUnfinished(this.category().id) : null));

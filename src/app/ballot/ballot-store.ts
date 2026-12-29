@@ -1,6 +1,7 @@
 import { computed, DestroyRef, DOCUMENT, inject, Injectable, linkedSignal, resource, signal } from '@angular/core';
 import { Backend } from '../backend/backend';
 import type { NomineeList } from '../nominees/nominee-list';
+import type { Images } from '../posters/images';
 import { Session } from '../session/session';
 import { Ballot, Change, emptyBallot, nextUnfinished, pickIn, unfinished, withChange } from './ballot';
 import { EDITION } from './edition';
@@ -11,6 +12,7 @@ interface Opened {
   ceremony: Date | null;
   list: NomineeList | null;
   ballot: Ballot;
+  images: Images | null;
 }
 
 /** The person's own Ballot. A tap shows at once, and goes back if the database does not take it. */
@@ -26,8 +28,14 @@ export class BallotStore {
     },
     loader: async ({ params: person }): Promise<Opened> => {
       const backend = await this.backend.open();
-      const [ceremony, list, ballot] = await Promise.all([backend.readCeremony(EDITION), backend.readNominees(EDITION), backend.readBallot(EDITION, person)]);
-      return { person, ceremony, list, ballot };
+      const [ceremony, list, ballot, images] = await Promise.all([
+        backend.readCeremony(EDITION),
+        backend.readNominees(EDITION),
+        backend.readBallot(EDITION, person),
+        // Text Posters take their place, so this never keeps anyone from the Ballot.
+        backend.readImages(EDITION).catch(() => null),
+      ]);
+      return { person, ceremony, list, ballot, images };
     },
   });
   private readonly current = computed(() => (this.opened.hasValue() ? this.opened.value() : null));
@@ -39,6 +47,7 @@ export class BallotStore {
 
   readonly status = computed(() => (this.opened.error() ? 'failed' : this.current() ? 'open' : 'loading'));
   readonly films = computed(() => new Map(this.current()?.list?.films.map((film) => [film.id, film])));
+  readonly images = computed(() => this.current()?.images ?? null);
   readonly categories = computed(() => this.current()?.list?.categories ?? []);
   readonly ballot = computed(() => this.waiting().reduce(withChange, this.saved()));
   readonly unfinished = computed(() => unfinished(this.ballot(), this.categories()));
