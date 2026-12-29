@@ -8,6 +8,8 @@ export const routes: Routes = [
   { path: 'admin/winners', loadComponent: async () => (await import('./winners/winners-page')).WinnersPage },
   { path: 'category/:category/:nominee', component: Start },
   { path: 'films', component: Start, data: { tab: 'films' } },
+  { path: 'ballots', component: Start, data: { tab: 'ballots' } },
+  { path: 'ballots/:person', component: Start },
   { path: 'groups', component: Start, data: { tab: 'groups' } },
   { path: 'leaderboard', component: Start, data: { tab: 'leaderboard' } },
   { path: 'privacy', loadComponent: async () => (await import('./privacy/privacy')).Privacy },

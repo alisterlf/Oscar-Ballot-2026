@@ -22,6 +22,8 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   'editions/watched': eraseInEditions('watched'),
   nominees: 'nothing about people',
   images: 'nothing about people',
+  // Without names, so they stay as they are.
+  totals: 'nothing about people',
   cards: (database, id) => database.doc(`cards/${id}`).delete(),
 
   // After the card and the Groups. Everyone below moves up, and a count that was still running cannot bring the person back.

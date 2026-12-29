@@ -254,6 +254,7 @@ describe('the wall', () => {
     const fixture = TestBed.createComponent(BallotWall);
     fixture.componentRef.setInput('displayName', 'Ana');
     fixture.componentRef.setInput('photoUrl', null);
+    fixture.componentRef.setInput('isApproved', false);
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
     const button = (text: string) => [...page.querySelectorAll('button')].find((one) => one.textContent!.includes(text));

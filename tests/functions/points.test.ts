@@ -1,5 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { countAgain, countEverythingAgain, enterWinners, type Night, type Points, type Records, type Role, type Saved, type Sent } from '../../functions/src/points/points.ts';
+import {
+  countEverythingAgain,
+  enterWinners,
+  prepareLeaderboards,
+  type Night,
+  type Points,
+  type Records,
+  type Role,
+  type Saved,
+  type Sent,
+} from '../../functions/src/points/points.ts';
 
 const LOCK = new Date('2027-03-14T22:55:00Z');
 const CEREMONY = new Date('2027-03-14T23:00:00Z');
@@ -52,6 +62,9 @@ class FakePoints implements Points, Records {
   }
   async counted() {
     return this.saved ? ['2027'] : [];
+  }
+  async isCounted() {
+    return !!this.saved;
   }
   async read(): Promise<Night> {
     const night = structuredClone({ categories: CATEGORIES, announcements: this.announcements, cards: this.cards, ballots: this.ballots, groups: this.groups });
@@ -235,10 +248,20 @@ describe('counting again', () => {
     expect(points.saved).toBeNull();
   });
 
-  // The check at the Lock makes the first ones, before any Winner.
-  it('can make the first Leaderboards of an Edition, which only say how many people are playing', async () => {
-    await countAgain('2027', points);
+  // The check that runs every five minutes asks for them.
+  it('makes the first Leaderboards after the Lock, which only say how many people are playing', async () => {
+    const afterLock = (seconds: number) => prepareLeaderboards({ id: '2027', lock: LOCK }, new Date(+LOCK + seconds * 1000), points);
+    expect(await afterLock(10)).toBeNull();
+    expect(points.saved).toBeNull();
+    expect(await afterLock(60)).toBe('made the first Leaderboards, for 2 people');
     expect(points.saved).toEqual({ everyone: { players: 2, latest: null, rows: [] }, groups: new Map(), places: new Map() });
+  });
+
+  it('makes the first ones only once', async () => {
+    await enter('sound', ['sound-f1']);
+    points.ballots.clear();
+    expect(await prepareLeaderboards({ id: '2027', lock: LOCK }, at('00:20'), points)).toBeNull();
+    expect(everyone()).toHaveLength(2);
   });
 });
 

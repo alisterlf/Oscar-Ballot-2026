@@ -33,6 +33,8 @@ npm start           # the app, in another, at http://localhost:4200
 | `scoring` | The rules for points, ties and Leaderboards, for the app and the server |
 | `src/app/ballot` | Filling in a Ballot: the picks, the Lock and the screens |
 | `src/app/films` | The Films page, and the Watched mark there and in each Category |
+| `src/app/others` | After the Lock: the list of people, and the Ballot of one of them, compared with the own one |
+| `src/app/totals` | How many people picked each Nominee |
 | `src/app/navigation` | The bottom bar and its tabs |
 | `src/app/backend` | The only code in the app that uses Firebase |
 | `src/app/winners` | Entering who won, for the Admin and the Scorekeepers |
@@ -42,6 +44,21 @@ npm start           # the app, in another, at http://localhost:4200
 | `firestore.rules` | The access rules |
 | `tests` | Tests for the texts, the scoring, the server's rules, the access rules and the whole app |
 | `safeguards` | The spending cutoff and the daily copy, published separately. If billing was cut, see [the runbook](docs/spending-cutoff-runbook.md) |
+
+## Trying what happens after the Lock
+
+On the live app, without waiting for the Ceremony or changing anything for other people. It needs the Google Cloud command line and an account that can change the project. In PowerShell:
+
+```
+gcloud.cmd auth application-default login
+npm.cmd run trial -- alister-ballot 20
+```
+
+This makes a made-up Edition whose picks close in 20 minutes. Only a tab opened at `/?edition=trial` shows it, until that tab is closed. Everyone who is approved can play in it from there. Run it again to change the time, also with a negative number. When you are done, erase it with everything people did in it:
+
+```
+npm.cmd run trial -- alister-ballot erase
+```
 
 ## Publishing
 

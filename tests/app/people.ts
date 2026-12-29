@@ -213,7 +213,34 @@ async function exists(page: Page, address: string): Promise<boolean> {
 }
 
 /** What Google does every day. Resolves to whether it worked. */
-export async function runDailyCleanup(page: Page): Promise<boolean> {
-  const response = await page.request.post(`http://127.0.0.1:5001/functions/projects/${PROJECT}/triggers/southamerica-east1-cleanUpAccounts-0`, { data: {}, timeout: 30_000 });
+export const runDailyCleanup = (page: Page) => runScheduled(page, 'cleanUpAccounts');
+
+/** What Google does every five minutes. Resolves to whether it worked. */
+export const runCheck = (page: Page) => runScheduled(page, 'everyFiveMinutes');
+
+async function runScheduled(page: Page, name: string): Promise<boolean> {
+  const response = await page.request.post(`http://127.0.0.1:5001/functions/projects/${PROJECT}/triggers/southamerica-east1-${name}-0`, { data: {}, timeout: 30_000 });
   return response.ok();
+}
+
+/** The owner's own command for the made-up Edition, where picks close in that many minutes. */
+export const makeTrial = (minutes: number) => trial(String(minutes));
+
+export const eraseTrial = () => trial('erase');
+
+function trial(what: string): void {
+  execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'load/trial.ts', PROJECT, what], { timeout: 15_000 });
+}
+
+/** What the Admin's approval does. The test that uses the real one is approving.spec.ts, because there is only one Admin. */
+export async function approve(page: Page, id: string, name: string): Promise<void> {
+  const writes = [
+    {
+      update: { name: `projects/${PROJECT}/databases/(default)/documents/users/${id}`, fields: { approval: { stringValue: 'approved' } } },
+      updateMask: { fieldPaths: ['approval'] },
+    },
+    { update: { name: `projects/${PROJECT}/databases/(default)/documents/cards/${id}`, fields: { displayName: { stringValue: name }, photoUrl: { nullValue: null } } } },
+  ];
+  const response = await page.request.post(`${DATABASE}:commit`, { headers: asOwner, data: { writes } });
+  expect(response.ok()).toBe(true);
 }

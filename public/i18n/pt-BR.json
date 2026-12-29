@@ -79,6 +79,7 @@
   },
   "ballot": {
     "hello": "Oi, {{name}}",
+    "trial": "Edição de teste. Nada do que acontece aqui vale, e tudo é apagado depois.",
     "rehearsal": "Ensaio com os indicados de 2026. Os de 2027 saem em 21 de janeiro, e as cartelas do ensaio são apagadas antes disso.",
     "toLock": "para os palpites fecharem, em {{lock}}",
     "locked": "Palpites fechados",
@@ -126,6 +127,7 @@
     "invite": "Convite: {{group}}",
     "noEmail": "Sem e-mail até abrir o app de novo",
     "approve": "Aprovar",
+    "ballot": "Ver cartela",
     "block": "Bloquear",
     "unblock": "Desbloquear",
     "make-scorekeeper": "Tornar ajudante",
@@ -178,6 +180,34 @@
     "liveFailed": "Não mudou. Confira sua conexão e tente de novo.",
     "helpers": "Escolher ajudantes"
   },
+  "others": {
+    "open": "Ver as cartelas dos outros",
+    "title": "Cartelas",
+    "closed": "As cartelas dos outros abrem quando os palpites fecham, para quem já foi aprovado.",
+    "nobody": "Ninguém mais foi aprovado ainda.",
+    "back": "Voltar",
+    "ballotOf": "Cartela de {{name}}",
+    "refused": "Você não pode ver esta cartela agora. As cartelas dos outros abrem quando os palpites fecham, entre pessoas aprovadas.",
+    "private": "Só você e {{name}} podem ver esta cartela agora.",
+    "empty": "{{name}} não escolheu ninguém.",
+    "compare": "Comparar com a minha",
+    "you": "Você",
+    "samePredictions": "Mesmo palpite em {{count}} de {{categories}}",
+    "sameFavorites": "Mesma torcida em {{count}} de {{categories}}",
+    "samePrediction": "Mesmo palpite",
+    "sameFavorite": "Mesma torcida",
+    "sameBoth": "Mesmo palpite e mesma torcida"
+  },
+  "totals": {
+    "people": "Escolhas de {{people}} pessoas",
+    "peopleOne": "Escolhas de 1 pessoa",
+    "soon": "Os totais de todo mundo aparecem aqui em alguns minutos.",
+    "failed": "Não deu para buscar os totais de todo mundo. Confira sua conexão, e o app tenta de novo sozinho.",
+    "prediction": "{{count}} palpites",
+    "predictionOne": "1 palpite",
+    "favorite": "{{count}} torcidas",
+    "favoriteOne": "1 torcida"
+  },
   "films": {
     "about": "filmes vistos. Toque no cartaz do que você já viu.",
     "watched": "Visto",
@@ -227,7 +257,7 @@
       {
         "title": "O app ainda está sendo construído",
         "text": [
-          "Hoje dá para entrar, escolher um nome, preencher uma cartela de ensaio com os indicados de 2026, marcar os filmes que já viu e apagar sua conta. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
+          "Hoje dá para entrar, escolher um nome, preencher uma cartela de ensaio com os indicados de 2026, marcar os filmes que já viu, ver as cartelas dos outros depois que os palpites fecham e apagar sua conta. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
           "Se algo importante mudar aqui, o app avisa na próxima vez que você abrir."
         ]
       },

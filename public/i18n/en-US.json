@@ -79,6 +79,7 @@
   },
   "ballot": {
     "hello": "Hi, {{name}}",
+    "trial": "A trial edition. Nothing here counts, and all of it is erased later.",
     "rehearsal": "A rehearsal with the 2026 nominees. The 2027 ones come out on January 21, and the rehearsal ballots are erased before that.",
     "toLock": "until picks close, on {{lock}}",
     "locked": "Picks are closed",
@@ -126,6 +127,7 @@
     "invite": "Invite: {{group}}",
     "noEmail": "No email until they open the app again",
     "approve": "Approve",
+    "ballot": "See ballot",
     "block": "Block",
     "unblock": "Unblock",
     "make-scorekeeper": "Make Scorekeeper",
@@ -178,6 +180,34 @@
     "liveFailed": "Nothing changed. Check your connection and try again.",
     "helpers": "Choose Scorekeepers"
   },
+  "others": {
+    "open": "See everyone else's ballots",
+    "title": "Ballots",
+    "closed": "Other people's ballots open when picks close, for people who are approved.",
+    "nobody": "Nobody else has been approved yet.",
+    "back": "Back",
+    "ballotOf": "{{name}}'s ballot",
+    "refused": "You can't see this ballot now. Other people's ballots open when picks close, between approved people.",
+    "private": "Only you and {{name}} can see this ballot now.",
+    "empty": "{{name}} didn't pick anyone.",
+    "compare": "Compare with mine",
+    "you": "You",
+    "samePredictions": "Same prediction in {{count}} of {{categories}}",
+    "sameFavorites": "Same favorite in {{count}} of {{categories}}",
+    "samePrediction": "Same prediction",
+    "sameFavorite": "Same favorite",
+    "sameBoth": "Same prediction and same favorite"
+  },
+  "totals": {
+    "people": "Picks from {{people}} people",
+    "peopleOne": "Picks from 1 person",
+    "soon": "Everyone's totals show up here in a few minutes.",
+    "failed": "We couldn't get everyone's totals. Check your connection, and the app tries again by itself.",
+    "prediction": "{{count}} predictions",
+    "predictionOne": "1 prediction",
+    "favorite": "{{count}} favorites",
+    "favoriteOne": "1 favorite"
+  },
   "films": {
     "about": "films watched. Tap the poster of each one you have seen.",
     "watched": "Watched",
@@ -227,7 +257,7 @@
       {
         "title": "The app is still being built",
         "text": [
-          "Today you can sign in, choose a name, fill in a rehearsal ballot with the 2026 nominees, mark the films you have watched and erase your account. The rehearsal ballots are erased before the 2027 nominees come out. Groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
+          "Today you can sign in, choose a name, fill in a rehearsal ballot with the 2026 nominees, mark the films you have watched, see other people's ballots after picks close, and erase your account. The rehearsal ballots are erased before the 2027 nominees come out. Groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
           "If something important changes here, the app tells you the next time you open it."
         ]
       },

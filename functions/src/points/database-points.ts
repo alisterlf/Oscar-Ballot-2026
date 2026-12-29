@@ -26,6 +26,10 @@ export function databasePoints(database: Firestore): Points {
       return editions.filter((_, index) => saved[index]!.exists).map(({ id }) => id);
     },
 
+    async isCounted(edition) {
+      return (await parts(edition).leaderboards.doc(EVERYONE).get()).exists;
+    },
+
     async read(edition): Promise<Night> {
       const { document } = parts(edition);
       const [found, nominees, cards, ballots, groups] = await Promise.all([

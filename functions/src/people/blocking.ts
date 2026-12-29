@@ -18,7 +18,7 @@ export const BLOCKING: Record<string, Change | `Nothing: ${string}` | `In people
   users: 'In people.ts: says that they are blocked and since when. A Scorekeeper stops being one, for good',
 
   editions: 'Nothing: it is not about people',
-  'editions/ballots': 'Nothing: only they and the Admin see it, and they can go on filling it in',
+  'editions/ballots': 'Nothing: without a card only they and the Admin see it, also after the Lock, and they can go on filling it in',
   'editions/progress': 'Nothing: only they and the Admin see it',
   'editions/watched': 'Nothing: only they see it',
   'editions/leaderboards': 'In people.ts: made again, once, after everyone who was blocked or let in',
@@ -26,6 +26,7 @@ export const BLOCKING: Record<string, Change | `Nothing: ${string}` | `In people
   'editions/counts': 'Nothing: it is not about people',
   nominees: 'Nothing: it is not about people',
   images: 'Nothing: it is not about people',
+  totals: 'Nothing: they have no names, and stay as they were at the Lock',
 };
 
 export async function changeOthers(database: Firestore, id: string, blocked: boolean): Promise<void> {

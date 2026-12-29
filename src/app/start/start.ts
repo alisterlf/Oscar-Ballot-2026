@@ -7,6 +7,8 @@ import { CategoryPage } from '../ballot/category-page';
 import { NomineePage } from '../ballot/nominee-page';
 import { Films } from '../films/films';
 import { WatchedStore } from '../films/watched-store';
+import { Everyone } from '../others/everyone';
+import { PersonBallot } from '../others/person-ballot';
 import { ApprovalNotice } from '../people/approval-notice';
 import { Session } from '../session/session';
 import { Join } from './join';
@@ -15,7 +17,7 @@ import { SignIn } from './sign-in';
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [ApprovalNotice, BallotWall, CategoryPage, Films, Join, MatButton, NomineePage, SignIn, TranslatePipe],
+  imports: [ApprovalNotice, BallotWall, CategoryPage, Everyone, Films, Join, MatButton, NomineePage, PersonBallot, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -50,6 +52,10 @@ import { SignIn } from './sign-in';
           </div>
         } @else if (tab() === 'films') {
           <app-films />
+        } @else if (tab() === 'ballots') {
+          <app-everyone />
+        } @else if (person(); as person) {
+          <app-person-ballot [person]="person" [me]="state.id" [isAdmin]="state.role === 'admin'" />
         } @else if (opened(); as opened) {
           @if (openedNominee(); as nominee) {
             <app-nominee-page [category]="opened" [nominee]="nominee" />
@@ -58,7 +64,7 @@ import { SignIn } from './sign-in';
           }
         } @else {
           <app-approval-notice />
-          <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
+          <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" [isApproved]="state.approval === 'approved'" />
         }
       }
     }
@@ -86,11 +92,12 @@ export class Start {
   private readonly ballot = inject(BallotStore);
   private readonly watched = inject(WatchedStore);
 
-  /** Both come from the address. */
+  /** These come from the address. */
   readonly category = input<string>();
   readonly nominee = input<string>();
+  readonly person = input<string>();
   /** Comes from the list of addresses. Without one, it is the Ballot. */
-  readonly tab = input<'films' | 'groups' | 'leaderboard'>();
+  readonly tab = input<'films' | 'groups' | 'leaderboard' | 'ballots'>();
   /** Only the Films wait for the Watched marks. The Ballot opens without them. */
   protected readonly status = computed(() => (this.tab() === 'films' && this.ballot.status() === 'open' ? this.watched.status() : this.ballot.status()));
   protected readonly opened = computed(() => this.ballot.categories().find(({ id }) => id === this.category()));

@@ -1,5 +1,7 @@
 import { type Announcement, type Ballot, buildLeaderboards, type EditionResults, type Group, type GroupRow, type LatestChange, type Row } from '../../../scoring/scoring.ts';
 import { lockOf } from '../../../src/app/ballot/lock.ts';
+import type { Edition } from '../clock/clock.ts';
+import { TIME_TO_ARRIVE } from '../clock/totals.ts';
 import type { Card } from '../people/people.ts';
 
 export type Role = 'admin' | 'scorekeeper' | null;
@@ -48,6 +50,7 @@ export interface Points {
   together<T>(work: (records: Records) => Promise<T>): Promise<T>;
   /** The Editions that already have Leaderboards. */
   counted(): Promise<string[]>;
+  isCounted(edition: string): Promise<boolean>;
   read(edition: string): Promise<Night>;
   /** Replaces everything from the count before. Saves nothing if another count started after this one. */
   save(edition: string, count: number, saved: Saved): Promise<void>;
@@ -96,8 +99,14 @@ const winnersOf = (category: string, announcements: Sent[]) => announcements.fin
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[\w-]{1,100}$/.test(value);
 
 /** Makes the Leaderboards of one Edition again, or its first ones. */
-export async function countAgain(edition: string, points: Points): Promise<void> {
-  await finishCount(edition, await points.together((records) => records.startCount(edition)), points);
+export async function countAgain(edition: string, points: Points): Promise<Saved> {
+  return finishCount(edition, await points.together((records) => records.startCount(edition)), points);
+}
+
+/** For the check every five minutes: until the first Winner, the global Leaderboard only says how many people are playing. */
+export async function prepareLeaderboards({ id, lock }: Edition, now: Date, points: Points): Promise<string | null> {
+  if (+now < +lock + TIME_TO_ARRIVE || (await points.isCounted(id))) return null;
+  return `made the first Leaderboards, for ${(await countAgain(id, points)).everyone.players} people`;
 }
 
 /** For after someone was let in, blocked or erased, or a Group changed. It does nothing before an Edition has Leaderboards. */
@@ -106,8 +115,10 @@ export async function countEverythingAgain(points: Points): Promise<void> {
 }
 
 /** The order matters: whatever was saved before the count started is in it, and an older count cannot replace it any more. */
-async function finishCount(edition: string, count: number, points: Points): Promise<void> {
-  await points.save(edition, count, prepare(await points.read(edition)));
+async function finishCount(edition: string, count: number, points: Points): Promise<Saved> {
+  const saved = prepare(await points.read(edition));
+  await points.save(edition, count, saved);
+  return saved;
 }
 
 function prepare(night: Night): Saved {

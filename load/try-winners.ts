@@ -23,11 +23,12 @@ if (step === 'start') {
   console.log(`The picks of ${edition} are closed. When you are done: npm run try-winners -- ${project} ${edition} finish`);
 } else {
   if (!isTrying) throw new Error('Nobody is trying Winners here, so nothing was erased');
-  await document.update({ announcements: FieldValue.delete() });
-  for (const part of ['leaderboards', 'places', 'counts']) await database.recursiveDelete(document.collection(part));
   const before: Timestamp | null = found['ceremonyBefore'];
-  // Last, so that it can be repeated if something fails.
-  await document.update({ ceremonyAt: before ?? FieldValue.delete(), ceremonyBefore: FieldValue.delete() });
+  // The time goes back first, so that the check every five minutes makes no Leaderboards again.
+  await document.update({ ceremonyAt: before ?? FieldValue.delete(), announcements: FieldValue.delete() });
+  for (const part of ['leaderboards', 'places', 'counts']) await database.recursiveDelete(document.collection(part));
+  // Last, so that this can be repeated if something fails.
+  await document.update({ ceremonyBefore: FieldValue.delete() });
   console.log(`${edition} has no Winners or Leaderboards. Its Ceremony ${before ? `is on ${before.toDate().toISOString()}` : 'has no date'} again.`);
 }
 await database.terminate();

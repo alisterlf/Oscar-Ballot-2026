@@ -47,6 +47,14 @@ export function different(ballot: Ballot, categories: Category[]): Category[] {
   });
 }
 
+/** The Categories where two people picked the same Nominee. A pick that is missing is not the same as another one. */
+export function same(one: Ballot, other: Ballot, categories: Category[], pick: Pick): Category[] {
+  return categories.filter((category) => {
+    const nominee = pickIn(one, category, pick);
+    return nominee && nominee.id === pickIn(other, category, pick)?.id;
+  });
+}
+
 /** Where to go from a Category: the next unfinished one, going around the end of the list, or null when there is no other. */
 export function nextUnfinished(ballot: Ballot, categories: Category[], from: string): Category | null {
   const start = categories.findIndex(({ id }) => id === from) + 1;

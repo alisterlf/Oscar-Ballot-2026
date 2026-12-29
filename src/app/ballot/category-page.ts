@@ -11,6 +11,8 @@ import type { Category } from '../nominees/nominee-list';
 import { namesOf } from '../nominees/nominee-names';
 import { PickMark } from '../picks/pick-mark';
 import { Poster } from '../posters/poster';
+import { NomineeTotals } from '../totals/nominee-totals';
+import { TotalsNotice } from '../totals/totals-notice';
 import type { Pick } from './ballot';
 import { BallotStore } from './ballot-store';
 import { FROM_CATEGORY } from './nominee-page';
@@ -18,7 +20,7 @@ import { FROM_CATEGORY } from './nominee-page';
 /** The Nominees of one Category, to pick from. */
 @Component({
   selector: 'app-category-page',
-  imports: [BackArrow, MatButton, MatButtonToggle, MatIconButton, PickMark, Poster, RouterLink, TranslatePipe, WatchedButton, WatchedCount],
+  imports: [BackArrow, MatButton, MatButtonToggle, MatIconButton, NomineeTotals, PickMark, Poster, RouterLink, TotalsNotice, TranslatePipe, WatchedButton, WatchedCount],
   templateUrl: './category-page.html',
   styleUrl: './category-page.scss',
 })
