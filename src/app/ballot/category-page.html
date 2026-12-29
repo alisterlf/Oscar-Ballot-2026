@@ -1,6 +1,6 @@
 <header>
-  <a class="back" routerLink="/" [attr.aria-label]="'ballot.back' | translate">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" /></svg>
+  <a matIconButton routerLink="/" [attr.aria-label]="'ballot.back' | translate">
+    <app-back-arrow />
   </a>
   <h1 #heading tabindex="-1">{{ category().name[language()] }}</h1>
 </header>
@@ -12,22 +12,25 @@
       <div class="about">
         <h2>{{ nominee.name }}</h2>
         <p>{{ nominee.detail }}</p>
+        <a class="links" matButton="outlined" [routerLink]="['/category', category().id, nominee.id]" [state]="fromCategory" [attr.aria-label]="'IMDb: ' + nominee.name">IMDb</a>
         @if (nominee.withdrawn) {
           <p>{{ 'nominees.withdrawn' | translate }}</p>
         } @else {
           <div class="buttons">
             @for (one of picks; track one.pick) {
-              <button
-                type="button"
-                [class]="one.pick"
+              @let isPicked = pickedId(one.pick) === nominee.id;
+              <mat-button-toggle
+                [class.favorite]="one.pick === 'favorite'"
                 [disabled]="!store.canChange()"
-                [attr.aria-pressed]="isPicked(one.pick, nominee.id)"
-                [attr.aria-label]="(one.word | translate) + ': ' + nominee.name"
-                (click)="choose(one.pick, nominee.id)"
+                [checked]="isPicked"
+                [aria-label]="(one.word | translate) + ': ' + nominee.name"
+                (change)="choose(one.pick, nominee.id, $event.source)"
               >
-                <app-pick-mark [pick]="one.pick" [look]="isPicked(one.pick, nominee.id) ? 'plain' : 'outline'" />
-                {{ one.word | translate }}
-              </button>
+                <span class="label">
+                  <app-pick-mark [class.heart]="one.pick === 'favorite' && !isPicked && store.canChange()" [pick]="one.pick" [look]="isPicked ? 'plain' : 'outline'" />
+                  {{ one.word | translate }}
+                </span>
+              </mat-button-toggle>
             }
           </div>
         }

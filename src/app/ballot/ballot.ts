@@ -38,6 +38,15 @@ export function filledIn(ballot: Ballot, categories: Category[]): number {
   return categories.length - unfinished(ballot, categories).length;
 }
 
+/** The Categories with both picks, where the person cheers for someone they do not expect to win. */
+export function different(ballot: Ballot, categories: Category[]): Category[] {
+  return categories.filter((category) => {
+    const favorite = pickIn(ballot, category, 'favorite');
+    const prediction = pickIn(ballot, category, 'prediction');
+    return favorite && prediction && favorite.id !== prediction.id;
+  });
+}
+
 /** Where to go from a Category: the next unfinished one, going around the end of the list, or null when there is no other. */
 export function nextUnfinished(ballot: Ballot, categories: Category[], from: string): Category | null {
   const start = categories.findIndex(({ id }) => id === from) + 1;

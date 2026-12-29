@@ -23,6 +23,7 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await comeBack(page);
   await page.getByRole('button', { name: 'Idioma, tema e conta' }).click();
   await page.getByRole('menuitem', { name: 'Pessoas' }).click();
+  await expect(page.getByRole('heading', { name: 'Pessoas' })).toBeVisible();
   await expect(async () => {
     // Saving the last pick takes a moment, and the list reads only once.
     await page.reload();

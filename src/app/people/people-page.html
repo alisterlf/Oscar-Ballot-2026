@@ -1,5 +1,9 @@
-<a matButton routerLink="/">{{ 'ballot.back' | translate }}</a>
-<h1>{{ 'people.title' | translate }}</h1>
+<header>
+  <a matIconButton routerLink="/" [attr.aria-label]="'ballot.back' | translate">
+    <app-back-arrow />
+  </a>
+  <h1>{{ 'people.title' | translate }}</h1>
+</header>
 
 @if (me()) {
   <nav mat-tab-nav-bar [tabPanel]="panel" [attr.aria-label]="'people.title' | translate">

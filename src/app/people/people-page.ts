@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal, TemplateRef, untracked } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Backend } from '../backend/backend';
 import { EDITION } from '../ballot/edition';
+import { BackArrow } from '../icons/back-arrow';
 import { LanguageService } from '../language/language-service';
 import { Session } from '../session/session';
 import type { Approval, Decision, Person } from './person';
@@ -16,7 +17,7 @@ import type { Approval, Decision, Person } from './person';
 /** Where the Admin lets people in and shuts them out. The access rules and the server check who is asking. */
 @Component({
   selector: 'app-people-page',
-  imports: [MatButton, MatCheckbox, MatDialogModule, MatListModule, MatTabsModule, RouterLink, TranslatePipe],
+  imports: [BackArrow, MatButton, MatCheckbox, MatDialogModule, MatIconButton, MatListModule, MatTabsModule, RouterLink, TranslatePipe],
   templateUrl: './people-page.html',
   styleUrl: './people-page.scss',
 })
