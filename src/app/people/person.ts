@@ -19,6 +19,6 @@ export interface Person {
   joinedAt: Date;
   /** How many Categories have both picks. */
   filled: number;
-  /** The Group whose invite brought them. */
+  /** The Groups whose invites they opened, while they wait for the approval. */
   invite: string | null;
 }

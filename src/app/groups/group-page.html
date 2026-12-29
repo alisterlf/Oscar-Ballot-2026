@@ -1,0 +1,112 @@
+@if (session.state().kind !== 'joined') {
+  <app-start />
+} @else {
+  @let group = opened();
+  <header>
+    <a matIconButton routerLink="/groups" [attr.aria-label]="'groups.back' | translate">
+      <app-back-arrow />
+    </a>
+    @if (group && group !== 'gone') {
+      <h1>{{ group.name }}</h1>
+      <button matIconButton type="button" [matMenuTriggerFor]="options" [attr.aria-label]="'group.options' | translate">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path [attr.d]="dots" /></svg>
+      </button>
+      <mat-menu #options="matMenu" xPosition="before">
+        @if (group.invite) {
+          <button mat-menu-item type="button" (click)="ask('name')">{{ 'group.rename' | translate }}</button>
+          <button mat-menu-item type="button" (click)="askToReplace()">{{ 'group.replace' | translate }}</button>
+        }
+        <button mat-menu-item type="button" (click)="askToLeave()">{{ 'group.leave' | translate }}</button>
+      </mat-menu>
+    }
+  </header>
+
+  <div role="status">
+    @if (notice(); as notice) {
+      <p [class]="notice">{{ (notice === 'failed' ? 'groups.failed' : 'group.' + notice) | translate }}</p>
+    } @else if (!group) {
+      <p>{{ 'start.loading' | translate }}</p>
+    }
+  </div>
+
+  @if (group === 'gone') {
+    <p>{{ 'group.gone' | translate }}</p>
+  } @else if (group) {
+    @let question = asking();
+    @if (question === 'name') {
+      <app-group-name-form heading="group.rename" confirm="group.save" [name]="group.name" [save]="rename" (closed)="ask(null)" />
+    } @else if (question) {
+      <mat-card class="question" appearance="outlined" [cdkTrapFocus]="false" cdkTrapFocusAutoCapture>
+        <mat-card-header>
+          <mat-card-title>{{ question.title | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ question.about | translate: { next: question.next } }}</p>
+          <div role="alert">
+            @if (notDone()) {
+              <p class="failed">{{ 'groups.failed' | translate }}</p>
+            }
+          </div>
+          <div class="buttons">
+            <button matButton="filled" type="button" [disabled]="working()" disabledInteractive (click)="answer(question)">{{ question.confirm | translate }}</button>
+            <button matButton="outlined" type="button" [disabled]="working()" disabledInteractive (click)="ask(null)">{{ 'groups.cancel' | translate }}</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (group.invite; as invite) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>{{ 'group.invite' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ (isFull() ? 'group.inviteFull' : 'group.inviteAbout') | translate }}</p>
+          @if (!isFull()) {
+            <div class="buttons">
+              @if (canShare) {
+                <button matButton="filled" type="button" (click)="send(invite, group.name)">{{ 'group.send' | translate }}</button>
+              }
+              <button matButton="outlined" type="button" (click)="copy(invite)">{{ 'group.copy' | translate }}</button>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @for (list of lists(); track list.title) {
+      @if (list.title; as title) {
+        <h2>{{ title | translate: { count: list.people.length } }}</h2>
+      }
+      <mat-list role="list">
+        @for (person of list.people; track person.id) {
+          <mat-list-item role="listitem">
+            <app-avatar matListItemAvatar [name]="person.displayName" [photoUrl]="person.photoUrl" />
+            <span matListItemTitle>{{ person.id === me() ? ('group.you' | translate: { name: person.displayName }) : person.displayName }}</span>
+            <span matListItemLine>
+              @if (list.title) {
+                <span>{{ 'group.filled' | translate: { filled: person.filled, categories: categories() } }}</span>
+              }
+              @if (person.id === owner()) {
+                <span>{{ (list.title ? ' · ' : '') + ('group.owner' | translate) }}</span>
+              }
+            </span>
+            @if (list.title) {
+              <mat-progress-bar matListItemLine aria-hidden="true" [value]="(100 * person.filled) / categories()" />
+            }
+            @if (group.invite && person.id !== me()) {
+              <button matIconButton matListItemMeta type="button" [attr.aria-label]="'group.remove' | translate: { name: person.displayName }" (click)="remove(person)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path [attr.d]="cross" /></svg>
+              </button>
+            } @else if (group.invite) {
+              <!-- As wide as the button, so that all the bars are the same size. -->
+              <span matListItemMeta class="no-button"></span>
+            }
+          </mat-list-item>
+        }
+      </mat-list>
+    }
+  } @else if (notice() === 'failed') {
+    <button matButton="filled" type="button" (click)="load()">{{ 'start.retry' | translate }}</button>
+  }
+}

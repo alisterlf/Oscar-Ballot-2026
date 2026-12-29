@@ -7,6 +7,7 @@ import { CategoryPage } from '../ballot/category-page';
 import { NomineePage } from '../ballot/nominee-page';
 import { Films } from '../films/films';
 import { WatchedStore } from '../films/watched-store';
+import { MyGroups } from '../groups/my-groups';
 import { Everyone } from '../others/everyone';
 import { PersonBallot } from '../others/person-ballot';
 import { ApprovalNotice } from '../people/approval-notice';
@@ -17,7 +18,7 @@ import { SignIn } from './sign-in';
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [ApprovalNotice, BallotWall, CategoryPage, Everyone, Films, Join, MatButton, NomineePage, PersonBallot, SignIn, TranslatePipe],
+  imports: [ApprovalNotice, BallotWall, CategoryPage, Everyone, Films, Join, MatButton, MyGroups, NomineePage, PersonBallot, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -38,8 +39,7 @@ import { SignIn } from './sign-in';
       }
       @case ('joined') {
         @if (tab() === 'groups') {
-          <h1>{{ 'tabs.groups' | translate }}</h1>
-          <p class="soon">{{ 'soon.groups' | translate }}</p>
+          <app-my-groups />
         } @else if (tab() === 'leaderboard') {
           <h1>{{ 'tabs.leaderboard' | translate }}</h1>
           <p class="soon">{{ 'soon.leaderboard' | translate }}</p>

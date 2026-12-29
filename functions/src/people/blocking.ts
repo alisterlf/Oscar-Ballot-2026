@@ -1,4 +1,6 @@
 import type { Firestore } from '@google-cloud/firestore';
+import { databaseGroups } from '../groups/database-groups.ts';
+import { enterRemembered, leaveAll } from '../groups/groups.ts';
 
 /** Called with `true` when the person is blocked, and with `false` when they are let in, or back in. */
 type Change = (database: Firestore, id: string, blocked: boolean) => Promise<unknown>;
@@ -16,6 +18,10 @@ export const BLOCKING: Record<string, Change | `Nothing: ${string}` | `In people
   // First, and in one step with the Profile. It is what makes blocking work at once.
   cards: 'In people.ts: it is removed, and made again when the person is back',
   users: 'In people.ts: says that they are blocked and since when. A Scorekeeper stops being one, for good',
+
+  // They need a new invite to come back. What waits for an approval is the invites they opened before it.
+  groups: (database, id, blocked) => (blocked ? leaveAll : enterRemembered)(id, databaseGroups(database)),
+  invites: 'Nothing: a Group that passes on gets a new one, with the Group',
 
   editions: 'Nothing: it is not about people',
   'editions/ballots': 'Nothing: without a card only they and the Admin see it, also after the Lock, and they can go on filling it in',

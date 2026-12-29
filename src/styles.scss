@@ -63,6 +63,20 @@
     )
   );
 
+  @include mat.card-overrides(
+    (
+      outlined-container-color: var(--mat-sys-surface-container),
+      outlined-container-shape: 6px,
+      title-text-weight: 700,
+    )
+  );
+
+  @include mat.snack-bar-overrides(
+    (
+      button-color: var(--mat-sys-inverse-on-surface),
+    )
+  );
+
   @include mat.dialog-overrides(
     (
       container-color: var(--mat-sys-surface-container),

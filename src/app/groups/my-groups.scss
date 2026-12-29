@@ -1,0 +1,35 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.list-overrides(
+    (
+      active-indicator-shape: 0,
+      list-item-label-text-size: 20px,
+      list-item-label-text-weight: 700,
+      list-item-label-text-tracking: 0,
+      list-item-supporting-text-size: 15px,
+      list-item-supporting-text-tracking: 0,
+    )
+  );
+}
+
+h1 {
+  font-size: 44px;
+}
+
+p,
+button {
+  margin-top: 16px;
+}
+
+app-group-name-form {
+  display: block;
+  margin-top: 16px;
+}
+
+/* From one side of the phone to the other, with the names in line with everything else. */
+mat-nav-list {
+  margin: 16px -16px 0;
+}

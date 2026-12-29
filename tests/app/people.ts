@@ -91,12 +91,12 @@ export async function expireSignIn(page: Page): Promise<void> {
   expect(expired).toBeGreaterThan(0);
 }
 
-/** Joins with the Google name, and resolves to the internal id. */
-export async function join(page: Page, person: Person): Promise<string> {
-  await page.goto('/');
+/** Joins with the Google name, and resolves to the internal id. It can start at another address, such as an invite. */
+export async function join(page: Page, person: Person, address = '/', sees = `Oi, ${person.name}`): Promise<string> {
+  await page.goto(address);
   await signInWithGoogle(page, person);
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText(`Oi, ${person.name}`)).toBeVisible(slowly);
+  await expect(page.getByText(sees)).toBeVisible(slowly);
   const { localId } = (await signInRecord(page, person))!;
   return localId;
 }

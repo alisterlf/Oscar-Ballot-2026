@@ -372,7 +372,13 @@ describe('a Profile', () => {
   it('lets its owner change the language, and only that', async () => {
     await assertSucceeds(updateDoc(doc(bia(), 'users/bia'), { language: 'en-US' }));
     await assertFails(updateDoc(doc(bia(), 'users/bia'), { language: 'fr' }));
-    for (const changes of [{ approval: 'approved' }, { role: 'admin' }, { email: 'other@example.com' }, { approvedAt: Timestamp.now() }]) {
+    for (const changes of [
+      { approval: 'approved' },
+      { role: 'admin' },
+      { email: 'other@example.com' },
+      { approvedAt: Timestamp.now() },
+      { invites: [{ token: 'made-up', groupName: 'Família' }] },
+    ]) {
       await assertFails(updateDoc(doc(bia(), 'users/bia'), changes));
       await assertFails(updateDoc(doc(bia(), 'users/bia'), { language: 'en-US', ...changes }));
     }
@@ -421,6 +427,72 @@ describe('a public card', () => {
     await assertFails(updateDoc(doc(caio(), 'cards/caio'), { displayName: 'Admin' }));
     await assertFails(setDoc(doc(admin(), 'cards/bia'), { displayName: 'Bia', photoUrl: null }));
     await assertFails(deleteDoc(doc(admin(), 'cards/caio')));
+  });
+});
+
+describe('a Group', () => {
+  const mine = (person: ReturnType<typeof ana>, id: string) => getDocs(query(collection(person, 'groups'), where('members', 'array-contains', id)));
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (owner) => {
+      await setDoc(doc(owner.firestore(), 'groups/family'), { name: 'Família', members: ['caio', 'scorekeeper'] });
+      await setDoc(doc(owner.firestore(), 'groups/work'), { name: 'Trabalho', members: ['scorekeeper'] });
+      // They should not be here. Even so, they see nothing.
+      await setDoc(doc(owner.firestore(), 'groups/broken'), { name: 'Trabalho', members: ['ana', 'bia', 'duda'] });
+      await setDoc(doc(owner.firestore(), 'invites/secret'), { group: 'family' });
+    }),
+  );
+
+  it('is read by the people in it, who find their own Groups', async () => {
+    await assertSucceeds(getDoc(doc(caio(), 'groups/family')));
+    expect((await assertSucceeds(mine(caio(), 'caio'))).docs.map(({ id }) => id)).toEqual(['family']);
+    expect((await assertSucceeds(mine(scorekeeper(), 'scorekeeper'))).size).toBe(2);
+    expect((await assertSucceeds(mine(admin(), 'admin'))).size).toBe(0);
+  });
+  it('is read by the Admin, one by one or all of them', async () => {
+    await assertSucceeds(getDoc(doc(admin(), 'groups/work')));
+    expect((await assertSucceeds(getDocs(collection(admin(), 'groups')))).size).toBe(3);
+  });
+  it('cannot be read by an Approved User who is not in it', async () => {
+    await assertFails(getDoc(doc(caio(), 'groups/work')));
+    await assertFails(getDoc(doc(caio(), 'groups/made-up')));
+    await assertFails(getDocs(collection(caio(), 'groups')));
+    await assertFails(mine(caio(), 'scorekeeper'));
+  });
+  it('cannot be read by anyone who is not approved', async () => {
+    await assertFails(getDoc(doc(stranger(), 'groups/family')));
+    for (const [id, person] of [
+      ['ana', ana],
+      ['bia', bia],
+      ['duda', duda],
+    ] as const) {
+      await assertFails(getDoc(doc(person(), 'groups/broken')));
+      await assertFails(mine(person(), id));
+    }
+  });
+  it('closes at once for someone who is blocked, with the same sign-in', async () => {
+    const phone = caio();
+    await assertSucceeds(getDoc(doc(phone, 'groups/family')));
+    await database.withSecurityRulesDisabled((owner) => deleteDoc(doc(owner.firestore(), 'cards/caio')));
+    await assertFails(getDoc(doc(phone, 'groups/family')));
+  });
+  it('cannot be made, changed or erased from the app, not even by its Group Owner or the Admin', async () => {
+    for (const [id, person] of [
+      ['caio', caio],
+      ['admin', admin],
+    ] as const) {
+      await assertFails(setDoc(doc(person(), 'groups/new'), { name: 'Novo', members: [id] }));
+      await assertFails(updateDoc(doc(person(), 'groups/family'), { name: 'Outro' }));
+      await assertFails(updateDoc(doc(person(), 'groups/family'), { members: ['caio', 'scorekeeper', 'admin'] }));
+      await assertFails(deleteDoc(doc(person(), 'groups/family')));
+    }
+  });
+  it('keeps its invite from every phone, because the server tells it to the Group Owner', async () => {
+    for (const person of [stranger, ana, bia, caio, duda, scorekeeper, admin]) {
+      await assertFails(getDoc(doc(person(), 'invites/secret')));
+      await assertFails(getDocs(query(collection(person(), 'invites'), where('group', '==', 'family'))));
+      await assertFails(setDoc(doc(person(), 'invites/mine'), { group: 'family' }));
+      await assertFails(deleteDoc(doc(person(), 'invites/secret')));
+    }
   });
 });
 

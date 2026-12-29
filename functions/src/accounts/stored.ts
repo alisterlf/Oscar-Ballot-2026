@@ -1,4 +1,6 @@
 import type { Firestore } from '@google-cloud/firestore';
+import { databaseGroups } from '../groups/database-groups.ts';
+import { leaveAll } from '../groups/groups.ts';
 
 type Erase = (database: Firestore, id: string) => Promise<unknown>;
 
@@ -23,6 +25,10 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   // Without names, so they stay as they are.
   totals: 'nothing about people',
   cards: (database, id) => database.doc(`cards/${id}`).delete(),
+  // A Group they run passes on, with a new link. The ones that nobody else is in are erased.
+  groups: (database, id) => leaveAll(id, databaseGroups(database)),
+  // They only lead to a Group, and go with it.
+  invites: 'nothing about people',
 
   // Last: while the Profile is there, the app still opens for the person, who can try again.
   users: (database, id) => database.recursiveDelete(database.doc(`users/${id}`)),

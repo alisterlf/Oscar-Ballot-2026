@@ -22,6 +22,7 @@ import {
 } from 'firebase/firestore';
 import { connectFunctionsEmulator, Functions, getFunctions, httpsCallable } from 'firebase/functions';
 import { type Ballot, type Change, LISTS, withChange } from '../ballot/ballot';
+import type { Created, Invitation, Joined, MyGroup, OpenGroup, RememberedInvite } from '../groups/group';
 import { isLanguage, Language } from '../language/language';
 import { NomineeList } from '../nominees/nominee-list';
 import type { Approval, Card, Decision, Person } from '../people/person';
@@ -46,6 +47,8 @@ export interface Profile {
   role: 'admin' | 'scorekeeper' | null;
   /** False for people who joined before 2026-12-30, until they join again. */
   hasEmail: boolean;
+  /** The invites to Groups that wait for the approval and, after it, the ones that did not work. */
+  invites?: RememberedInvite[];
 }
 
 /** The only file that uses Firebase. */
@@ -117,8 +120,8 @@ export class FirebaseBackend {
   async readProfile(id: string): Promise<Profile | null> {
     const profile = (await getDoc(doc(this.database, 'users', id))).data();
     if (!profile) return null;
-    const { displayName, photoUrl, language, approval, role, email } = profile;
-    return { displayName, photoUrl, language: isLanguage(language) ? language : 'en-US', approval, role: role ?? null, hasEmail: !!email };
+    const { displayName, photoUrl, language, approval, role, email, invites } = profile;
+    return { displayName, photoUrl, language: isLanguage(language) ? language : 'en-US', approval, role: role ?? null, hasEmail: !!email, invites: invites ?? [] };
   }
 
   /**
@@ -130,7 +133,7 @@ export class FirebaseBackend {
       await httpsCallable(this.server, 'join')({ displayName, language });
       return 'joined';
     } catch (error) {
-      if ((error as { code?: string } | null)?.code === 'functions/resource-exhausted') return 'full';
+      if (isServerError(error, 'resource-exhausted')) return 'full';
       throw error;
     }
   }
@@ -198,7 +201,7 @@ export class FirebaseBackend {
     const { docs } = await getDocs(query(collection(this.database, 'users'), where('approval', '==', approval)));
     return Promise.all(
       docs.map(async (profile) => {
-        const { displayName, photoUrl, email, joinedAt, invite } = profile.data();
+        const { displayName, photoUrl, email, joinedAt, invites } = profile.data();
         const progress = await getDoc(this.progress(edition, profile.id));
         return {
           id: profile.id,
@@ -207,7 +210,7 @@ export class FirebaseBackend {
           email: email ?? null,
           joinedAt: joinedAt.toDate(),
           filled: progress.get('filled') ?? 0,
-          invite: invite?.groupName ?? null,
+          invite: waitingFor(invites),
         };
       }),
     );
@@ -216,6 +219,59 @@ export class FirebaseBackend {
   /** Only for the Admin. Repeating it is safe, and finishes what failed halfway. */
   async decideAboutPeople(ids: string[], decision: Decision): Promise<void> {
     await httpsCallable(this.server, 'decideAboutPeople')({ ids, decision });
+  }
+
+  /** The Groups the person is in. One read for each. Without a connection it fails, instead of finding none. */
+  async readGroups(person: string): Promise<MyGroup[]> {
+    const { docs } = await getDocsFromServer(query(collection(this.database, 'groups'), where('members', 'array-contains', person)));
+    return docs.map((group) => {
+      const { name, members } = group.data();
+      return { id: group.id, name, people: members.length, isOwner: members[0] === person };
+    });
+  }
+
+  createGroup(name: string): Promise<Created> {
+    return this.askAboutGroups('create', { name });
+  }
+
+  /** Null when there is no such Group, or it is not one of theirs. Two reads for each person in it. */
+  async openGroup(group: string, edition: string): Promise<OpenGroup | null> {
+    try {
+      return await this.askAboutGroups<OpenGroup>('open', { group, edition });
+    } catch (error) {
+      if (isServerError(error, 'not-found', 'permission-denied')) return null;
+      throw error;
+    }
+  }
+
+  /** While the person is waiting for the approval, it also remembers the invite. */
+  openInvite(token: string): Promise<Invitation> {
+    return this.askAboutGroups('open-invite', { token });
+  }
+
+  joinGroup(token: string): Promise<Joined> {
+    return this.askAboutGroups('join', { token });
+  }
+
+  async leaveGroup(group: string): Promise<void> {
+    await this.askAboutGroups('leave', { group });
+  }
+
+  async renameGroup(group: string, name: string): Promise<void> {
+    await this.askAboutGroups('rename', { group, name });
+  }
+
+  /** Resolves to what comes after /invite/ in the new link. */
+  replaceInvite(group: string): Promise<string> {
+    return this.askAboutGroups('replace-invite', { group });
+  }
+
+  async removeFromGroup(group: string, person: string): Promise<void> {
+    await this.askAboutGroups('remove', { group, person });
+  }
+
+  private async askAboutGroups<Answer>(action: string, asked: object): Promise<Answer> {
+    return (await httpsCallable<object, Answer>(this.server, 'groups')({ action, ...asked })).data;
   }
 
   /** The ids of the Films the person has watched. */
@@ -246,6 +302,20 @@ export class FirebaseBackend {
 
 function toBallot(saved: DocumentData | undefined): Ballot {
   return { predictions: saved?.['predictions'] ?? {}, favorites: saved?.['favorites'] ?? {} };
+}
+
+/** The names of the Groups whose invites wait for the approval. */
+function waitingFor(invites: RememberedInvite[] = []): string | null {
+  return (
+    invites
+      .filter(({ token }) => token)
+      .map(({ groupName }) => groupName)
+      .join(', ') || null
+  );
+}
+
+function isServerError(error: unknown, ...codes: string[]): boolean {
+  return codes.some((code) => (error as { code?: string } | null)?.code === `functions/${code}`);
 }
 
 function toCard(id: string, { displayName, photoUrl }: DocumentData): Card {
