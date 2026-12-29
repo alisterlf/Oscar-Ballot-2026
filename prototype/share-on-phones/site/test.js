@@ -28,17 +28,17 @@ function textOf(kind, results) {
 }
 
 // ---------- Pictures ----------
-async function drawPicture(pic) {
+async function drawPicture(pic, k = 1) {
   Object.assign(S, { pic, lang: R.lang, diff: "8", score: "17", place: "group", theme: "light" });
   const canvas = document.createElement("canvas");
   const t0 = performance.now();
-  const pen = makePen(canvas, 1080, 1920, "light");
+  const pen = makePen(canvas, 1080, 1920, "light", k);
   V[CHOSEN[pic]][pic](pen);
   const t1 = performance.now();
   const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
   const t2 = performance.now();
   const name = pic === "shared" ? t("ballot-2026", "cartela-2026") : t("results-2026", "resultado-2026");
-  return { file: new File([blob], `awards-ballot-${name}.png`, { type: "image/png" }), draw: t1 - t0, png: t2 - t1 };
+  return { file: new File([blob], `awards-ballot-${name}${k > 1 ? "-" + 1080 * k : ""}.png`, { type: "image/png" }), draw: t1 - t0, png: t2 - t1 };
 }
 const SAMPLE = "AÁÃÇÉÊÍÓÕÚaáãâçéêíóõúåäöø0123456789…º“";
 const loadFonts = () => Promise.all([500, 600, 700, 800, 900].flatMap((n) => [document.fonts.load(`${n} 40px "Sofia Sans Extra Condensed"`, SAMPLE), document.fonts.load(`${Math.min(n, 800)} 40px "Sofia Sans"`, SAMPLE)]));
@@ -64,10 +64,14 @@ async function prepare() {
     pictures[pic] = { file: made[pic].file, url: URL.createObjectURL(made[pic].file) };
     document.querySelectorAll(`img[data-pic="${pic}"]`).forEach((img) => (img.src = pictures[pic].url));
   }
+  for (const k of [1.5, 2]) {
+    made[k] = await drawPicture("shared", k);
+    pictures[k] = { file: made[k].file };
+  }
   const widths = fontCheck();
   const wrong = widths.filter((w) => !w.ok);
   const ms = (n) => Math.round(n) + " ms";
-  facts = `Fontes ${wrong.length ? "ERRADAS: " + wrong.map((w) => `${w.font} ${w.got.toFixed(1)} em vez de ${w.want}`).join("; ") : "certas"}, carregadas em ${ms(fonts)}. Desenhar: cartela ${ms(made.shared.draw)} + PNG ${ms(made.shared.png)} (${Math.round(made.shared.file.size / 1024)} KB), cartão ${ms(made.results.draw)} + PNG ${ms(made.results.png)} (${Math.round(made.results.file.size / 1024)} KB).`;
+  facts = `Fontes ${wrong.length ? "ERRADAS: " + wrong.map((w) => `${w.font} ${w.got.toFixed(1)} em vez de ${w.want}`).join("; ") : "certas"}, carregadas em ${ms(fonts)}. Desenhar: cartela ${ms(made.shared.draw)} + PNG ${ms(made.shared.png)} (${Math.round(made.shared.file.size / 1024)} KB), cartão ${ms(made.results.draw)} + PNG ${ms(made.results.png)} (${Math.round(made.results.file.size / 1024)} KB). Maiores: ${[1.5, 2].map((k) => `${1080 * k}x${1920 * k} ${ms(made[k].draw + made[k].png)} (${Math.round(made[k].file.size / 1024)} KB)`).join(", ")}.`;
   $("state").textContent = `Pronto. ${MODE === "instalado" ? "Página instalada" : "No navegador"}, compartilhar imagem: ${canFile() ? "sim" : "não"}, texto e link: ${navigator.share ? "sim" : "não"}.`;
   report();
 }
@@ -101,15 +105,16 @@ async function share(data, fallback) {
 
 // ---------- The checks ----------
 const CHECKS = [
-  { id: "ballot", title: "Imagem da cartela", pic: "shared", button: "Imagem", hint: "Mande e veja primeiro na conversa, sem abrir. Depois abra.", ask: ["Chegou inteira na conversa?", "Nítida?", "Dá para ler tudo, aberta?"], run: () => share({ files: [pictures.shared.file] }) },
+  { id: "ballot", title: "Imagem da cartela", pic: "shared", button: "Imagem", hint: "Mande e veja primeiro na conversa, sem abrir. Depois abra.", ask: ["Chegou inteira na conversa?", "Nítida, aberta e com zoom?", "Dá para ler tudo, aberta?"], run: () => share({ files: [pictures.shared.file] }) },
   { id: "results", title: "Cartão de resultados", pic: "results", button: "Imagem", hint: "Olhe os três números do topo na conversa, sem abrir.", ask: ["Os três números aparecem na conversa?", "Dá para ler tudo, aberto?"], run: () => share({ files: [pictures.results.file] }) },
-  { id: "full", title: "Texto completo", button: "Texto", hint: "24 Categorias, uma por linha.", ask: ["Uma Categoria por linha?", "Acentos e corações certos?"], run: () => share({ text: textOf("full") }) },
+  { id: "full", title: "Texto completo", button: "Texto", hint: "24 Categorias, uma por linha.", ask: ["Categorias separadas, sem emendar uma na outra?", "Acentos e corações certos?"], run: () => share({ text: textOf("full") }) },
   { id: "short", title: "Texto curto", button: "Texto", hint: "4 Categorias, para caber no X.", ask: ["Quebras de linha certas?", "Acentos e corações certos?"], run: () => share({ text: textOf("short") }) },
   { id: "marks", title: "Texto do resultado", button: "Texto", hint: "Com certo e errado em cada Categoria.", ask: ["✅ e ❌ aparecem?"], run: () => share({ text: textOf("full", true) }) },
   { id: "link", title: "Link", button: "Link", hint: "Espere a prévia aparecer antes de mandar. Depois veja na conversa.", ask: ["Mostrou a figura?", "Mostrou o título?", "Figura grande, na largura da mensagem?", "Dá para ler AWARDS BALLOT inteiro na figura?"], run: () => share({ url: link() }) },
   { id: "both", title: "Imagem e texto juntos", button: "Imagem + texto", hint: "O teste que explica por que são três botões. Basta uma vez por celular.", ask: ["Chegou a imagem?", "Chegou o texto?"], run: () => share({ files: [pictures.shared.file], text: textOf("short") }) },
   { id: "late", title: "Desenhar só depois do toque", button: "Imagem, desenhada agora", hint: "O contrário do combinado, para saber se o celular recusa. Pode cancelar o envio.", ask: [], run: async () => { const p = await drawPicture("shared"); const said = await share({ files: [p.file] }); return `${said}, desenhada em ${Math.round(p.draw + p.png)} ms`; } },
   { id: "none", title: "Sem compartilhar", button: ["Imagem", "Texto", "Link"], hint: "O que cada botão faz onde não dá para compartilhar, como em alguns navegadores de computador.", ask: ["A imagem foi baixada?", "Texto e link foram copiados?"], run: (n) => share([{ files: [pictures.shared.file] }, { text: textOf("full") }, { url: link() }][n], true) },
+  ...[1.5, 2].map((k) => ({ id: "big" + k, title: `Imagem maior, ${1080 * k} × ${1920 * k}`, button: "Imagem", hint: "Mande uma vez normal e, se o WhatsApp mostrar HD na tela de envio, outra vez com HD. Compare as duas abertas, com zoom.", ask: ["Apareceu a opção HD?", "Nítida, sem HD?", "Nítida, com HD?"], run: () => share({ files: [pictures[k].file] }) })),
 ];
 const ERRORS = { AbortError: "cancelado", NotAllowedError: "RECUSADO pelo celular (NotAllowedError)" };
 const at = (id) => `${R.app}|${id}`;

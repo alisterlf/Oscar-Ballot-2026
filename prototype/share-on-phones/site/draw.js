@@ -14,10 +14,12 @@ const CAP = 0.7; // cap height of both fonts, as a share of the font size
 
 const upper = (s) => s.toLocaleUpperCase(S.lang === "pt" ? "pt-BR" : "en-US");
 
-function makePen(canvas, w, h, theme) {
-  canvas.width = w;
-  canvas.height = h;
+// k makes the same picture with more pixels.
+function makePen(canvas, w, h, theme, k = 1) {
+  canvas.width = w * k;
+  canvas.height = h * k;
   const c = canvas.getContext("2d");
+  c.scale(k, k);
   const pal = PAL[theme];
   const log = { min: Infinity, cut: new Map() };
   c.fillStyle = pal.bg;
