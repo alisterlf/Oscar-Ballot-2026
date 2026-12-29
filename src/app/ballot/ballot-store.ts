@@ -3,7 +3,7 @@ import { Backend } from '../backend/backend';
 import type { NomineeList } from '../nominees/nominee-list';
 import type { Images } from '../posters/images';
 import { Session } from '../session/session';
-import { Ballot, Change, emptyBallot, nextUnfinished, pickIn, unfinished, withChange } from './ballot';
+import { Ballot, Change, different, emptyBallot, nextUnfinished, pickIn, unfinished, withChange } from './ballot';
 import { EDITION } from './edition';
 import { lockOf, timeLeft } from './lock';
 
@@ -51,6 +51,7 @@ export class BallotStore {
   readonly categories = computed(() => this.current()?.list?.categories ?? []);
   readonly ballot = computed(() => this.waiting().reduce(withChange, this.saved()));
   readonly unfinished = computed(() => unfinished(this.ballot(), this.categories()));
+  readonly different = computed(() => different(this.ballot(), this.categories()));
   /** Why the last change was not saved. */
   readonly problem = linkedSignal<Opened | null, 'locked' | 'failed' | null>({ source: this.current, computation: () => null });
 

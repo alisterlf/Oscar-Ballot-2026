@@ -68,6 +68,8 @@
     "noDate": "A data da cerimônia ainda não foi cadastrada, então ainda não dá para escolher.",
     "onlyLeft": "Ver só as {{left}} que faltam",
     "onlyLeftOne": "Ver só a {{left}} que falta",
+    "onlyDifferent": "Ver só as {{different}} em que torço por outro",
+    "onlyDifferentOne": "Ver só a {{different}} em que torço por outro",
     "full": "Todas as categorias preenchidas",
     "imagesFrom": "Cartazes e fotos do TMDB. Este app usa a API do TMDB, mas não é apoiado nem certificado pelo TMDB.",
     "prediction": "Vai ganhar",
@@ -78,6 +80,11 @@
     "done": "Pronto",
     "notSaved": "Essa escolha não foi salva. Confira sua conexão e tente de novo.",
     "refused": "Essa escolha não foi salva, porque os palpites já fecharam."
+  },
+  "links": {
+    "film": "Filme",
+    "song": "Canção",
+    "back": "Voltar para {{category}}"
   },
   "nominees": {
     "title": "Indicados de {{edition}}",

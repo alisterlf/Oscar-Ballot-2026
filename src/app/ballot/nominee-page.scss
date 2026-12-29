@@ -1,0 +1,48 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-surface),
+    )
+  );
+
+  @include mat.list-overrides(
+    (
+      active-indicator-shape: 0,
+      list-item-label-text-size: 17px,
+      list-item-label-text-weight: 700,
+      list-item-label-text-tracking: 0,
+      list-item-supporting-text-size: 15px,
+      list-item-supporting-text-tracking: 0,
+      list-item-trailing-supporting-text-size: 14px,
+      list-item-trailing-supporting-text-weight: 700,
+      list-item-trailing-supporting-text-tracking: 0,
+    )
+  );
+}
+
+/* From one side of the phone to the other, with the names in line with everything else. */
+mat-nav-list {
+  margin-inline: -16px;
+}
+
+button {
+  margin-left: -8px;
+}
+
+header {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: end;
+  gap: 14px;
+  margin: 8px 0 16px;
+}
+
+h1 {
+  font-size: 40px;
+  overflow-wrap: anywhere;
+  outline: none;
+}

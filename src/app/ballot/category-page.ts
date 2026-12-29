@@ -3,6 +3,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BackArrow } from '../icons/back-arrow';
 import { LanguageService } from '../language/language-service';
 import type { Category } from '../nominees/nominee-list';
 import { namesOf } from '../nominees/nominee-names';
@@ -10,11 +11,12 @@ import { PickMark } from '../picks/pick-mark';
 import { Poster } from '../posters/poster';
 import type { Pick } from './ballot';
 import { BallotStore } from './ballot-store';
+import { FROM_CATEGORY } from './nominee-page';
 
 /** The Nominees of one Category, to pick from. */
 @Component({
   selector: 'app-category-page',
-  imports: [MatButton, MatButtonToggle, MatIconButton, PickMark, Poster, RouterLink, TranslatePipe],
+  imports: [BackArrow, MatButton, MatButtonToggle, MatIconButton, PickMark, Poster, RouterLink, TranslatePipe],
   templateUrl: './category-page.html',
   styleUrl: './category-page.scss',
 })
@@ -25,6 +27,7 @@ export class CategoryPage {
 
   readonly category = input.required<Category>();
 
+  protected readonly fromCategory = FROM_CATEGORY;
   protected readonly picks: { pick: Pick; word: string }[] = [
     { pick: 'prediction', word: 'ballot.prediction' },
     { pick: 'favorite', word: 'ballot.favorite' },

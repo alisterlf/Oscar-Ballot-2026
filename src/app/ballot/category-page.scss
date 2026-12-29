@@ -59,6 +59,19 @@ li {
   }
 }
 
+.links {
+  align-self: start;
+  margin-top: 8px;
+
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 32px,
+      outlined-horizontal-padding: 14px,
+      outlined-label-text-weight: 700,
+    )
+  );
+}
+
 .buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -112,6 +125,7 @@ mat-button-toggle {
 .bar {
   position: sticky;
   bottom: 0;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
