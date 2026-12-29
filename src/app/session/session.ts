@@ -1,0 +1,105 @@
+import { inject, Injectable, signal } from '@angular/core';
+import { Backend } from '../backend/backend';
+import type { Account, FirebaseBackend } from '../backend/firebase-backend';
+import { Language } from '../language/language';
+import { LanguageService } from '../language/language-service';
+
+export type SessionState =
+  | { kind: 'loading' }
+  | { kind: 'failed' }
+  | { kind: 'signed-out'; notice?: 'declined' | 'failed' }
+  | { kind: 'joining'; account: Account }
+  | { kind: 'joined'; id: string; displayName: string; photoUrl: string | null };
+
+/** Who is using the app, from opening it to having joined. */
+@Injectable({ providedIn: 'root' })
+export class Session {
+  private readonly backend = inject(Backend);
+  private readonly language = inject(LanguageService);
+  private readonly current = signal<SessionState>({ kind: 'loading' });
+  private account: Account | null = null;
+  private watching = false;
+  private declining = false;
+
+  readonly state = this.current.asReadonly();
+
+  async start(): Promise<void> {
+    if (this.watching) return;
+    this.current.set({ kind: 'loading' });
+    try {
+      const backend = await this.backend.open();
+      if (this.watching) return;
+      this.watching = true;
+      backend.watchAccount((account) => this.show(backend, account));
+    } catch {
+      this.current.set({ kind: 'failed' });
+    }
+  }
+
+  async retry(): Promise<void> {
+    if (!this.watching) return this.start();
+    await this.show(await this.backend.open(), this.account);
+  }
+
+  async signIn(): Promise<void> {
+    try {
+      const backend = await this.backend.open();
+      await backend.signIn();
+    } catch {
+      this.current.set({ kind: 'signed-out', notice: 'failed' });
+    }
+  }
+
+  async join(displayName: string): Promise<void> {
+    const account = this.account;
+    if (!account) return;
+    const { id, photoUrl } = account;
+    const backend = await this.backend.open();
+    await backend.createProfile(id, { displayName, photoUrl, language: this.language.current() });
+    this.current.set({ kind: 'joined', id, displayName, photoUrl });
+  }
+
+  /** Leaves without joining, which erases the sign-in record. */
+  async decline(): Promise<void> {
+    this.declining = true;
+    try {
+      const backend = await this.backend.open();
+      await backend.eraseAccount();
+    } catch (error) {
+      this.declining = false;
+      throw error;
+    }
+  }
+
+  async signOut(): Promise<void> {
+    const backend = await this.backend.open();
+    await backend.signOut();
+  }
+
+  async chooseLanguage(language: Language): Promise<void> {
+    await this.language.choose(language);
+    const state = this.current();
+    if (state.kind !== 'joined') return;
+    const backend = await this.backend.open();
+    await backend.saveLanguage(state.id, language).catch(() => {}); // The device keeps the choice.
+  }
+
+  private async show(backend: FirebaseBackend, account: Account | null): Promise<void> {
+    this.account = account;
+    if (!account) {
+      this.current.set({ kind: 'signed-out', notice: this.declining ? 'declined' : undefined });
+      this.declining = false;
+      return;
+    }
+    this.current.set({ kind: 'loading' });
+    try {
+      const profile = await backend.readProfile(account.id);
+      if (this.account !== account) return;
+      if (!profile) return this.current.set({ kind: 'joining', account });
+      await this.language.choose(profile.language);
+      this.current.set({ kind: 'joined', id: account.id, displayName: profile.displayName, photoUrl: profile.photoUrl });
+    } catch {
+      this.current.set({ kind: 'failed' });
+    }
+  }
+}

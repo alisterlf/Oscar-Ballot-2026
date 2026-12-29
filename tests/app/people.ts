@@ -1,0 +1,40 @@
+import { expect, Page } from '@playwright/test';
+
+const PROJECT = 'demo-awards-ballot';
+/** The local test database and sign-in let this through without checking the rules. */
+const asOwner = { Authorization: 'Bearer owner' };
+
+export interface Person {
+  name: string;
+  email: string;
+}
+
+export function newPerson(name: string): Person {
+  return { name, email: `${name.toLowerCase()}-${crypto.randomUUID()}@example.com` };
+}
+
+/** Goes through the fake Google window of the local test sign-in. */
+export async function signInWithGoogle(page: Page, { name, email }: Person): Promise<void> {
+  const opening = page.waitForEvent('popup');
+  await page.getByRole('button', { name: /Google/ }).click();
+  const google = await opening;
+  await google.getByText('Add new account').click();
+  await google.locator('#email-input').fill(email);
+  await google.locator('#display-name-input').fill(name);
+  await google.locator('#sign-in').click();
+}
+
+export async function hasSignInRecord(page: Page, { email }: Person): Promise<boolean> {
+  const response = await page.request.post(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:query`, { headers: asOwner, data: {} });
+  expect(response.ok()).toBe(true);
+  const { userInfo = [] }: { userInfo?: { email: string }[] } = await response.json();
+  return userInfo.some((user) => user.email === email);
+}
+
+export async function enterCeremony(page: Page, edition: string, ceremonyAt: string): Promise<void> {
+  const response = await page.request.patch(`http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(default)/documents/editions/${edition}`, {
+    headers: asOwner,
+    data: { fields: { ceremonyAt: { timestampValue: ceremonyAt } } },
+  });
+  expect(response.ok()).toBe(true);
+}

@@ -1,1 +1,85 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+:root {
+  --condensed: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  /* The script in index.html and ThemeService change the meta tag. */
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Sofia Sans Variable, system-ui, sans-serif',
+      density: 0,
+    )
+  );
+
+  /* Black, white and gray, so that the posters bring the color. */
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#111316, #f3f4f6),
+      on-primary: light-dark(#ffffff, #0f1113),
+      surface: light-dark(#e8eaed, #0f1113),
+      on-surface: light-dark(#111316, #f3f4f6),
+      on-surface-variant: light-dark(#545a62, #a0a7b0),
+      surface-container: light-dark(#ffffff, #1c1f23),
+      outline: light-dark(#545a62, #a0a7b0),
+      outline-variant: light-dark(#b4bac2, #41474f),
+      error: light-dark(#b3101f, #ff8a94),
+    )
+  );
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font:
+    400 17px/1.4 'Sofia Sans Variable',
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--condensed);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 64px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

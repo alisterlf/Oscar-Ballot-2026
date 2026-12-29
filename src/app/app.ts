@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Settings } from './settings/settings';
+import { UpdateBar } from './updates/update-bar';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
+  imports: [RouterLink, RouterOutlet, Settings, TranslatePipe, UpdateBar],
   templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
 export class App {}

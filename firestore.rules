@@ -1,9 +1,45 @@
 rules_version = '2';
 
+// Everything not allowed here is refused.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(id) {
+      return signedIn() && request.auth.uid == id;
+    }
+
+    function validLanguage(language) {
+      return language in ['pt-BR', 'en-US'];
+    }
+
+    // The same limit is in src/app/session/display-name.ts.
+    function validName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 30 && name == name.trim();
+    }
+
+    match /editions/{edition} {
+      allow get: if signedIn();
+    }
+
+    match /users/{id} {
+      allow get: if isMe(id);
+
+      // Joining always makes a Pending User, with their own Google photo.
+      allow create: if isMe(id)
+        && request.resource.data.keys().hasAll(['displayName', 'photoUrl', 'language', 'approval', 'joinedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'photoUrl', 'language', 'approval', 'joinedAt'])
+        && validName(request.resource.data.displayName)
+        && request.resource.data.photoUrl == request.auth.token.get('picture', null)
+        && validLanguage(request.resource.data.language)
+        && request.resource.data.approval == 'pending'
+        && request.resource.data.joinedAt == request.time;
+
+      allow update: if isMe(id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['language'])
+        && validLanguage(request.resource.data.language);
     }
   }
 }

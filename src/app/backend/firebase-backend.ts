@@ -1,0 +1,110 @@
+import { FirebaseOptions, initializeApp } from 'firebase/app';
+import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut, User } from 'firebase/auth';
+import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { isLanguage, Language } from '../language/language';
+
+const OWN_ADDRESS = 'awards-ballot.alister.dev';
+
+export interface Account {
+  id: string;
+  googleName: string;
+  photoUrl: string | null;
+}
+
+export interface Profile {
+  displayName: string;
+  photoUrl: string | null;
+  language: Language;
+}
+
+/** The only file that uses Firebase. */
+export class FirebaseBackend {
+  private constructor(
+    private readonly auth: Auth,
+    private readonly database: Firestore,
+  ) {}
+
+  /** Firebase Hosting tells the app which project it is on, so one build works on all of them. */
+  static async open(): Promise<FirebaseBackend> {
+    const response = await fetch('/__/firebase/init.json');
+    if (!response.ok) throw new Error(`No Firebase settings: ${response.status}`);
+    const settings: FirebaseOptions = await response.json();
+    // Browsers that block other sites' storage need the sign-in to run on the app's own address.
+    if (location.hostname === OWN_ADDRESS) settings.authDomain = OWN_ADDRESS;
+
+    const app = initializeApp(settings);
+    const backend = new FirebaseBackend(getAuth(app), getFirestore(app));
+    // Project ids that start with "demo-" only exist in the local test database.
+    if (settings.projectId?.startsWith('demo-')) {
+      connectAuthEmulator(backend.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+      connectFirestoreEmulator(backend.database, '127.0.0.1', 8080);
+    }
+    return backend;
+  }
+
+  watchAccount(changed: (account: Account | null) => void): void {
+    onAuthStateChanged(this.auth, async (user) => changed(user && (await toAccount(user))));
+  }
+
+  /** Resolves to false when the person closes Google's window. */
+  async signIn(): Promise<boolean> {
+    const google = new GoogleAuthProvider();
+    google.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await signInWithPopup(this.auth, google);
+      return true;
+    } catch (error) {
+      if (isAuthError(error, 'popup-closed-by-user', 'cancelled-popup-request')) return false;
+      throw error;
+    }
+  }
+
+  signOut(): Promise<void> {
+    return signOut(this.auth);
+  }
+
+  /** Erases the sign-in record. Google asks for a new sign-in first when the last one is old. */
+  async eraseAccount(): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) return;
+    try {
+      await deleteUser(user);
+    } catch (error) {
+      if (!isAuthError(error, 'requires-recent-login')) throw error;
+      await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      await deleteUser(user);
+    }
+  }
+
+  async readProfile(id: string): Promise<Profile | null> {
+    const profile = (await getDoc(doc(this.database, 'users', id))).data();
+    if (!profile) return null;
+    const { displayName, photoUrl, language } = profile;
+    return { displayName, photoUrl, language: isLanguage(language) ? language : 'en-US' };
+  }
+
+  createProfile(id: string, profile: Profile): Promise<void> {
+    return setDoc(doc(this.database, 'users', id), { ...profile, approval: 'pending', joinedAt: serverTimestamp() });
+  }
+
+  saveLanguage(id: string, language: Language): Promise<void> {
+    return updateDoc(doc(this.database, 'users', id), { language });
+  }
+
+  /** When the Ceremony of an Edition starts, or null when nobody has entered it yet. */
+  async readCeremony(edition: string): Promise<Date | null> {
+    const ceremonyAt = (await getDoc(doc(this.database, 'editions', edition))).get('ceremonyAt');
+    return ceremonyAt instanceof Timestamp ? ceremonyAt.toDate() : null;
+  }
+}
+
+/** The photo comes from the sign-in token, because the access rules compare it with that. */
+async function toAccount(user: User): Promise<Account> {
+  const { claims } = await user.getIdTokenResult();
+  const photo = claims['picture'];
+  return { id: user.uid, googleName: user.displayName ?? '', photoUrl: typeof photo === 'string' ? photo : null };
+}
+
+function isAuthError(error: unknown, ...codes: string[]): boolean {
+  return codes.some((code) => (error as { code?: string } | null)?.code === `auth/${code}`);
+}
