@@ -60,13 +60,25 @@ _Avoid_: Guest, unverified user
 Someone the **Admin** has let in, who appears on the **Leaderboards** and can join **Groups** and write **Comments**.
 _Avoid_: Member, active user
 
+**Blocked User**:
+Someone the **Admin** has turned down or shut out. They keep a **Ballot** that only they and the Admin see, and see nothing from other people.
+_Avoid_: Banned, rejected, suspended user
+
 **Admin**:
-The person who approves users, enters **Winners** and moderates **Comments**.
+The person who approves and blocks users, enters **Winners** and moderates **Comments**.
 _Avoid_: Owner, moderator
 
+**Scorekeeper**:
+An **Approved User** the **Admin** has picked to help enter and correct **Winners**.
+_Avoid_: Second Admin, helper
+
 **Group**:
-A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an invite link from the Group's creator, and the Group carries over from one **Edition** to the next.
+A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an invite link from the **Group Owner**, and the Group carries over from one **Edition** to the next.
 _Avoid_: League, pool, team
+
+**Group Owner**:
+The person who runs a **Group** and controls its invite link. This is its creator at first, but it can pass to someone else in the Group.
+_Avoid_: Group creator, Group Admin
 
 **Leaderboard**:
 **Approved Users** ranked by correct **Predictions** in an **Edition**, either globally or within one **Group**. On equal points, the person with more **Favorites** that won where their Prediction missed ranks higher.
