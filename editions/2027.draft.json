@@ -1,0 +1,533 @@
+{
+  "categories": [
+    {
+      "id": "best-picture",
+      "name": { "en-US": "Best Picture", "pt-BR": "Melhor Filme" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "leading-actor",
+      "name": { "en-US": "Leading Actor", "pt-BR": "Ator" },
+      "nominates": "person",
+      "nominees": []
+    },
+    {
+      "id": "leading-actress",
+      "name": { "en-US": "Leading Actress", "pt-BR": "Atriz" },
+      "nominates": "person",
+      "nominees": []
+    },
+    {
+      "id": "supporting-actor",
+      "name": { "en-US": "Supporting Actor", "pt-BR": "Ator Coadjuvante" },
+      "nominates": "person",
+      "nominees": []
+    },
+    {
+      "id": "supporting-actress",
+      "name": { "en-US": "Supporting Actress", "pt-BR": "Atriz Coadjuvante" },
+      "nominates": "person",
+      "nominees": []
+    },
+    {
+      "id": "directing",
+      "name": { "en-US": "Directing", "pt-BR": "Direção" },
+      "nominates": "person",
+      "nominees": []
+    },
+    {
+      "id": "original-screenplay",
+      "name": { "en-US": "Original Screenplay", "pt-BR": "Roteiro Original" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "adapted-screenplay",
+      "name": { "en-US": "Adapted Screenplay", "pt-BR": "Roteiro Adaptado" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "casting",
+      "name": { "en-US": "Casting", "pt-BR": "Elenco" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "casting-being-heumann", "film": "being-heumann", "credits": [] },
+        { "id": "casting-clarissa", "film": "clarissa", "credits": [] },
+        { "id": "casting-club-kid", "film": "club-kid", "credits": [] },
+        { "id": "casting-the-debut", "film": "the-debut", "credits": [] },
+        { "id": "casting-elsinore", "film": "elsinore", "credits": [] },
+        { "id": "casting-fjord", "film": "fjord", "credits": [] },
+        { "id": "casting-i-play-rocky", "film": "i-play-rocky", "credits": [] },
+        { "id": "casting-la-bola-negra", "film": "la-bola-negra", "credits": [] },
+        { "id": "casting-the-odyssey", "film": "the-odyssey", "credits": [] },
+        { "id": "casting-wild-horse-nine", "film": "wild-horse-nine", "credits": [] }
+      ]
+    },
+    {
+      "id": "cinematography",
+      "name": { "en-US": "Cinematography", "pt-BR": "Fotografia" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "cinematography-all-of-a-sudden", "film": "all-of-a-sudden", "credits": [] },
+        { "id": "cinematography-the-bride", "film": "the-bride", "credits": [] },
+        { "id": "cinematography-digger", "film": "digger", "credits": [] },
+        { "id": "cinematography-disclosure-day", "film": "disclosure-day", "credits": [] },
+        { "id": "cinematography-dune-part-three", "film": "dune-part-three", "credits": [] },
+        { "id": "cinematography-fatherland", "film": "fatherland", "credits": [] },
+        { "id": "cinematography-fjord", "film": "fjord", "credits": [] },
+        { "id": "cinematography-the-further-mis-adventures-of-cliff-booth", "film": "the-further-mis-adventures-of-cliff-booth", "credits": [] },
+        { "id": "cinematography-la-bola-negra", "film": "la-bola-negra", "credits": [] },
+        { "id": "cinematography-the-odyssey", "film": "the-odyssey", "credits": [] },
+        { "id": "cinematography-paper-tiger", "film": "paper-tiger", "credits": [] },
+        { "id": "cinematography-primetime", "film": "primetime", "credits": [] },
+        { "id": "cinematography-project-hail-mary", "film": "project-hail-mary", "credits": [] },
+        { "id": "cinematography-queen-at-sea", "film": "queen-at-sea", "credits": [] },
+        { "id": "cinematography-rose", "film": "rose", "credits": [] },
+        { "id": "cinematography-werwulf", "film": "werwulf", "credits": [] },
+        { "id": "cinematography-wild-horse-nine", "film": "wild-horse-nine", "credits": [] },
+        { "id": "cinematography-wildwood", "film": "wildwood", "credits": [] },
+        { "id": "cinematography-you-can-see-everything", "film": "you-can-see-everything", "credits": [] },
+        { "id": "cinematography-your-mother-your-mother-your-mother", "film": "your-mother-your-mother-your-mother", "credits": [] }
+      ]
+    },
+    {
+      "id": "film-editing",
+      "name": { "en-US": "Film Editing", "pt-BR": "Montagem" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "production-design",
+      "name": { "en-US": "Production Design", "pt-BR": "Design de Produção" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "costume-design",
+      "name": { "en-US": "Costume Design", "pt-BR": "Figurino" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "makeup-and-hairstyling",
+      "name": { "en-US": "Makeup and Hairstyling", "pt-BR": "Maquiagem e Penteados" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "makeup-and-hairstyling-the-bride", "film": "the-bride", "credits": [] },
+        { "id": "makeup-and-hairstyling-digger", "film": "digger", "credits": [] },
+        { "id": "makeup-and-hairstyling-dune-part-three", "film": "dune-part-three", "credits": [] },
+        { "id": "makeup-and-hairstyling-ebenezer", "film": "ebenezer", "credits": [] },
+        { "id": "makeup-and-hairstyling-fatherland", "film": "fatherland", "credits": [] },
+        { "id": "makeup-and-hairstyling-the-further-mis-adventures-of-cliff-booth", "film": "the-further-mis-adventures-of-cliff-booth", "credits": [] },
+        { "id": "makeup-and-hairstyling-michael", "film": "michael", "credits": [] },
+        { "id": "makeup-and-hairstyling-the-odyssey", "film": "the-odyssey", "credits": [] },
+        { "id": "makeup-and-hairstyling-werwulf", "film": "werwulf", "credits": [] },
+        { "id": "makeup-and-hairstyling-wicker", "film": "wicker", "credits": [] }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": { "en-US": "Sound", "pt-BR": "Som" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "sound-behemoth", "film": "behemoth", "credits": [] },
+        { "id": "sound-digger", "film": "digger", "credits": [] },
+        { "id": "sound-disclosure-day", "film": "disclosure-day", "credits": [] },
+        { "id": "sound-dune-part-three", "film": "dune-part-three", "credits": [] },
+        { "id": "sound-the-further-mis-adventures-of-cliff-booth", "film": "the-further-mis-adventures-of-cliff-booth", "credits": [] },
+        { "id": "sound-michael", "film": "michael", "credits": [] },
+        { "id": "sound-the-odyssey", "film": "the-odyssey", "credits": [] },
+        { "id": "sound-project-hail-mary", "film": "project-hail-mary", "credits": [] },
+        { "id": "sound-spider-man-brand-new-day", "film": "spider-man-brand-new-day", "credits": [] },
+        { "id": "sound-tuner", "film": "tuner", "credits": [] }
+      ]
+    },
+    {
+      "id": "visual-effects",
+      "name": { "en-US": "Visual Effects", "pt-BR": "Efeitos Visuais" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "visual-effects-digger", "film": "digger", "credits": [] },
+        { "id": "visual-effects-dune-part-three", "film": "dune-part-three", "credits": [] },
+        { "id": "visual-effects-godzilla-minus-zero", "film": "godzilla-minus-zero", "credits": [] },
+        { "id": "visual-effects-heart-of-the-beast", "film": "heart-of-the-beast", "credits": [] },
+        { "id": "visual-effects-the-odyssey", "film": "the-odyssey", "credits": [] },
+        { "id": "visual-effects-project-hail-mary", "film": "project-hail-mary", "credits": [] },
+        { "id": "visual-effects-the-sheep-detectives", "film": "the-sheep-detectives", "credits": [] },
+        { "id": "visual-effects-spider-man-brand-new-day", "film": "spider-man-brand-new-day", "credits": [] },
+        { "id": "visual-effects-star-wars-the-mandalorian-and-grogu", "film": "star-wars-the-mandalorian-and-grogu", "credits": [] },
+        { "id": "visual-effects-wildwood", "film": "wildwood", "credits": [] }
+      ]
+    },
+    {
+      "id": "original-score",
+      "name": { "en-US": "Original Score", "pt-BR": "Trilha Sonora" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "original-score-artificial", "film": "artificial", "credits": [] },
+        { "id": "original-score-coyote-vs-acme", "film": "coyote-vs-acme", "credits": [] },
+        { "id": "original-score-the-debut", "film": "the-debut", "credits": [] },
+        { "id": "original-score-digger", "film": "digger", "credits": [] },
+        { "id": "original-score-disclosure-day", "film": "disclosure-day", "credits": [] },
+        { "id": "original-score-dune-part-three", "film": "dune-part-three", "credits": [] },
+        { "id": "original-score-the-eyes-of-ghana", "film": "the-eyes-of-ghana", "credits": [] },
+        { "id": "original-score-the-invite", "film": "the-invite", "credits": [] },
+        { "id": "original-score-la-bola-negra", "film": "la-bola-negra", "credits": [] },
+        { "id": "original-score-obsession", "film": "obsession", "credits": [] },
+        { "id": "original-score-the-odyssey", "film": "the-odyssey", "credits": [] },
+        { "id": "original-score-project-hail-mary", "film": "project-hail-mary", "credits": [] },
+        { "id": "original-score-tenzing", "film": "tenzing", "credits": [] },
+        { "id": "original-score-toy-story-5", "film": "toy-story-5", "credits": [] },
+        { "id": "original-score-wicker", "film": "wicker", "credits": [] },
+        { "id": "original-score-wild-horse-nine", "film": "wild-horse-nine", "credits": [] },
+        { "id": "original-score-wildwood", "film": "wildwood", "credits": [] },
+        { "id": "original-score-wuthering-heights", "film": "wuthering-heights", "credits": [] },
+        { "id": "original-score-you-can-see-everything", "film": "you-can-see-everything", "credits": [] },
+        { "id": "original-score-your-mother-your-mother-your-mother", "film": "your-mother-your-mother-your-mother", "credits": [] }
+      ]
+    },
+    {
+      "id": "original-song",
+      "name": { "en-US": "Original Song", "pt-BR": "Canção Original" },
+      "nominates": "song",
+      "nominees": [
+        { "id": "original-song-the-saddest-song", "film": "artificial", "song": { "title": "The Saddest Song" }, "credits": [] },
+        { "id": "original-song-your-god-is-sleeping", "film": "behemoth", "song": { "title": "Your God Is Sleeping" }, "credits": [] },
+        { "id": "original-song-by-any-means", "film": "by-any-means", "song": { "title": "By Any Means" }, "credits": [] },
+        {
+          "id": "original-song-this-city-may-have-chewed-me-up-but-it-hasnt-spit-me-out",
+          "film": "the-debut",
+          "song": { "title": "This City May Have Chewed Me Up (But It Hasn't Spit Me Out)" },
+          "credits": []
+        },
+        { "id": "original-song-runway", "film": "the-devil-wears-prada-2", "song": { "title": "Runway" }, "credits": [] },
+        { "id": "original-song-my-cross-to-bear", "film": "gregg-allman-the-music-of-my-soul", "song": { "title": "My Cross To Bear" }, "credits": [] },
+        { "id": "original-song-draw-you-out", "film": "the-hunger-games-sunrise-on-the-reaping", "song": { "title": "Draw You Out" }, "credits": [] },
+        { "id": "original-song-la-nieve", "film": "la-bola-negra", "song": { "title": "La Nieve" }, "credits": [] },
+        { "id": "original-song-what-lies-with-you", "film": "linda-perry-let-it-die-here", "song": { "title": "What Lies With You" }, "credits": [] },
+        { "id": "original-song-one-right-here", "film": "maserati-the-brothers", "song": { "title": "One Right Here" }, "credits": [] },
+        { "id": "original-song-when-im-home", "film": "the-odyssey", "song": { "title": "When I'm Home" }, "credits": [] },
+        { "id": "original-song-i-knew-it-i-knew-you", "film": "toy-story-5", "song": { "title": "I Knew It, I Knew You" }, "credits": [] },
+        { "id": "original-song-the-better-part-of-bravery", "film": "wildwood", "song": { "title": "The Better Part Of Bravery" }, "credits": [] },
+        { "id": "original-song-house", "film": "wuthering-heights", "song": { "title": "House" }, "credits": [] },
+        { "id": "original-song-now-im-listening", "film": "your-mother-your-mother-your-mother", "song": { "title": "Now I'm Listening" }, "credits": [] }
+      ]
+    },
+    {
+      "id": "animated-feature",
+      "name": { "en-US": "Animated Feature", "pt-BR": "Animação" },
+      "nominates": "film",
+      "nominees": []
+    },
+    {
+      "id": "international-feature",
+      "name": { "en-US": "International Feature", "pt-BR": "Filme Internacional" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "international-feature-adult-supervision", "film": "adult-supervision", "country": { "en-US": "Sweden", "pt-BR": "Suécia" }, "credits": [] },
+        { "id": "international-feature-all-of-a-sudden", "film": "all-of-a-sudden", "country": { "en-US": "Japan", "pt-BR": "Japão" }, "credits": [] },
+        { "id": "international-feature-benimana", "film": "benimana", "country": { "en-US": "Rwanda", "pt-BR": "Ruanda" }, "credits": [] },
+        { "id": "international-feature-coward", "film": "coward", "country": { "en-US": "Belgium", "pt-BR": "Bélgica" }, "credits": [] },
+        { "id": "international-feature-the-dreamed-adventure", "film": "the-dreamed-adventure", "country": { "en-US": "Bulgaria", "pt-BR": "Bulgária" }, "credits": [] },
+        { "id": "international-feature-fatherland", "film": "fatherland", "country": { "en-US": "Poland", "pt-BR": "Polônia" }, "credits": [] },
+        { "id": "international-feature-filipinana", "film": "filipinana", "country": { "en-US": "Philippines", "pt-BR": "Filipinas" }, "credits": [] },
+        { "id": "international-feature-fjord", "film": "fjord", "country": { "en-US": "Romania", "pt-BR": "Romênia" }, "credits": [] },
+        { "id": "international-feature-la-bola-negra", "film": "la-bola-negra", "country": { "en-US": "Spain", "pt-BR": "Espanha" }, "credits": [] },
+        { "id": "international-feature-minotaur", "film": "minotaur", "country": { "en-US": "France", "pt-BR": "França" }, "credits": [] },
+        {
+          "id": "international-feature-once-upon-a-time-in-the-middle-east",
+          "film": "once-upon-a-time-in-the-middle-east",
+          "country": { "en-US": "China", "pt-BR": "China" },
+          "credits": []
+        },
+        { "id": "international-feature-possible-love", "film": "possible-love", "country": { "en-US": "South Korea", "pt-BR": "Coreia do Sul" }, "credits": [] },
+        {
+          "id": "international-feature-rehearsals-for-a-revolution",
+          "film": "rehearsals-for-a-revolution",
+          "country": { "en-US": "United Kingdom", "pt-BR": "Reino Unido" },
+          "credits": []
+        },
+        { "id": "international-feature-rose", "film": "rose", "country": { "en-US": "Austria", "pt-BR": "Áustria" }, "credits": [] },
+        { "id": "international-feature-woman-unknown", "film": "woman-unknown", "country": { "en-US": "Denmark", "pt-BR": "Dinamarca" }, "credits": [] }
+      ]
+    },
+    {
+      "id": "documentary-feature",
+      "name": { "en-US": "Documentary Feature", "pt-BR": "Documentário" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "documentary-feature-american-doctor", "film": "american-doctor", "credits": [] },
+        { "id": "documentary-feature-ask-e-jean", "film": "ask-e-jean", "credits": [] },
+        { "id": "documentary-feature-the-bend-in-the-river", "film": "the-bend-in-the-river", "credits": [] },
+        { "id": "documentary-feature-birds-of-war", "film": "birds-of-war", "credits": [] },
+        { "id": "documentary-feature-14th", "film": "14th", "credits": [] },
+        { "id": "documentary-feature-a-fox-under-a-pink-moon", "film": "a-fox-under-a-pink-moon", "credits": [] },
+        { "id": "documentary-feature-musk", "film": "musk", "credits": [] },
+        { "id": "documentary-feature-naza", "film": "naza", "credits": [] },
+        { "id": "documentary-feature-once-upon-a-time-in-harlem", "film": "once-upon-a-time-in-harlem", "credits": [] },
+        { "id": "documentary-feature-one-in-a-million", "film": "one-in-a-million", "credits": [] },
+        { "id": "documentary-feature-rehearsals-for-a-revolution", "film": "rehearsals-for-a-revolution", "credits": [] },
+        { "id": "documentary-feature-remake", "film": "remake", "credits": [] },
+        { "id": "documentary-feature-steal-this-story-please", "film": "steal-this-story-please", "credits": [] },
+        { "id": "documentary-feature-to-hold-a-mountain", "film": "to-hold-a-mountain", "credits": [] },
+        { "id": "documentary-feature-you-can-see-everything", "film": "you-can-see-everything", "credits": [] }
+      ]
+    },
+    {
+      "id": "animated-short",
+      "name": { "en-US": "Animated Short", "pt-BR": "Curta de Animação" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "animated-short-apart", "film": "apart", "credits": [] },
+        { "id": "animated-short-because-today-is-saturday", "film": "because-today-is-saturday", "credits": [] },
+        { "id": "animated-short-danse-macabre", "film": "danse-macabre", "credits": [] },
+        { "id": "animated-short-daughters-of-the-late-colonel", "film": "daughters-of-the-late-colonel", "credits": [] },
+        { "id": "animated-short-18-months", "film": "18-months", "credits": [] },
+        { "id": "animated-short-the-end", "film": "the-end", "credits": [] },
+        { "id": "animated-short-gauze", "film": "gauze", "credits": [] },
+        { "id": "animated-short-god-is-shy", "film": "god-is-shy", "credits": [] },
+        { "id": "animated-short-living-with-a-visionary", "film": "living-with-a-visionary", "credits": [] },
+        { "id": "animated-short-paper-trail", "film": "paper-trail", "credits": [] },
+        { "id": "animated-short-pigeons", "film": "pigeons", "credits": [] },
+        { "id": "animated-short-please", "film": "please", "credits": [] },
+        { "id": "animated-short-saba", "film": "saba", "credits": [] },
+        { "id": "animated-short-the-undying-pain-of-existence", "film": "the-undying-pain-of-existence", "credits": [] },
+        { "id": "animated-short-when-the-sea-was-calm", "film": "when-the-sea-was-calm", "credits": [] }
+      ]
+    },
+    {
+      "id": "live-action-short",
+      "name": { "en-US": "Live Action Short", "pt-BR": "Curta de Ficção" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "live-action-short-agapito", "film": "agapito", "credits": [] },
+        { "id": "live-action-short-agnes", "film": "agnes", "credits": [] },
+        { "id": "live-action-short-callback", "film": "callback", "credits": [] },
+        { "id": "live-action-short-close-your-eyes-hind", "film": "close-your-eyes-hind", "credits": [] },
+        { "id": "live-action-short-coyotes", "film": "coyotes", "credits": [] },
+        { "id": "live-action-short-the-dragon-letter", "film": "the-dragon-letter", "credits": [] },
+        { "id": "live-action-short-a-family-woman", "film": "a-family-woman", "credits": [] },
+        { "id": "live-action-short-flesh-impact", "film": "flesh-impact", "credits": [] },
+        { "id": "live-action-short-for-the-opponents", "film": "for-the-opponents", "credits": [] },
+        { "id": "live-action-short-getar-hero", "film": "getar-hero", "credits": [] },
+        { "id": "live-action-short-i-will-be-alright", "film": "i-will-be-alright", "credits": [] },
+        { "id": "live-action-short-jazz-infernal", "film": "jazz-infernal", "credits": [] },
+        { "id": "live-action-short-kiloran-bay", "film": "kiloran-bay", "credits": [] },
+        { "id": "live-action-short-trio", "film": "trio", "credits": [] },
+        { "id": "live-action-short-we-were-here", "film": "we-were-here", "credits": [] }
+      ]
+    },
+    {
+      "id": "documentary-short",
+      "name": { "en-US": "Documentary Short", "pt-BR": "Documentário em Curta" },
+      "nominates": "film",
+      "nominees": [
+        { "id": "documentary-short-allies-in-exile", "film": "allies-in-exile", "credits": [] },
+        { "id": "documentary-short-the-baddest-speechwriter-of-all", "film": "the-baddest-speechwriter-of-all", "credits": [] },
+        { "id": "documentary-short-the-boys-and-the-bees", "film": "the-boys-and-the-bees", "credits": [] },
+        { "id": "documentary-short-a-derailment", "film": "a-derailment", "credits": [] },
+        { "id": "documentary-short-free-joan-little", "film": "free-joan-little", "credits": [] },
+        { "id": "documentary-short-the-hotline", "film": "the-hotline", "credits": [] },
+        { "id": "documentary-short-listen", "film": "listen", "credits": [] },
+        { "id": "documentary-short-a-month-in-minnesota", "film": "a-month-in-minnesota", "credits": [] },
+        { "id": "documentary-short-one-last-order", "film": "one-last-order", "credits": [] },
+        { "id": "documentary-short-an-open-field", "film": "an-open-field", "credits": [] },
+        { "id": "documentary-short-outposts-nothing-here-is-yours", "film": "outposts-nothing-here-is-yours", "credits": [] },
+        { "id": "documentary-short-some-kind-of-refuge", "film": "some-kind-of-refuge", "credits": [] },
+        { "id": "documentary-short-theyre-here", "film": "theyre-here", "credits": [] },
+        { "id": "documentary-short-the-tuners", "film": "the-tuners", "credits": [] },
+        { "id": "documentary-short-water-cooler", "film": "water-cooler", "credits": [] }
+      ]
+    }
+  ],
+  "films": [
+    { "id": "14th", "title": { "en-US": "14th", "pt-BR": "A 14ª Emenda" }, "imdb": "tt43682722", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "18-months", "title": { "en-US": "18 Months", "pt-BR": "18 Months" }, "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "a-derailment", "title": { "en-US": "A Derailment" }, "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "a-family-woman", "title": { "en-US": "A Family Woman" }, "colors": ["#ff9c8a", "#45100a"] },
+    { "id": "a-fox-under-a-pink-moon", "title": { "en-US": "A Fox under a Pink Moon" }, "imdb": "tt18163224", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "a-month-in-minnesota", "title": { "en-US": "A Month in Minnesota" }, "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "adult-supervision", "title": { "en-US": "Adult Supervision", "pt-BR": "Sob Supervisão de Adultos" }, "imdb": "tt36462731", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "agapito", "title": { "en-US": "Agapito" }, "imdb": "tt36724191", "colors": ["#575c14", "#f4f6cf"] },
+    { "id": "agnes", "title": { "en-US": "Agnès" }, "colors": ["#5fd6c4", "#05332e"] },
+    { "id": "all-of-a-sudden", "title": { "en-US": "All of a Sudden", "pt-BR": "O Sentido da Vida" }, "imdb": "tt36834996", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "allies-in-exile", "title": { "en-US": "Allies in Exile" }, "colors": ["#b9a6f2", "#231251"] },
+    { "id": "american-doctor", "title": { "en-US": "American Doctor", "pt-BR": "American Doctor" }, "imdb": "tt39149951", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "an-open-field", "title": { "en-US": "An Open Field" }, "colors": ["#86d3a5", "#0b3625"] },
+    { "id": "apart", "title": { "en-US": "Apart", "pt-BR": "Apart" }, "colors": ["#16284f", "#cfe0ff"] },
+    { "id": "artificial", "title": { "en-US": "Artificial", "pt-BR": "Artificial" }, "imdb": "tt37171180", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "ask-e-jean", "title": { "en-US": "Ask E. Jean" }, "imdb": "tt38037335", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "backrooms", "title": { "en-US": "Backrooms", "pt-BR": "Backrooms: Um Não-Lugar" }, "imdb": "tt26657236", "colors": ["#ff8a3d", "#361300"] },
+    { "id": "because-today-is-saturday", "title": { "en-US": "Because Today Is Saturday", "pt-BR": "Porque Hoje É Sábado" }, "colors": ["#611a2e", "#ffd9e1"] },
+    { "id": "behemoth", "title": { "en-US": "Behemoth!", "pt-BR": "Behemoth!: Uma Vida Composta em Peças" }, "imdb": "tt36415529", "colors": ["#16284f", "#cfe0ff"] },
+    { "id": "being-heumann", "title": { "en-US": "Being Heumann", "pt-BR": "A Arte de Ser Heumann" }, "imdb": "tt15095848", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "benimana", "title": { "en-US": "Ben'Imana", "pt-BR": "Ben'Imana: Filhas de Deus" }, "imdb": "tt38820979", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "birds-of-war", "title": { "en-US": "Birds of War" }, "imdb": "tt39026593", "colors": ["#86d3a5", "#0b3625"] },
+    { "id": "by-any-means", "title": { "en-US": "By Any Means", "pt-BR": "No Limite da Justiça" }, "imdb": "tt34379051", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "callback", "title": { "en-US": "Callback" }, "imdb": "tt39192415", "colors": ["#e4e2da", "#2b2a26"] },
+    { "id": "clarissa", "title": { "en-US": "Clarissa", "pt-BR": "Clarissa" }, "imdb": "tt33335610", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "close-your-eyes-hind", "title": { "en-US": "Close Your Eyes Hind" }, "imdb": "tt38091246", "colors": ["#141212", "#f1eeee"] },
+    { "id": "club-kid", "title": { "en-US": "Club Kid", "pt-BR": "Club Kid" }, "imdb": "tt38058097", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "coward", "title": { "en-US": "Coward", "pt-BR": "Covarde" }, "imdb": "tt39328391", "colors": ["#ff8a3d", "#361300"] },
+    { "id": "coyote-vs-acme", "title": { "en-US": "Coyote vs. Acme", "pt-BR": "Coyote vs. Acme" }, "imdb": "tt1756855", "colors": ["#16284f", "#cfe0ff"] },
+    { "id": "coyotes", "title": { "en-US": "Coyotes" }, "colors": ["#6f93ff", "#071034"] },
+    { "id": "danse-macabre", "title": { "en-US": "Danse Macabre" }, "colors": ["#a01f68", "#ffe3f3"] },
+    { "id": "daughters-of-the-late-colonel", "title": { "en-US": "Daughters of the Late Colonel" }, "colors": ["#ff9c8a", "#45100a"] },
+    { "id": "digger", "title": { "en-US": "Digger", "pt-BR": "Digger" }, "imdb": "tt31450459", "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "disclosure-day", "title": { "en-US": "Disclosure Day", "pt-BR": "Dia D" }, "imdb": "tt15047880", "colors": ["#ff8a3d", "#361300"] },
+    { "id": "dune-part-three", "title": { "en-US": "Dune: Part Three", "pt-BR": "Duna: Parte Três" }, "imdb": "tt31378509", "colors": ["#86d3a5", "#0b3625"] },
+    { "id": "ebenezer", "title": { "en-US": "Ebenezer", "pt-BR": "Ebenezer e os Fantasmas do Natal" }, "imdb": "tt38773219", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "elsinore", "title": { "en-US": "Elsinore", "pt-BR": "Elsinore" }, "imdb": "tt37363222", "colors": ["#6f93ff", "#071034"] },
+    { "id": "fatherland", "title": { "en-US": "Fatherland", "pt-BR": "A Terra do Meu Pai" }, "imdb": "tt37304295", "colors": ["#e4e2da", "#2b2a26"] },
+    { "id": "filipinana", "title": { "en-US": "Filipiñana", "pt-BR": "Filipiñana" }, "imdb": "tt29512008", "colors": ["#a32035", "#ffe0e3"] },
+    { "id": "fjord", "title": { "en-US": "Fjord", "pt-BR": "Fjord" }, "imdb": "tt35410859", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "flesh-impact", "title": { "en-US": "Flesh Impact" }, "imdb": "tt43679761", "colors": ["#9c3a14", "#ffe8dc"] },
+    { "id": "for-the-opponents", "title": { "en-US": "For the Opponents" }, "imdb": "tt42004508", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "forgotten-island", "title": { "en-US": "Forgotten Island", "pt-BR": "A Ilha Esquecida" }, "imdb": "tt36583977", "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "free-joan-little", "title": { "en-US": "Free Joan Little" }, "colors": ["#c9d94a", "#262e00"] },
+    { "id": "gauze", "title": { "en-US": "Gauze" }, "colors": ["#575c14", "#f4f6cf"] },
+    { "id": "gentle-monster", "title": { "en-US": "Gentle Monster", "pt-BR": "Monstro Gentil" }, "imdb": "tt37020296", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "getar-hero", "title": { "en-US": "Getar Hero" }, "imdb": "tt42068663", "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "god-is-shy", "title": { "en-US": "God Is Shy" }, "imdb": "tt37675860", "colors": ["#5fd6c4", "#05332e"] },
+    { "id": "godzilla-minus-zero", "title": { "en-US": "Godzilla Minus Zero", "pt-BR": "Godzilla Minus Zero" }, "imdb": "tt34384661", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "gregg-allman-the-music-of-my-soul", "title": { "en-US": "Gregg Allman: The Music of My Soul" }, "imdb": "tt40210973", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "heart-of-the-beast", "title": { "en-US": "Heart of the Beast", "pt-BR": "Coração Selvagem" }, "imdb": "tt7526136", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "hexed", "title": { "en-US": "Hexed", "pt-BR": "Enfeitiçadas: Bem-vindos a Hexe" }, "imdb": "tt38077943", "colors": ["#575c14", "#f4f6cf"] },
+    { "id": "hoppers", "title": { "en-US": "Hoppers", "pt-BR": "Cara de Um, Focinho de Outro" }, "imdb": "tt26443616", "colors": ["#5fd6c4", "#05332e"] },
+    { "id": "i-love-boosters", "title": { "en-US": "I Love Boosters", "pt-BR": "I Love Boosters" }, "imdb": "tt30827810", "colors": ["#ff9c8a", "#45100a"] },
+    { "id": "i-play-rocky", "title": { "en-US": "I Play Rocky", "pt-BR": "Eu Sou o Rocky" }, "imdb": "tt11995650", "colors": ["#611a2e", "#ffd9e1"] },
+    { "id": "i-will-be-alright", "title": { "en-US": "I Will Be Alright" }, "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "iron-boy", "title": { "en-US": "Iron Boy", "pt-BR": "Iron Boy" }, "imdb": "tt36639956", "colors": ["#e4e2da", "#2b2a26"] },
+    { "id": "jazz-infernal", "title": { "en-US": "Jazz Infernal" }, "imdb": "tt37842711", "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "kiloran-bay", "title": { "en-US": "Kiloran Bay" }, "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "la-bola-negra", "title": { "en-US": "La Bola Negra", "pt-BR": "A Bola Preta" }, "imdb": "tt35511966", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "linda-perry-let-it-die-here", "title": { "en-US": "Linda Perry: Let It Die Here" }, "colors": ["#141212", "#f1eeee"] },
+    { "id": "listen", "title": { "en-US": "Listen" }, "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "living-with-a-visionary", "title": { "en-US": "Living with a Visionary" }, "imdb": "tt39183787", "colors": ["#e4e2da", "#2b2a26"] },
+    { "id": "maserati-the-brothers", "title": { "en-US": "Maserati: The Brothers" }, "imdb": "tt33988336", "colors": ["#6f93ff", "#071034"] },
+    { "id": "michael", "title": { "en-US": "Michael", "pt-BR": "Michael" }, "imdb": "tt11378946", "colors": ["#f2c744", "#3a2a00"] },
+    { "id": "minions-and-monsters", "title": { "en-US": "Minions & Monsters", "pt-BR": "Minions & Monstros" }, "imdb": "tt32890033", "colors": ["#141212", "#f1eeee"] },
+    { "id": "minotaur", "title": { "en-US": "Minotaur", "pt-BR": "Minotauro" }, "imdb": "tt37118301", "colors": ["#f2c744", "#3a2a00"] },
+    { "id": "mouse", "title": { "en-US": "Mouse", "pt-BR": "Mouse" }, "imdb": "tt13652154", "colors": ["#86d3a5", "#0b3625"] },
+    { "id": "musk", "title": { "en-US": "Musk" }, "imdb": "tt27041231", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "naza", "title": { "en-US": "NAZA" }, "imdb": "tt44766123", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "obsession", "title": { "en-US": "Obsession", "pt-BR": "Obsessão" }, "imdb": "tt37287335", "colors": ["#ff9c8a", "#45100a"] },
+    {
+      "id": "once-upon-a-time-in-harlem",
+      "title": { "en-US": "Once upon a Time in Harlem", "pt-BR": "Era Uma Vez no Harlem" },
+      "imdb": "tt39163347",
+      "colors": ["#7d4f24", "#ffe9c9"]
+    },
+    {
+      "id": "once-upon-a-time-in-the-middle-east",
+      "title": { "en-US": "Once upon a Time in the Middle East", "pt-BR": "Era Uma Vez no Oriente Médio" },
+      "imdb": "tt34386754",
+      "colors": ["#16284f", "#cfe0ff"]
+    },
+    { "id": "one-in-a-million", "title": { "en-US": "One in a Million" }, "imdb": "tt38983842", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "one-last-order", "title": { "en-US": "One Last Order" }, "imdb": "tt39646510", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "outposts-nothing-here-is-yours", "title": { "en-US": "Outposts: Nothing Here Is Yours" }, "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "paper-tiger", "title": { "en-US": "Paper Tiger", "pt-BR": "Tigre de Papel" }, "imdb": "tt34385689", "colors": ["#5fd6c4", "#05332e"] },
+    { "id": "paper-trail", "title": { "en-US": "Paper Trail" }, "imdb": "tt39183773", "colors": ["#141212", "#f1eeee"] },
+    { "id": "pigeons", "title": { "en-US": "\"Pigeons\"" }, "colors": ["#f5b8d0", "#520f33"] },
+    { "id": "please", "title": { "en-US": "Please" }, "imdb": "tt43437558", "colors": ["#6f93ff", "#071034"] },
+    { "id": "possible-love", "title": { "en-US": "Possible Love", "pt-BR": "Amor Possível" }, "imdb": "tt37803364", "colors": ["#141212", "#f1eeee"] },
+    { "id": "primetime", "title": { "en-US": "Primetime", "pt-BR": "Primetime" }, "imdb": "tt34206385", "colors": ["#575c14", "#f4f6cf"] },
+    { "id": "project-hail-mary", "title": { "en-US": "Project Hail Mary", "pt-BR": "Devoradores de Estrelas" }, "imdb": "tt12042730", "colors": ["#b9a6f2", "#231251"] },
+    { "id": "queen-at-sea", "title": { "en-US": "Queen at Sea", "pt-BR": "Rainha ao Mar" }, "imdb": "tt27541205", "colors": ["#a32035", "#ffe0e3"] },
+    { "id": "ray-gunn", "title": { "en-US": "Ray Gunn", "pt-BR": "Ray Gunn" }, "imdb": "tt18270542", "colors": ["#6f93ff", "#071034"] },
+    {
+      "id": "rehearsals-for-a-revolution",
+      "title": { "en-US": "Rehearsals for a Revolution", "pt-BR": "Ensaios para uma Revolução" },
+      "imdb": "tt41593500",
+      "colors": ["#f5b8d0", "#520f33"]
+    },
+    { "id": "remake", "title": { "en-US": "Remake" }, "imdb": "tt37660544", "colors": ["#ff8a3d", "#361300"] },
+    { "id": "rose", "title": { "en-US": "Rose", "pt-BR": "Rose" }, "imdb": "tt25399154", "colors": ["#1f5c4d", "#c4f3d9"] },
+    { "id": "saba", "title": { "en-US": "Saba" }, "colors": ["#9c3a14", "#ffe8dc"] },
+    { "id": "sense-and-sensibility", "title": { "en-US": "Sense and Sensibility", "pt-BR": "Razão e Sensibilidade" }, "imdb": "tt13609648", "colors": ["#5fd6c4", "#05332e"] },
+    { "id": "some-kind-of-refuge", "title": { "en-US": "Some Kind of Refuge" }, "colors": ["#ff8a3d", "#361300"] },
+    {
+      "id": "spider-man-brand-new-day",
+      "title": { "en-US": "Spider-Man: Brand New Day", "pt-BR": "Homem-Aranha: Um Novo Dia" },
+      "imdb": "tt22084616",
+      "colors": ["#d9c2a0", "#38240e"]
+    },
+    {
+      "id": "star-wars-the-mandalorian-and-grogu",
+      "title": { "en-US": "Star Wars: The Mandalorian and Grogu", "pt-BR": "Star Wars: O Mandaloriano e Grogu" },
+      "imdb": "tt30825738",
+      "colors": ["#1f5c4d", "#c4f3d9"]
+    },
+    { "id": "steal-this-story-please", "title": { "en-US": "Steal This Story, Please!" }, "imdb": "tt36748956", "colors": ["#1f5c4d", "#c4f3d9"] },
+    { "id": "tangles", "title": { "en-US": "Tangles" }, "imdb": "tt22183852", "colors": ["#9c3a14", "#ffe8dc"] },
+    {
+      "id": "teenage-sex-and-death-at-camp-miasma",
+      "title": { "en-US": "Teenage Sex and Death at Camp Miasma", "pt-BR": "Acampamento Miasma: Adolescência, Sexo e Morte" },
+      "imdb": "tt35298123",
+      "colors": ["#7d4f24", "#ffe9c9"]
+    },
+    { "id": "tender-loving-care", "title": { "en-US": "Tender Loving Care" }, "imdb": "tt35638092", "colors": ["#a01f68", "#ffe3f3"] },
+    { "id": "tenzing", "title": { "en-US": "Tenzing", "pt-BR": "Tenzing" }, "imdb": "tt6262770", "colors": ["#611a2e", "#ffd9e1"] },
+    { "id": "the-baddest-speechwriter-of-all", "title": { "en-US": "The Baddest Speechwriter of All" }, "imdb": "tt39196105", "colors": ["#1f5c4d", "#c4f3d9"] },
+    { "id": "the-bend-in-the-river", "title": { "en-US": "The Bend in the River" }, "imdb": "tt37969239", "colors": ["#a32035", "#ffe0e3"] },
+    { "id": "the-boys-and-the-bees", "title": { "en-US": "The Boys and the Bees" }, "imdb": "tt37937314", "colors": ["#a32035", "#ffe0e3"] },
+    { "id": "the-bride", "title": { "en-US": "The Bride!", "pt-BR": "A Noiva!" }, "imdb": "tt30851137", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "the-debut", "title": { "en-US": "The Debut", "pt-BR": "A Grande Estreia" }, "imdb": "tt34718200", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "the-devil-wears-prada-2", "title": { "en-US": "The Devil Wears Prada 2", "pt-BR": "O Diabo Veste Prada 2" }, "imdb": "tt33612209", "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "the-dragon-letter", "title": { "en-US": "The Dragon Letter" }, "colors": ["#b9a6f2", "#231251"] },
+    { "id": "the-drama", "title": { "en-US": "The Drama", "pt-BR": "O Drama" }, "imdb": "tt33071426", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "the-dreamed-adventure", "title": { "en-US": "The Dreamed Adventure", "pt-BR": "A Aventura Sonhada" }, "imdb": "tt21188986", "colors": ["#611a2e", "#ffd9e1"] },
+    { "id": "the-end", "title": { "en-US": "The End" }, "imdb": "tt42004481", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "the-eyes-of-ghana", "title": { "en-US": "The Eyes of Ghana" }, "imdb": "tt37815334", "colors": ["#575c14", "#f4f6cf"] },
+    {
+      "id": "the-further-mis-adventures-of-cliff-booth",
+      "title": { "en-US": "The Further Mis-Adventures of Cliff Booth", "pt-BR": "As Novas Desventuras de Cliff Booth" },
+      "imdb": "tt36408401",
+      "colors": ["#a01f68", "#ffe3f3"]
+    },
+    { "id": "the-hotline", "title": { "en-US": "The Hotline" }, "colors": ["#f2c744", "#3a2a00"] },
+    {
+      "id": "the-hunger-games-sunrise-on-the-reaping",
+      "title": { "en-US": "The Hunger Games: Sunrise on the Reaping", "pt-BR": "Jogos Vorazes: Amanhecer na Colheita" },
+      "imdb": "tt32558705",
+      "colors": ["#86d3a5", "#0b3625"]
+    },
+    { "id": "the-invite", "title": { "en-US": "The Invite", "pt-BR": "O Convite" }, "imdb": "tt14173636", "colors": ["#a32035", "#ffe0e3"] },
+    { "id": "the-liberation", "title": { "en-US": "The Liberation" }, "imdb": "tt8613988", "colors": ["#e4e2da", "#2b2a26"] },
+    { "id": "the-odyssey", "title": { "en-US": "The Odyssey", "pt-BR": "A Odisseia" }, "imdb": "tt33764258", "colors": ["#f5b8d0", "#520f33"] },
+    {
+      "id": "the-only-living-pickpocket-in-new-york",
+      "title": { "en-US": "The Only Living Pickpocket in New York", "pt-BR": "O Último Batedor de Carteiras" },
+      "imdb": "tt36482679",
+      "colors": ["#9c3a14", "#ffe8dc"]
+    },
+    { "id": "the-sheep-detectives", "title": { "en-US": "The Sheep Detectives", "pt-BR": "As Ovelhas Detetives" }, "imdb": "tt32565993", "colors": ["#ff9c8a", "#45100a"] },
+    { "id": "the-tuners", "title": { "en-US": "The Tuners" }, "colors": ["#16284f", "#cfe0ff"] },
+    { "id": "the-undying-pain-of-existence", "title": { "en-US": "The Undying Pain of Existence" }, "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "theyre-here", "title": { "en-US": "They're Here" }, "imdb": "tt43704183", "colors": ["#611a2e", "#ffd9e1"] },
+    { "id": "to-hold-a-mountain", "title": { "en-US": "To Hold a Mountain" }, "imdb": "tt39150043", "colors": ["#f2c744", "#3a2a00"] },
+    { "id": "tony", "title": { "en-US": "Tony" }, "imdb": "tt33095251", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "toy-story-5", "title": { "en-US": "Toy Story 5", "pt-BR": "Toy Story 5" }, "imdb": "tt29355505", "colors": ["#1f5c4d", "#c4f3d9"] },
+    { "id": "trio", "title": { "en-US": "Trio" }, "colors": ["#86d3a5", "#0b3625"] },
+    { "id": "tuner", "title": { "en-US": "Tuner", "pt-BR": "O Afinador" }, "imdb": "tt33296751", "colors": ["#7bc8e8", "#0a2a45"] },
+    { "id": "water-cooler", "title": { "en-US": "Water Cooler" }, "colors": ["#a01f68", "#ffe3f3"] },
+    { "id": "we-were-here", "title": { "en-US": "We Were Here" }, "imdb": "tt39370613", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "werwulf", "title": { "en-US": "Werwulf", "pt-BR": "Lobis-Homem" }, "imdb": "tt35514120", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "when-the-sea-was-calm", "title": { "en-US": "When the Sea Was Calm" }, "colors": ["#34424f", "#e0eaf2"] },
+    { "id": "wicker", "title": { "en-US": "Wicker", "pt-BR": "Wicker: Feito Sob Medida" }, "imdb": "tt29611136", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "wild-horse-nine", "title": { "en-US": "Wild Horse Nine", "pt-BR": "Cavalo Selvagem Nove" }, "imdb": "tt15799564", "colors": ["#f2c744", "#3a2a00"] },
+    { "id": "wildwood", "title": { "en-US": "Wildwood", "pt-BR": "O Bosque Selvagem" }, "imdb": "tt2056785", "colors": ["#2b3fa8", "#dbe4ff"] },
+    { "id": "woman-unknown", "title": { "en-US": "Woman Unknown", "pt-BR": "Mulher Desconhecida" }, "imdb": "tt34888026", "colors": ["#a01f68", "#ffe3f3"] },
+    { "id": "wuthering-heights", "title": { "en-US": "\"Wuthering Heights\"", "pt-BR": "O Morro dos Ventos Uivantes" }, "imdb": "tt32897959", "colors": ["#c9d94a", "#262e00"] },
+    { "id": "you-can-see-everything", "title": { "en-US": "You Can See Everything", "pt-BR": "Tudo Pode Ser Visto" }, "imdb": "tt45368240", "colors": ["#7bc8e8", "#0a2a45"] },
+    {
+      "id": "your-mother-your-mother-your-mother",
+      "title": { "en-US": "Your Mother Your Mother Your Mother", "pt-BR": "Sua Mãe, Sua Mãe, Sua Mãe" },
+      "imdb": "tt35856037",
+      "colors": ["#9c3a14", "#ffe8dc"]
+    }
+  ]
+}

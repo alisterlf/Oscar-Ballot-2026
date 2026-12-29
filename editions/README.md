@@ -8,7 +8,7 @@ One file per Edition, typed from the Academy's announcement. A pull request chec
 2. Open a pull request, and compare `/nominees/2026` on its temporary link with the announcement. It asks for a sign-in.
 3. Merge it.
 
-A file with another name, such as `2027.draft.json`, is not loaded. Use one to get Films ready before the announcement.
+A file with another name, such as `2027.draft.json`, is not loaded. Use one to get Films ready before the announcement. The steps for that day are in [the runbook](../docs/announcement-day-runbook.md).
 
 ## What goes in
 

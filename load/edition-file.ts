@@ -12,13 +12,13 @@ export interface EditionFile extends Omit<NomineeList, 'films'> {
 }
 
 /** Every Edition ready to be loaded. A file with any other name, such as 2027.draft.json, is left out. */
-export function readEditionFiles(): Map<string, EditionFile> {
-  const editions = readdirSync(FOLDER).flatMap((name) => /^(\d{4})\.json$/.exec(name)?.[1] ?? []);
-  return new Map(editions.map((edition) => [edition, JSON.parse(readFileSync(pathOf(edition), 'utf8'))]));
+export function readEditionFiles(folder = FOLDER): Map<string, EditionFile> {
+  const editions = readdirSync(folder).flatMap((name) => /^(\d{4})\.json$/.exec(name)?.[1] ?? []);
+  return new Map(editions.map((edition) => [edition, JSON.parse(readFileSync(pathOf(edition, folder), 'utf8'))]));
 }
 
-export function pathOf(edition: string): string {
-  return `${FOLDER}/${edition}.json`;
+export function pathOf(edition: string, folder = FOLDER): string {
+  return `${folder}/${edition}.json`;
 }
 
 export function toNomineeList({ categories, films }: EditionFile): NomineeList {
