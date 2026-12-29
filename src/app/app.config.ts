@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideTranslateService({ loader: provideTranslateLoader(TranslationFiles) }),
     provideAppInitializer(() => inject(LanguageService).start()),
-    provideServiceWorker('ngsw-worker.js', {
+    provideServiceWorker('worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),

@@ -6,7 +6,7 @@
       "name": "app",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/index.html", "/manifest.webmanifest", "/*.css", "/*.js", "/i18n/*.json"]
+        "files": ["/index.html", "/manifest.webmanifest", "/*.css", "/*.js", "!/worker.js", "/i18n/*.json"]
       }
     },
     {

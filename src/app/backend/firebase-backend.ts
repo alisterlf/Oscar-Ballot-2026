@@ -1,6 +1,6 @@
 import { FirebaseOptions, initializeApp } from 'firebase/app';
 import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, runTransaction, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
+import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, runTransaction, serverTimestamp, Timestamp, Transaction, updateDoc } from 'firebase/firestore';
 import { isLanguage, Language } from '../language/language';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
@@ -92,14 +92,16 @@ export class FirebaseBackend {
     if (!currentUser) throw new Error('Nobody is signed in');
     // The access rules compare the photo with the one in the sign-in token.
     const { claims } = await currentUser.getIdTokenResult();
-    await runTransaction(this.database, async (transaction) => {
+    const join = async (transaction: Transaction) => {
       transaction.set(doc(this.database, 'users', currentUser.uid), {
         ...choices,
         photoUrl: claims['picture'] ?? null,
         approval: 'pending',
         joinedAt: serverTimestamp(),
       });
-    });
+    };
+    // By default it tries five times, with longer and longer waits, before saying that it failed.
+    await runTransaction(this.database, join, { maxAttempts: 1 });
   }
 
   saveLanguage(id: string, language: Language): Promise<void> {
