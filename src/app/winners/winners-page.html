@@ -3,8 +3,8 @@
     <app-back-arrow />
   </a>
   <h1>{{ 'winners.title' | translate }}</h1>
-  @if (role() && status() === 'open') {
-    <strong>{{ done() }}/{{ categories().length }}</strong>
+  @if (store.role() && store.status() === 'open') {
+    <strong>{{ done() }}/{{ store.categories().length }}</strong>
   }
 </header>
 
@@ -19,27 +19,27 @@
   </strong>
 </ng-template>
 
-@if (role(); as role) {
-  @switch (status()) {
+@if (store.role(); as role) {
+  @switch (store.status()) {
     @case ('loading') {
       <p class="message" role="status">{{ 'start.loading' | translate }}</p>
     }
     @case ('failed') {
       <div class="message">
         <p role="alert">{{ 'start.failed' | translate }}</p>
-        <button matButton="filled" type="button" (click)="retry()">{{ 'start.retry' | translate }}</button>
+        <button matButton="filled" type="button" (click)="store.retry()">{{ 'start.retry' | translate }}</button>
       </div>
     }
     @case ('open') {
-      @if (isOpen()) {
+      @if (store.isLocked()) {
         <ul class="grid">
-          @for (category of categories(); track category.id) {
+          @for (category of store.categories(); track category.id) {
             <li>
-              <button
+              <a
                 [matButton]="category.winners.length && !category.pending ? 'outlined' : 'filled'"
                 [class.pending]="category.pending"
-                type="button"
-                (click)="open(category.id)"
+                [routerLink]="['/admin/winners', category.id]"
+                [state]="fromGrid"
               >
                 <span class="name">{{ category.name }}</span>
                 @if (category.pending ?? category; as entry) {
@@ -47,13 +47,13 @@
                     <span class="winners">{{ namesOf({ category: category.id, winners: entry.winners }) }}</span>
                   }
                 }
-              </button>
+              </a>
             </li>
           }
         </ul>
       } @else {
         <p class="message">
-          @if (lock(); as lock) {
+          @if (store.lock(); as lock) {
             {{ 'winners.notYet' | translate: { lock: day(lock) } }}
           } @else {
             {{ 'winners.noDate' | translate }}
@@ -73,7 +73,7 @@
         <a matButton="outlined" routerLink="/admin/people">{{ 'winners.helpers' | translate }}</a>
       }
 
-      @if (isOpen()) {
+      @if (store.isLocked()) {
         <div class="bar" aria-live="polite">
           @if (store.waiting(); as entry) {
             <p>
@@ -115,7 +115,7 @@
               <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
             </p>
             <div class="buttons">
-              <button matButton="outlined" type="button" (click)="open(entry.category)">{{ 'winners.edit' | translate }}</button>
+              <a matButton="outlined" [routerLink]="['/admin/winners', entry.category]" [state]="fromGrid">{{ 'winners.edit' | translate }}</a>
             </div>
           } @else {
             <p>

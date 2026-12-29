@@ -59,9 +59,10 @@ header {
   );
 
   /* A button is a centred box, and here the text starts on the left. */
-  button {
-    display: block;
-    width: 100%;
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
     text-align: left;
   }
 

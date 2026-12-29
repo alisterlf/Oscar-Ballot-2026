@@ -1,0 +1,32 @@
+@if (opened(); as category) {
+  <header>
+    <button matIconButton type="button" [attr.aria-label]="'winners.back' | translate" (click)="back()">
+      <app-back-arrow />
+    </button>
+    <h1 #heading tabindex="-1">{{ category.name }}</h1>
+  </header>
+
+  <div class="how">
+    <p role="status">{{ hint()! | translate }}</p>
+    <mat-button-toggle [checked]="tie()" (change)="tie.set($event.source.checked)">{{ 'winners.tie' | translate }}</mat-button-toggle>
+  </div>
+
+  <!-- A list cannot change between one and several, so each has its own. -->
+  @for (several of [tie()]; track several) {
+    <mat-selection-list [multiple]="several" [attr.aria-label]="category.name" (selectionChange)="choose($event)">
+      @for (nominee of category.nominees; track nominee.id) {
+        <mat-list-option [value]="nominee.id" [selected]="chosen().includes(nominee.id)">
+          <span matListItemAvatar><app-poster [poster]="nominee.poster" /></span>
+          <strong matListItemTitle>{{ nominee.name }}</strong>
+          <span matListItemLine>{{ nominee.detail }}</span>
+        </mat-list-option>
+      }
+    </mat-selection-list>
+  }
+
+  @if (category.winners.length) {
+    <button matButton="outlined" type="button" (click)="enter([])">{{ 'winners.remove' | translate }}</button>
+  }
+} @else if (store.role()) {
+  <p role="status">{{ 'start.loading' | translate }}</p>
+}

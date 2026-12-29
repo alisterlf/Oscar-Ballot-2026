@@ -1,8 +1,13 @@
-import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { computed, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 import { Backend } from '../backend/backend';
 import type { EditionNow } from '../backend/firebase-backend';
+import { BallotStore } from '../ballot/ballot-store';
 import { EDITION } from '../ballot/edition';
+import { lockOf } from '../ballot/lock';
 import { readSetting, saveSetting } from '../device/device-storage';
+import { LanguageService } from '../language/language-service';
+import { namesOf } from '../nominees/nominee-names';
+import { Session } from '../session/session';
 import { sameWinners, winnersOf } from './sent';
 
 /** How long someone has to undo a Winner. Until then it is only on this phone. */
@@ -30,6 +35,9 @@ export interface Pending extends Entry {
 @Injectable({ providedIn: 'root' })
 export class WinnersStore {
   private readonly backend = inject(Backend);
+  private readonly session = inject(Session);
+  private readonly ballot = inject(BallotStore);
+  private readonly language = inject(LanguageService).current;
   private readonly window = inject(DOCUMENT).defaultView!;
   private timer?: number;
   /** The last thing sent in each Category. The next one waits for its answer, or the older one could arrive last. */
@@ -37,7 +45,27 @@ export class WinnersStore {
 
   private readonly found = signal<EditionNow | null>(null);
   readonly edition = this.found.asReadonly();
-  readonly failed = signal(false);
+  private readonly failed = signal(false);
+  private readonly attempts = signal(0);
+
+  /** Null for whoever cannot enter Winners. The server checks it again. */
+  readonly role = computed(() => {
+    const state = this.session.state();
+    return state.kind === 'joined' ? state.role : null;
+  });
+  readonly status = computed(() => {
+    if (this.ballot.status() === 'failed' || this.failed()) return 'failed';
+    return this.ballot.status() === 'open' && this.found() ? 'open' : 'loading';
+  });
+  /** Null when nobody has entered the time of the Ceremony. */
+  readonly lock = computed(() => {
+    const ceremony = this.found()?.ceremony;
+    return ceremony ? lockOf(ceremony) : null;
+  });
+  readonly isLocked = computed(() => {
+    const lock = this.lock();
+    return lock !== null && lock <= this.ballot.now();
+  });
 
   private readonly entries = signal(leftBehind());
   private readonly now = signal(Date.now());
@@ -50,12 +78,34 @@ export class WinnersStore {
     return null;
   });
 
+  /** Each with its Nominees, without the Withdrawn ones, and the Winners it has now. */
+  readonly categories = computed(() =>
+    this.ballot.categories().map(({ id, name, nominates, nominees }) => ({
+      id,
+      name: name[this.language()],
+      nominees: nominees
+        .filter(({ withdrawn }) => !withdrawn)
+        .map((nominee) => ({ id: nominee.id, ...namesOf(nominates, nominee, this.ballot.films().get(nominee.film)!, this.language(), this.ballot.images()) })),
+      winners: this.winnersOf(id),
+      pending: this.pendingIn(id),
+    })),
+  );
+
   constructor() {
     this.window.addEventListener('offline', () => this.stop('offline'));
+    // Only these few people follow the Edition all the time, also while live updates are off for players.
+    effect((onCleanup) => {
+      this.attempts();
+      if (this.role()) onCleanup(this.watch());
+    });
   }
 
-  /** Follows the Edition until the function it returns is called, also while live updates are off for players. */
-  watch(): () => void {
+  retry(): void {
+    if (this.ballot.status() === 'failed') this.ballot.retry();
+    this.attempts.update((count) => count + 1);
+  }
+
+  private watch(): () => void {
     let stopped = false;
     let stop = () => {};
     this.failed.set(false);
@@ -79,10 +129,10 @@ export class WinnersStore {
     };
   }
 
-  winnersOf = (category: string) => winnersOf(category, this.found()?.announcements ?? []);
+  private winnersOf = (category: string) => winnersOf(category, this.found()?.announcements ?? []);
 
   /** What this phone is about to send in a Category. */
-  pendingIn = (category: string) => this.entries().find((entry) => entry.category === category && (entry.state === 'waiting' || entry.state === 'sending')) ?? null;
+  private pendingIn = (category: string) => this.entries().find((entry) => entry.category === category && (entry.state === 'waiting' || entry.state === 'sending')) ?? null;
 
   /** The one before it goes out at once. */
   enter({ category, winners }: Entry): void {

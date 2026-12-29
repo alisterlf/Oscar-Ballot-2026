@@ -15,7 +15,7 @@ async function pointsOf(...people: string[]): Promise<Record<string, number>> {
 }
 
 async function choose(page: Page, category: RegExp, winner: string): Promise<void> {
-  await page.getByRole('button', { name: category }).first().click();
+  await page.getByRole('link', { name: category }).first().click();
   await page.getByRole('option', { name: winner }).click();
   await expect(page.getByRole('button', { name: 'Enviar já' })).toBeVisible();
 }
@@ -77,7 +77,7 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
     await expect.poll(() => pointsOf(biaId, caioId), slowly).toEqual({ [biaId]: 1, [caioId]: 2 });
     expect((await read('leaderboards/everyone'))!['latest']).toMatchObject({ winners: ['casting-sinners'], replaced: ['casting-hamnet'] });
     await page
-      .getByRole('button', { name: /^Elenco/ })
+      .getByRole('link', { name: /^Elenco/ })
       .first()
       .click();
     await tap(page, 'É empate');
@@ -88,7 +88,7 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
 
   await test.step('a Winner that is taken back', async () => {
     await page
-      .getByRole('button', { name: /^Elenco/ })
+      .getByRole('link', { name: /^Elenco/ })
       .first()
       .click();
     await tap(page, 'Retirar o vencedor');

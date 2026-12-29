@@ -1,21 +1,21 @@
 import { signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+import { TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatButtonToggleHarness } from '@angular/material/button-toggle/testing';
 import { MatListOptionHarness } from '@angular/material/list/testing';
 import { MatSlideToggleHarness } from '@angular/material/slide-toggle/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import edition from '../../../editions/2026.json';
 import portuguese from '../../../public/i18n/pt-BR.json';
+import { routes } from '../app.routes';
 import { Backend } from '../backend/backend';
 import type { EditionNow } from '../backend/firebase-backend';
 import { emptyBallot } from '../ballot/ballot';
 import { LanguageService } from '../language/language-service';
 import { Session, type SessionState } from '../session/session';
-import { WinnersPage } from './winners-page';
 
 const list = { ...edition, films: edition.films.map((film) => ({ ...film, title: { 'pt-BR': film.title['en-US'], ...film.title } })) };
 const HOUR = 60 * 60 * 1000;
@@ -55,16 +55,12 @@ class FakeDatabase {
   }
 }
 
-let fixture: ComponentFixture<WinnersPage>;
-
-async function open(database = new FakeDatabase(), role: 'admin' | 'scorekeeper' | null = 'admin') {
+async function open(database = new FakeDatabase(), role: 'admin' | 'scorekeeper' | null = 'admin', address = '/admin/winners', shows = '/24') {
   const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null, approval: 'approved', role });
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter(routes, withComponentInputBinding()),
       provideTranslateService(),
-      // The test browser never says that an animation ended.
-      { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
       { provide: Backend, useValue: database },
       { provide: Session, useValue: { state, start: async () => {} } },
       { provide: LanguageService, useValue: { current: signal('pt-BR') } },
@@ -73,19 +69,21 @@ async function open(database = new FakeDatabase(), role: 'admin' | 'scorekeeper'
   const translate = TestBed.inject(TranslateService);
   translate.setTranslation('pt-BR', portuguese);
   translate.use('pt-BR');
-  fixture = TestBed.createComponent(WinnersPage);
+  // Without this, the router does not hear the browser going back.
+  TestBed.inject(Router).setUpLocationChangeListener();
+  const { fixture } = await RouterTestingHarness.create(address);
   const page: HTMLElement = fixture.nativeElement;
-  if (role) await vi.waitFor(() => expect(page.textContent).toContain('/24'));
-  const everywhere = TestbedHarnessEnvironment.documentRootLoader(fixture);
-  const bar = () => page.querySelector('.bar')!.textContent!.replace(/\s+/g, ' ').trim();
+  if (role) await vi.waitFor(() => expect(page.textContent).toContain(shows));
+  const everywhere = TestbedHarnessEnvironment.loader(fixture);
+  /** Only the grid has it, so it is empty while a Category is open. */
+  const bar = () => (page.querySelector('.bar')?.textContent ?? '').replace(/\s+/g, ' ').trim();
   return {
     database,
     page,
     bar,
     says: (text: string) => vi.waitFor(() => expect(bar()).toContain(text)),
     /** What a Category shows in the grid. */
-    cell: (category: string) =>
-      [...page.querySelectorAll('.grid button')].map(({ textContent }) => textContent!.replace(/\s+/g, ' ').trim()).find((text) => text.startsWith(category))!,
+    cell: (category: string) => [...page.querySelectorAll('.grid a')].map(({ textContent }) => textContent!.replace(/\s+/g, ' ').trim()).find((text) => text.startsWith(category))!,
     tap: async (text: string | RegExp) => (await everywhere.getHarness(MatButtonHarness.with({ text }))).click(),
     offers: async (text: string) => (await everywhere.getAllHarnesses(MatButtonHarness.with({ text }))).length > 0,
     pick: async (text: RegExp) => (await everywhere.getHarness(MatListOptionHarness.with({ fullText: text }))).toggle(),
@@ -178,6 +176,42 @@ describe('entering a Winner', () => {
   it('shows nothing to anyone else', async () => {
     const { page } = await open(new FakeDatabase(), null);
     expect(page.querySelector('.grid, .bar')).toBeNull();
+  });
+});
+
+describe('the page of a Category', () => {
+  it('goes back to the grid with the arrow, and sends nothing', async () => {
+    const { tap, page, database } = await open();
+    await tap(/^Som/);
+    await vi.waitFor(() => expect(page.querySelector('h1')!.textContent).toBe('Som'));
+    page.querySelector<HTMLButtonElement>('[aria-label="Voltar para os vencedores"]')!.click();
+    await vi.waitFor(() => expect(page.querySelector('.grid')).not.toBeNull());
+    await seconds(10);
+    expect(database.received).toEqual([]);
+  });
+
+  // The app was closed there, or the address was typed.
+  it('works when the app opens on it', async () => {
+    const { pick, says, page } = await open(new FakeDatabase(), 'admin', '/admin/winners/sound', 'Pecadores');
+    expect(page.querySelector('.grid')).toBeNull();
+    await pick(/Pecadores/);
+    await says('Som, sai em');
+    expect(TestBed.inject(Router).url).toBe('/admin/winners');
+  });
+
+  it('shows nothing to anyone else', async () => {
+    const { page } = await open(new FakeDatabase(), null, '/admin/winners/sound');
+    expect(page.querySelector('mat-selection-list')).toBeNull();
+  });
+
+  it.each([
+    ['there is no such Category', '/admin/winners/dancing', -HOUR],
+    ['people can still pick', '/admin/winners/sound', 24 * HOUR],
+  ])('leads to the grid when %s', async (_, address, ceremony) => {
+    const database = new FakeDatabase();
+    database.now.ceremony = new Date(Date.now() + ceremony);
+    await open(database, 'admin', address);
+    expect(TestBed.inject(Router).url).toBe('/admin/winners');
   });
 });
 

@@ -1,0 +1,56 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  /* The posters stay whole: no round corners, no color behind them, and a row as tall as they need. */
+  @include mat.list-overrides(
+    (
+      list-item-leading-avatar-shape: 0,
+      list-item-leading-avatar-size: 72px,
+      list-item-leading-avatar-color: transparent,
+      list-item-two-line-container-height: 100px,
+      list-item-label-text-size: 17px,
+      list-item-label-text-weight: 700,
+      list-item-label-text-tracking: 0,
+      list-item-supporting-text-size: 15px,
+      list-item-supporting-text-tracking: 0,
+    )
+  );
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -8px;
+
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-surface),
+    )
+  );
+}
+
+h1 {
+  font-size: 44px;
+  outline: none;
+}
+
+.how {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+/* From one side of the phone to the other, with the posters in line with everything else. */
+mat-selection-list {
+  margin-inline: -16px;
+}
+
+app-poster {
+  width: 48px;
+}
