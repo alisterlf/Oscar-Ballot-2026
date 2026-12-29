@@ -1,0 +1,19 @@
+:host {
+  display: grid;
+  justify-items: stretch;
+  gap: 16px;
+}
+
+h1 {
+  font-size: 56px;
+  overflow-wrap: anywhere;
+}
+
+mat-card {
+  margin-bottom: 16px;
+}
+
+.failed {
+  color: var(--mat-sys-error);
+  font-weight: 700;
+}

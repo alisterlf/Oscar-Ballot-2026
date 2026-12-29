@@ -1,0 +1,114 @@
+@if (session.state().kind !== 'joined') {
+  <app-start />
+} @else {
+  @let group = opened();
+  <header>
+    <a matIconButton routerLink="/groups" [attr.aria-label]="'groups.back' | translate">
+      <app-back-arrow />
+    </a>
+    @if (group && group !== 'gone') {
+      <h1>{{ group.name }}</h1>
+      <button matIconButton type="button" [matMenuTriggerFor]="options" [attr.aria-label]="'group.options' | translate">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path [attr.d]="dots" /></svg>
+      </button>
+      <mat-menu #options="matMenu" xPosition="before">
+        @if (group.invite) {
+          <button mat-menu-item type="button" (click)="rename(group.name)">{{ 'group.rename' | translate }}</button>
+          <button mat-menu-item type="button" (click)="replace()">{{ 'group.replace' | translate }}</button>
+        }
+        <button mat-menu-item type="button" (click)="leave()">{{ 'group.leave' | translate }}</button>
+      </mat-menu>
+    }
+  </header>
+
+  <div role="status">
+    @if (notice(); as notice) {
+      <p [class]="notice">{{ (notice === 'failed' ? 'groups.failed' : 'group.' + notice) | translate }}</p>
+    } @else if (!group) {
+      <p>{{ 'start.loading' | translate }}</p>
+    }
+  </div>
+
+  @if (group === 'gone') {
+    <p>{{ 'group.gone' | translate }}</p>
+  } @else if (group) {
+    @if (group.invite; as invite) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>{{ 'group.invite' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ (isFull() ? 'group.inviteFull' : 'group.inviteAbout') | translate }}</p>
+          @if (!isFull()) {
+            <div class="buttons">
+              @if (canShare) {
+                <button matButton="filled" type="button" (click)="send(invite, group.name)">{{ 'group.send' | translate }}</button>
+              }
+              <button matButton="outlined" type="button" (click)="copy(invite)">{{ 'group.copy' | translate }}</button>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @for (list of lists(); track list.title) {
+      @if (list.title; as title) {
+        <h2>{{ title | translate: { count: list.people.length } }}</h2>
+      }
+      <mat-list role="list">
+        @for (person of list.people; track person.id) {
+          <mat-list-item role="listitem">
+            <app-avatar matListItemAvatar [name]="person.displayName" [photoUrl]="person.photoUrl" />
+            <span matListItemTitle>{{ person.id === me() ? ('group.you' | translate: { name: person.displayName }) : person.displayName }}</span>
+            <span matListItemLine>
+              @if (list.title) {
+                <span>{{ 'group.filled' | translate: { filled: person.filled, categories: categories() } }}</span>
+              }
+              @if (person.id === owner()) {
+                <span>{{ (list.title ? ' · ' : '') + ('group.owner' | translate) }}</span>
+              }
+            </span>
+            @if (list.title) {
+              <mat-progress-bar matListItemLine aria-hidden="true" [value]="(100 * person.filled) / categories()" />
+            }
+            @if (group.invite) {
+              <button
+                matIconButton
+                matListItemMeta
+                type="button"
+                [matMenuTriggerFor]="personOptions"
+                [matMenuTriggerData]="{ person }"
+                [attr.aria-label]="'group.personOptions' | translate: { name: person.displayName }"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path [attr.d]="dots" /></svg>
+              </button>
+            }
+          </mat-list-item>
+        }
+      </mat-list>
+    }
+  } @else if (notice() === 'failed') {
+    <button matButton="filled" type="button" (click)="load()">{{ 'start.retry' | translate }}</button>
+  }
+}
+
+<mat-menu #personOptions="matMenu" xPosition="before">
+  <ng-template matMenuContent let-person="person">
+    @if (person.id === me()) {
+      <button mat-menu-item type="button" (click)="leave()">{{ 'group.leave' | translate }}</button>
+    } @else {
+      <button mat-menu-item type="button" (click)="remove(person)">{{ 'group.remove' | translate }}</button>
+    }
+  </ng-template>
+</mat-menu>
+
+<ng-template #confirm let-question>
+  <h2 matDialogTitle>{{ question.title | translate: question }}</h2>
+  <mat-dialog-content>
+    <p>{{ question.about | translate: question }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" matDialogClose>{{ 'groups.cancel' | translate }}</button>
+    <button matButton="filled" type="button" [matDialogClose]="true">{{ question.confirm | translate }}</button>
+  </mat-dialog-actions>
+</ng-template>

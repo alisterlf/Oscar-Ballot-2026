@@ -1,0 +1,35 @@
+<h1>{{ 'tabs.groups' | translate }}</h1>
+
+@if (approval() === 'pending') {
+  <p>{{ 'groups.waiting' | translate }}</p>
+} @else if (approval() === 'blocked') {
+  <p>{{ 'approval.title.blocked' | translate }}</p>
+} @else {
+  @if (groups(); as groups) {
+    @if (groups.length) {
+      <mat-nav-list>
+        @for (group of groups; track group.id) {
+          <mat-divider />
+          <a mat-list-item [routerLink]="['/groups', group.id]">
+            <span matListItemTitle>{{ group.name }}</span>
+            <span matListItemLine>
+              <span>{{ (group.people === 1 ? 'groups.peopleOne' : 'groups.people') | translate: { count: group.people } }}</span>
+              @if (group.isOwner) {
+                <span>{{ ' · ' + ('groups.mine' | translate) }}</span>
+              }
+            </span>
+          </a>
+        }
+        <mat-divider />
+      </mat-nav-list>
+    } @else {
+      <p>{{ 'groups.none' | translate }}</p>
+    }
+    <button matButton="filled" type="button" (click)="create()">{{ 'groups.create' | translate }}</button>
+  } @else if (failed()) {
+    <p role="alert">{{ 'groups.failed' | translate }}</p>
+    <button matButton="filled" type="button" (click)="load()">{{ 'start.retry' | translate }}</button>
+  } @else {
+    <p role="status">{{ 'start.loading' | translate }}</p>
+  }
+}

@@ -1,3 +1,4 @@
+import type { RememberedInvite } from '../../../src/app/groups/group.ts';
 import { isLanguage } from '../../../src/app/language/language.ts';
 import { toDisplayName } from '../../../src/app/session/display-name.ts';
 
@@ -19,15 +20,6 @@ export interface Profile {
   role?: 'admin' | 'scorekeeper' | null;
   /** The invites to Groups that they opened while waiting. After the approval, only the ones that did not work. */
   invites?: RememberedInvite[];
-}
-
-export interface RememberedInvite {
-  /** As it was when they opened it. */
-  groupName: string;
-  /** While it waits for the approval. */
-  token?: string;
-  /** Why they did not enter: the link was replaced, or 200 people were there already. */
-  problem?: 'ended' | 'full';
 }
 
 /** What Approved Users see of each other. Whoever has one is an Approved User, also for the access rules. */

@@ -91,12 +91,12 @@ export async function expireSignIn(page: Page): Promise<void> {
   expect(expired).toBeGreaterThan(0);
 }
 
-/** Joins with the Google name, and resolves to the internal id. */
-export async function join(page: Page, person: Person): Promise<string> {
-  await page.goto('/');
+/** Joins with the Google name, and resolves to the internal id. It can start at another address, such as an invite. */
+export async function join(page: Page, person: Person, address = '/', sees = `Oi, ${person.name}`): Promise<string> {
+  await page.goto(address);
   await signInWithGoogle(page, person);
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText(`Oi, ${person.name}`)).toBeVisible(slowly);
+  await expect(page.getByText(sees)).toBeVisible(slowly);
   const { localId } = (await signInRecord(page, person))!;
   return localId;
 }
@@ -215,4 +215,17 @@ async function exists(page: Page, address: string): Promise<boolean> {
 export async function runDailyCleanup(page: Page): Promise<boolean> {
   const response = await page.request.post(`http://127.0.0.1:5001/functions/projects/${PROJECT}/triggers/southamerica-east1-cleanUpAccounts-0`, { data: {}, timeout: 30_000 });
   return response.ok();
+}
+
+/** What the Admin's approval does. The test that uses the real one is approving.spec.ts, because there is only one Admin. */
+export async function approve(page: Page, id: string, name: string): Promise<void> {
+  const writes = [
+    {
+      update: { name: `projects/${PROJECT}/databases/(default)/documents/users/${id}`, fields: { approval: { stringValue: 'approved' } } },
+      updateMask: { fieldPaths: ['approval'] },
+    },
+    { update: { name: `projects/${PROJECT}/databases/(default)/documents/cards/${id}`, fields: { displayName: { stringValue: name }, photoUrl: { nullValue: null } } } },
+  ];
+  const response = await page.request.post(`${DATABASE}:commit`, { headers: asOwner, data: { writes } });
+  expect(response.ok()).toBe(true);
 }

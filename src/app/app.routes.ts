@@ -8,6 +8,8 @@ export const routes: Routes = [
   { path: 'category/:category/:nominee', component: Start },
   { path: 'films', component: Start, data: { tab: 'films' } },
   { path: 'groups', component: Start, data: { tab: 'groups' } },
+  { path: 'groups/:group', loadComponent: async () => (await import('./groups/group-page')).GroupPage },
+  { path: 'invite/:token', loadComponent: async () => (await import('./groups/invite-page')).InvitePage },
   { path: 'leaderboard', component: Start, data: { tab: 'leaderboard' } },
   { path: 'privacy', loadComponent: async () => (await import('./privacy/privacy')).Privacy },
   { path: 'nominees/:edition', loadComponent: async () => (await import('./nominees/nominees')).Nominees },

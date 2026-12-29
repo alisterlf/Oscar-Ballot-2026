@@ -1,0 +1,57 @@
+@let state = session.state();
+@if (state.kind !== 'joined') {
+  @if (state.kind === 'signed-out' || state.kind === 'joining') {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'invite.title' | translate }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ (state.kind === 'joining' ? 'invite.join' : 'invite.signIn') | translate }}</p>
+      </mat-card-content>
+    </mat-card>
+  }
+  <app-start />
+} @else if (approval() === 'blocked') {
+  <p>{{ 'approval.title.blocked' | translate }}</p>
+} @else {
+  @if (invitation(); as invitation) {
+    @switch (invitation.kind) {
+      @case ('ended') {
+        <p>{{ 'invite.ended' | translate }}</p>
+      }
+      @case ('too-many') {
+        <p>{{ 'invite.tooMany' | translate }}</p>
+      }
+      @case ('waiting') {
+        <p>{{ 'invite.to' | translate }}</p>
+        <h1>{{ invitation.name }}</h1>
+        <p>{{ 'invite.waiting' | translate }}</p>
+      }
+      @default {
+        <p>{{ 'invite.to' | translate }}</p>
+        <h1>{{ invitation.name }}</h1>
+        @if (invitation.owner; as name) {
+          <p>{{ 'invite.owner' | translate: { name } }}</p>
+        }
+        <p>{{ (invitation.kind === 'full' ? 'invite.full' : 'invite.seen') | translate }}</p>
+      }
+    }
+  } @else if (!failed()) {
+    <p role="status">{{ 'start.loading' | translate }}</p>
+  }
+
+  <div role="alert">
+    @if (failed()) {
+      <p class="failed">{{ 'groups.failed' | translate }}</p>
+    }
+  </div>
+
+  @if (invitation()?.kind === 'open') {
+    <button matButton="filled" type="button" [disabled]="working()" disabledInteractive (click)="join()">{{ 'invite.enter' | translate }}</button>
+    <a matButton="outlined" routerLink="/">{{ 'invite.notNow' | translate }}</a>
+  } @else if (invitation()) {
+    <a matButton="filled" routerLink="/">{{ 'invite.toBallot' | translate }}</a>
+  } @else if (failed()) {
+    <button matButton="filled" type="button" (click)="load()">{{ 'start.retry' | translate }}</button>
+  }
+}

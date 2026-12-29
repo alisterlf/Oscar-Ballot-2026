@@ -7,6 +7,7 @@ What the app cannot do by itself, on the phone. It is published by merging to `m
 | `eraseAccount` | The app | Erases whoever is calling, at once and with no undo |
 | `join` | The app | Makes whoever is calling a Pending User, unless 50 people are already waiting |
 | `decideAboutPeople` | The app, only for the Admin | Approves, blocks or unblocks one or more people. It skips whoever is no longer where the Admin saw them, because the list on the phone can be old |
+| `groups` | The app | Everything about Groups: creating, opening, joining, leaving, and what only the Group Owner may do. One function for all of it, so that only the first request of a visit waits for it to start |
 | `cleanUpAccounts` | Google, every day at 04:00 in Brasília | Erases people who signed in and did not finish joining in 7 days, and data left without a sign-in record |
 
 ## Erasing a person
@@ -40,6 +41,15 @@ npm.cmd run make-admin --prefix functions -- alister-ballot THE-EMAIL
 
 It also approves that person. If someone else was the Admin, they no longer are, and stay approved.
 
+## Groups
+
+`groups/{id}` has the name and `members`, their internal ids, the longest in the Group first. **The first one is always the Group Owner,** so a Group passes on by taking the first one out. The rules are in [groups.ts](src/groups/groups.ts).
+
+- **The invite is in `invites/{token}`,** a collection that no phone can read. The server tells the link only to the Group Owner. Replacing it erases one document and makes another in the same step.
+- **A Pending User who opens an invite** gets it saved in their Profile, as `invites`. `letIn()` in people.ts uses it on approval, through blocking.ts. What did not work stays there with the reason, so that the app can tell them.
+- **Limits:** 200 people in a Group, and 20 Groups for one person.
+- **Reads:** the list of someone's Groups is one for each Group. Opening one is two for each person in it, plus three.
+
 ## Adding a function
 
 1. Make a folder in `src/` for the subject. Keep the rules in a file that knows nothing about Google, as in [accounts.ts](src/accounts/accounts.ts), and Google in another one.
@@ -64,8 +74,8 @@ To run them on your computer, install the packages of this folder too, with `npm
 
 | Identity on `alister-ballot` | What it can do |
 | --- | --- |
-| `game-server` | `join` and `decideAboutPeople`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
-| `erase-accounts` | `eraseAccount` and `cleanUpAccounts`. The custom role `accountEraser`: read and erase documents and sign-in records. In the backup bucket: only create files inside `deleted-accounts/`. It cannot read the copies |
+| `game-server` | `join`, `decideAboutPeople` and `groups`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
+| `erase-accounts` | `eraseAccount` and `cleanUpAccounts`. The custom role `accountEraser`: read, save and erase documents, and read and erase sign-in records. It saves because a Group passes on when its Group Owner erases the account. In the backup bucket: only create files inside `deleted-accounts/`. It cannot read the copies |
 | `github-deploy` | Publishes. The custom role `functionsPublisher`: create and change functions and their schedule. It can only run them as the two above, or as the identity below. It can see whether billing is on, but not change it, and it has no access to the copies |
 | The default compute identity | Builds the code: reads it, saves the image and writes the build log. Google had made it an Editor of the whole project, and that was removed |
 

@@ -21,6 +21,9 @@ const WAITED = 'waited';
           </mat-card-header>
           <mat-card-content>
             <p>{{ 'approval.about.' + notice | translate }}</p>
+            @for (invite of invites(); track $index) {
+              <p>{{ 'approval.invites.' + (invite.problem ?? 'waiting') | translate: { group: invite.groupName } }}</p>
+            }
           </mat-card-content>
           @if (notice === 'welcome') {
             <mat-card-actions align="end">
@@ -42,6 +45,12 @@ export class ApprovalNotice {
     if (state.kind !== 'joined') return null;
     if (state.approval === 'approved') return this.waited() === state.id ? 'welcome' : null;
     return state.approval === 'pending' ? 'waiting' : 'blocked';
+  });
+
+  /** To Groups. After the approval, only the ones that did not work. */
+  protected readonly invites = computed(() => {
+    const state = this.session.state();
+    return (state.kind === 'joined' && state.invites) || [];
   });
 
   constructor() {

@@ -17,6 +17,7 @@
     "lost": [
       "Your ballot: predictions and favorites",
       "The films you marked as watched",
+      "Your groups. The ones you run pass to whoever has been in them the longest, or are erased if nobody else is in them",
       "Your profile: name, email, photo, language and approval",
       "Your sign-in: Google name, email and photo"
     ],
@@ -44,7 +45,6 @@
     "leaderboard": "Leaderboard"
   },
   "soon": {
-    "groups": "Groups are not ready yet. Here you will compare your predictions with friends and family.",
     "leaderboard": "The leaderboard is not ready yet. Here you will follow who gets the most predictions right on Oscar night."
   },
   "signIn": {
@@ -78,7 +78,7 @@
   },
   "ballot": {
     "hello": "Hi, {{name}}",
-    "rehearsal": "A rehearsal with the 2026 nominees. The 2027 ones come out on January 21, and the rehearsal ballots are erased before that.",
+    "rehearsal": "A rehearsal with the 2026 nominees. The 2027 ones come out on January 21, and the ballots and groups of the rehearsal are erased before that.",
     "toLock": "until picks close, on {{lock}}",
     "locked": "Picks are closed",
     "lockedAt": "since {{lock}}",
@@ -109,7 +109,74 @@
       "welcome": "Welcome! You now play with everyone.",
       "blocked": "Your ballot is still here. Only you and the person who runs the app can see it."
     },
+    "invites": {
+      "waiting": "Invite saved: {{group}}",
+      "ended": "You didn't get into the group {{group}}, because its link was replaced. Ask whoever sent it for a new one.",
+      "full": "You didn't get into the group {{group}}, because it already has 200 people."
+    },
     "gotIt": "Got it"
+  },
+  "groups": {
+    "none": "You aren't in any group yet. Create one and send the invite, or open an invite someone sent you.",
+    "waiting": "You can create and join groups once you are approved.",
+    "people": "{{count}} people",
+    "peopleOne": "1 person",
+    "mine": "you run it",
+    "create": "Create a group",
+    "createTitle": "New group",
+    "name": "Group name",
+    "nameHint": "Up to 40 characters",
+    "nameError": "Type a name with up to 40 characters",
+    "tooMany": "You are already in 20 groups, which is the limit. Leave one to create another.",
+    "failed": "We couldn't confirm it. Check your connection and try again.",
+    "cancel": "Cancel",
+    "back": "Back to the groups"
+  },
+  "group": {
+    "gone": "This group no longer exists, or you aren't in it. To get in, ask whoever runs it for the invite link.",
+    "options": "Group options",
+    "invite": "Invite",
+    "inviteAbout": "Send the link to the people you want in the group. Anyone still waiting for approval gets in as soon as it comes.",
+    "inviteFull": "The group already has 200 people. The link works again when someone leaves.",
+    "send": "Send link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "message": "Join my group on Awards Ballot, {{name}}, to compare our Oscar predictions:",
+    "missing": "Still filling in ({{count}})",
+    "complete": "Ballot complete ({{count}})",
+    "filled": "{{filled}} of {{categories}} categories",
+    "you": "{{name}} (you)",
+    "owner": "Runs the group",
+    "rename": "Rename",
+    "save": "Save",
+    "personOptions": "Options for {{name}}",
+    "remove": "Remove from the group",
+    "removeTitle": "Remove {{name}}?",
+    "removeAbout": "Anyone who still has the link can come back. To prevent that, replace the link too.",
+    "replace": "Replace the link",
+    "replaceTitle": "Replace the link?",
+    "replaceAbout": "The current link stops working at once, even for people who opened it and are waiting for approval. Everyone in the group stays in it.",
+    "replaced": "Link replaced. The old one no longer works.",
+    "leave": "Leave the group",
+    "leaveTitle": "Leave the group?",
+    "leaveAbout": "You will need an invite to come back.",
+    "leavePasses": "The group passes to whoever has been in it the longest, {{next}}, with a new link. You will need an invite to come back.",
+    "leaveLast": "You are the only one in the group, so it will be erased."
+  },
+  "invite": {
+    "title": "You got an invite",
+    "signIn": "It is for a group on Awards Ballot. Sign in to see which one.",
+    "join": "It is for a group. Finish joining the app to see which one.",
+    "to": "Invite to the group",
+    "owner": "Who runs the group: {{name}}",
+    "seen": "People in the group see your name, your photo and how many categories you have filled in. They don't see your picks.",
+    "enter": "Join the group",
+    "notNow": "Not now",
+    "waiting": "Invite saved. You get into the group as soon as you are approved. In the meantime, fill in your ballot.",
+    "toBallot": "Go to the ballot",
+    "full": "This group already has 200 people, so you can't get in right now.",
+    "ended": "This invite no longer works. Ask whoever sent it for a new one.",
+    "tooMany": "You are already in 20 groups, which is the limit. Leave one to join this one."
   },
   "people": {
     "title": "People",
@@ -131,8 +198,8 @@
     "failed": "We couldn't confirm it. Check your connection and try again.",
     "blockTitle": "Block {{name}}?",
     "blockTitleMany": "Block {{count}} people?",
-    "blockAbout": "Whoever is blocked disappears from everyone else at once, and sees nothing more from them. They still see the nominees and their own ballot, with a short notice that gives no reason.",
-    "blockUndo": "You can unblock them later.",
+    "blockAbout": "Whoever is blocked disappears from everyone else at once, leaves every group and sees nothing more from the others. They still see the nominees and their own ballot, with a short notice that gives no reason.",
+    "blockUndo": "You can unblock them later. They will need a new invite to get back into each group.",
     "cancel": "Cancel"
   },
   "films": {
@@ -184,7 +251,7 @@
       {
         "title": "The app is still being built",
         "text": [
-          "Today you can sign in, choose a name, fill in a rehearsal ballot with the 2026 nominees, mark the films you have watched and erase your account. The rehearsal ballots are erased before the 2027 nominees come out. Groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
+          "Today you can sign in, choose a name, fill in a rehearsal ballot with the 2026 nominees, mark the films you have watched, create groups and erase your account. The ballots and groups of the rehearsal are erased before the 2027 nominees come out. Comments, reminders and leaderboards come later. This page already says how they will treat your data.",
           "If something important changes here, the app tells you the next time you open it."
         ]
       },
@@ -192,7 +259,7 @@
         "title": "What we keep, and why",
         "text": [
           "From your Google account: your name, email address and photo, to sign you in and to know who you are.",
-          "Your profile: the name you chose, your email address, your photo, your language, the day you joined, and whether and when you were approved or blocked.",
+          "Your profile: the name you chose, your email address, your photo, your language, the day you joined, whether and when you were approved or blocked, and the group invites you opened while you waited.",
           "What you do in the app: your ballot, the films you marked as watched, your groups, your comments and the comments you reported. If you turn on reminders, we also keep the address your phone gives us to send them.",
           "On your own device: your language, your theme, your sign-in and whether you waited for approval on it."
         ]
@@ -200,7 +267,7 @@
       {
         "title": "Who sees what",
         "text": [
-          "Until you are approved, only the person who runs the app sees that you exist, and you see nothing about other people.",
+          "Until you are approved, only the person who runs the app sees that you exist, and you see nothing about other people, except the name of the group when you open an invite.",
           "Approved people see your name, your photo and your comments. They see your ballot after picks close, five minutes before the ceremony. If you create a link to your ballot, approved people who have it can see your ballot before that.",
           "People in your groups see how many categories you have filled in.",
           "Only you see which films you marked as watched.",
@@ -210,7 +277,7 @@
       {
         "title": "What the person who runs the app sees",
         "text": [
-          "Your email address, the day you signed up, how many categories you have filled in, the group invite that brought you, your ballot at any time, and which comments you reported. That person also plays."
+          "Your email address, the day you signed up, how many categories you have filled in, the group invites that brought you, your groups, your ballot at any time, and which comments you reported. That person also plays."
         ]
       },
       {

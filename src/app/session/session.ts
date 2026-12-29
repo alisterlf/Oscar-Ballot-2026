@@ -9,7 +9,7 @@ export type SessionState =
   | { kind: 'failed' }
   | { kind: 'signed-out'; notice?: 'declined' | 'erased' | 'failed' }
   | { kind: 'joining'; account: Account }
-  | ({ kind: 'joined'; id: string } & Pick<Profile, 'displayName' | 'photoUrl' | 'approval' | 'role'>);
+  | ({ kind: 'joined'; id: string } & Pick<Profile, 'displayName' | 'photoUrl' | 'approval' | 'role' | 'invites'>);
 
 /** Who is using the app, from opening it to having joined. */
 @Injectable({ providedIn: 'root' })
@@ -32,7 +32,7 @@ export class Session {
       if (this.watching) return;
       this.watching = true;
       backend.watchAccount((account) => this.show(backend, account));
-      this.document.addEventListener('visibilitychange', () => this.lookAgain(backend));
+      this.document.addEventListener('visibilitychange', () => this.lookAgain());
     } catch {
       this.current.set({ kind: 'failed' });
     }
@@ -118,14 +118,15 @@ export class Session {
   }
 
   /** An installed app can stay open for days, and the Admin may have decided in the meantime. */
-  private async lookAgain(backend: FirebaseBackend): Promise<void> {
+  async lookAgain(): Promise<void> {
     const { account } = this;
     if (this.document.visibilityState !== 'visible' || !account || this.current().kind !== 'joined') return;
+    const backend = await this.backend.open();
     const profile = await backend.readProfile(account.id).catch(() => null);
     if (profile && this.account === account && this.current().kind === 'joined') this.current.set(joined(account.id, profile));
   }
 }
 
-function joined(id: string, { displayName, photoUrl, approval, role }: Profile): SessionState {
-  return { kind: 'joined', id, displayName, photoUrl, approval, role };
+function joined(id: string, { displayName, photoUrl, approval, role, invites }: Profile): SessionState {
+  return { kind: 'joined', id, displayName, photoUrl, approval, role, invites };
 }

@@ -213,9 +213,9 @@ describe('the Group Owner', () => {
 
   it('replaces the link, and the old one stops at once', async () => {
     const { group, token } = await family('bia');
-    await rules.replaceInvite('ana', group, database);
-    const now = await linkOf(group, 'ana');
+    const now = await rules.replaceInvite('ana', group, database);
     expect(now).not.toBe(token);
+    expect(await linkOf(group, 'ana')).toBe(now);
     expect(await rules.openInvite('caio', token, database)).toEqual({ kind: 'ended' });
     expect(await rules.join('caio', token, database)).toEqual({ kind: 'ended' });
     expect(await rules.join('caio', now, database)).toEqual({ kind: 'joined', group });

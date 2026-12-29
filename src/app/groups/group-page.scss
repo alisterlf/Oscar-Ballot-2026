@@ -1,0 +1,71 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-surface),
+    )
+  );
+
+  @include mat.list-overrides(
+    (
+      list-item-label-text-size: 17px,
+      list-item-label-text-weight: 700,
+      list-item-label-text-tracking: 0,
+      list-item-supporting-text-size: 15px,
+      list-item-supporting-text-tracking: 0,
+      list-item-leading-avatar-color: var(--mat-sys-outline-variant),
+      list-item-three-line-container-height: 76px,
+    )
+  );
+
+  @include mat.progress-bar-overrides(
+    (
+      track-color: var(--mat-sys-outline-variant),
+    )
+  );
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline: -8px;
+}
+
+h1 {
+  flex: 1;
+  font-size: 44px;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin-top: 32px;
+  font-size: 30px;
+}
+
+mat-card {
+  margin-top: 16px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+mat-list {
+  margin-inline: -16px;
+}
+
+[role='status'] p {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.failed {
+  color: var(--mat-sys-error);
+}

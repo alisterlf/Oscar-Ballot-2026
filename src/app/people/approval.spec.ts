@@ -91,6 +91,31 @@ describe('where a person stands with the Admin', () => {
     expect(text()).toBe('');
   });
 
+  it('says which invites to Groups are saved while they wait', async () => {
+    const { text } = await open(
+      (backend) =>
+        (backend.profile!.invites = [
+          { groupName: 'Família', token: 'abc' },
+          { groupName: 'Trabalho', token: 'def' },
+        ]),
+    );
+    expect(text()).toContain('Convite guardado: Família');
+    expect(text()).toContain('Convite guardado: Trabalho');
+  });
+
+  it('says with the welcome which invites did not work, and why', async () => {
+    const { backend, text } = await open((backend) => (backend.profile!.invites = [{ groupName: 'Família', token: 'abc' }]));
+    backend.profile!.approval = 'approved';
+    backend.profile!.invites = [
+      { groupName: 'Família', problem: 'ended' },
+      { groupName: 'Trabalho', problem: 'full' },
+    ];
+    comeBack();
+    await vi.waitFor(() => expect(text()).toContain('Sua entrada foi aprovada'));
+    expect(text()).toContain('Você não entrou no grupo Família, porque o link foi trocado.');
+    expect(text()).toContain('Você não entrou no grupo Trabalho, porque ele já tem 200 pessoas.');
+  });
+
   it('tells a Blocked User without a reason', async () => {
     const { text } = await open((backend) => (backend.profile!.approval = 'blocked'));
     expect(text()).toContain('Você não participa com as outras pessoas');

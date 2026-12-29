@@ -1,8 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { toGroupName } from '../../../src/app/groups/group-name.ts';
-import type { Card, Profile, RememberedInvite } from '../people/people.ts';
+import { type Created, GROUP_MOST_PEOPLE, type Invitation, type Joined, type OpenGroup, type RememberedInvite, toGroupName } from '../../../src/app/groups/group.ts';
+import type { Card, Profile } from '../people/people.ts';
 
-const MOST_PEOPLE = 200;
 /** For each person. Every Winner makes the Leaderboard of every Group again. */
 const MOST_GROUPS = 20;
 
@@ -52,7 +51,7 @@ export class Refused extends Error {
 }
 
 /** Makes a Group with only its Group Owner in it. */
-export async function create(by: string, name: unknown, groups: Groups): Promise<{ kind: 'created'; group: string } | { kind: 'too-many' }> {
+export async function create(by: string, name: unknown, groups: Groups): Promise<Created> {
   const valid = validName(name);
   return groups.together(async (records) => {
     await onlyApproved(by, records);
@@ -64,16 +63,7 @@ export async function create(by: string, name: unknown, groups: Groups): Promise
   });
 }
 
-export type Invitation =
-  /** There is no such invite, or not any more. */
-  | { kind: 'ended' }
-  /** A Pending User sees nothing else, because they see nothing about other people. It waits for the approval. */
-  | { kind: 'waiting'; name: string }
-  /** They are in the Group already. */
-  | { kind: 'member'; name: string; group: string }
-  | { kind: 'open' | 'full'; name: string; owner: string | null };
-
-/** What an invite shows, before the person decides. For a Pending User, it is also remembered. */
+/** For a Pending User, it is also remembered. */
 export async function openInvite(by: string, token: string, groups: Groups): Promise<Invitation> {
   const { found, isWaiting } = await groups.together(async (records) => {
     const standing = await records.standing(by);
@@ -92,17 +82,17 @@ export async function openInvite(by: string, token: string, groups: Groups): Pro
   if (members.includes(by)) return { kind: 'member', name, group: id };
   const owner = members[0]!;
   const cards = await groups.cardsOf([owner]);
-  return { kind: members.length < MOST_PEOPLE ? 'open' : 'full', name, owner: cards.get(owner)?.displayName ?? null };
+  return { kind: members.length < GROUP_MOST_PEOPLE ? 'open' : 'full', name, owner: cards.get(owner)?.displayName ?? null };
 }
 
-export async function join(by: string, token: string, groups: Groups): Promise<{ kind: 'joined'; group: string } | { kind: 'ended' | 'full' | 'too-many' }> {
+export async function join(by: string, token: string, groups: Groups): Promise<Joined> {
   return groups.together(async (records) => {
     await onlyApproved(by, records);
     const found = await invited(token, records);
     if (!found) return { kind: 'ended' };
     const { id, name, members } = found;
     if (members.includes(by)) return { kind: 'joined', group: id };
-    if (members.length >= MOST_PEOPLE) return { kind: 'full' };
+    if (members.length >= GROUP_MOST_PEOPLE) return { kind: 'full' };
     if ((await records.countGroupsOf(by)) >= MOST_GROUPS) return { kind: 'too-many' };
     records.saveGroup(id, { name, members: [...members, by] });
     return { kind: 'joined', group: id };
@@ -124,20 +114,12 @@ export async function enterRemembered(id: string, groups: Groups): Promise<void>
       const found = token ? await invited(token, records) : null;
       if (!found) problems.push({ groupName, problem: problem ?? 'ended' });
       else if (found.members.includes(id)) continue;
-      else if (found.members.length >= MOST_PEOPLE) problems.push({ groupName, problem: 'full' });
+      else if (found.members.length >= GROUP_MOST_PEOPLE) problems.push({ groupName, problem: 'full' });
       else entered.set(found.id, { name: found.name, members: [...found.members, id] });
     }
     for (const [group, changed] of entered) records.saveGroup(group, changed);
     records.remember(id, problems);
   });
-}
-
-export interface OpenGroup {
-  name: string;
-  /** The longest in the Group first, so the Group Owner is the first one. */
-  people: { id: string; displayName: string; photoUrl: string | null; filled: number }[];
-  /** Only the Group Owner gets it. */
-  invite: string | null;
 }
 
 /** Who is in a Group, and how full each Ballot is. Never which picks. For its people and the Admin. */
@@ -165,10 +147,10 @@ export async function rename(by: string, id: string, name: unknown, groups: Grou
 }
 
 /** The old link stops at once, also for Pending Users who opened it before. */
-export async function replaceInvite(by: string, id: string, groups: Groups): Promise<void> {
-  await groups.together(async (records) => {
+export async function replaceInvite(by: string, id: string, groups: Groups): Promise<string> {
+  return groups.together(async (records) => {
     await owned(by, id, records);
-    newInvite(id, await records.inviteOf(id), records);
+    return newInvite(id, await records.inviteOf(id), records);
   });
 }
 
@@ -213,9 +195,11 @@ async function owned(by: string, id: string, records: Records): Promise<Group> {
   return group;
 }
 
-function newInvite(group: string, old: string | null, records: Records): void {
+function newInvite(group: string, old: string | null, records: Records): string {
+  const token = random(16);
   if (old) records.removeInvite(old);
-  records.saveInvite(random(16), group);
+  records.saveInvite(token, group);
+  return token;
 }
 
 /** The Group that an invite leads to now. */
