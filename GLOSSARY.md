@@ -53,7 +53,7 @@ The **Nominee** a person is cheering for in a **Category**, whether or not they 
 _Avoid_: Vote, wish, cheer
 
 **Ballot Link**:
-A web address an **Approved User** creates so that anyone can see their **Ballot** for one **Edition** without signing in. It follows later changes until they turn it off.
+A web address an **Approved User** creates so that other Approved Users can see their **Ballot** for one **Edition**, even before the **Lock**. It follows later changes until they turn it off.
 _Avoid_: Shared link, public link, invite link
 
 **Pending User**:
