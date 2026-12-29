@@ -5,8 +5,11 @@ import { DEFAULTS } from '../defaults.ts';
 import * as accounts from './accounts.ts';
 import { googlePeople } from './google-people.ts';
 
-/** It can erase people, and add to the list of deleted accounts, but not read the copies. */
-const serviceAccount = 'erase-accounts@';
+/**
+ * It can erase people, and add to the list of deleted accounts, but not read the copies.
+ * Google Cloud Scheduler refuses the short form, "erase-accounts@".
+ */
+const serviceAccount = 'erase-accounts@alister-ballot.iam.gserviceaccount.com';
 
 /** Erases whoever is calling, at once and with no undo. */
 export const eraseAccount = onCall({ ...DEFAULTS, serviceAccount }, async ({ auth }) => {
