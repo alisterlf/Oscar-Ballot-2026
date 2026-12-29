@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 const PHOTO = 'https://example.com/ana.jpg';
@@ -78,6 +78,55 @@ describe('the image addresses', () => {
     await assertFails(setDoc(doc(ana(), 'images/2026'), expiring(2)));
     await assertFails(deleteDoc(doc(ana(), 'images/2026')));
   });
+});
+
+describe('a Ballot', () => {
+  const MINUTE = 60_000;
+  const picks = (changes: object = {}) => ({ predictions: { sound: 'sound-f1' }, savedAt: serverTimestamp(), ...changes });
+  const save = (person: ReturnType<typeof ana>, path: string, changes?: object) => setDoc(doc(person, path), picks(changes), { merge: true });
+  const inMinutes = (minutes: number) => Timestamp.fromMillis(Date.now() + minutes * MINUTE);
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (admin) => {
+      await setDoc(doc(admin.firestore(), 'editions/2026'), { ceremonyAt: inMinutes(60) });
+      await setDoc(doc(admin.firestore(), 'editions/2025'), { ceremonyAt: inMinutes(4) });
+      await setDoc(doc(admin.firestore(), 'editions/2024'), { liveUpdates: false });
+      await setDoc(doc(admin.firestore(), 'editions/2025/ballots/bia'), { predictions: { sound: 'sound-f1' } });
+    }),
+  );
+
+  it('is saved by its owner, one pick after the other', async () => {
+    await assertSucceeds(save(bia(), 'editions/2026/ballots/bia'));
+    await assertSucceeds(save(bia(), 'editions/2026/ballots/bia', { predictions: {}, favorites: { casting: 'casting-hamnet' } }));
+    await assertSucceeds(save(bia(), 'editions/2026/ballots/bia', { predictions: { sound: deleteField() } }));
+  });
+  it('can be read by its owner, even before it exists and after the Lock', async () => {
+    await assertSucceeds(getDoc(doc(bia(), 'editions/2026/ballots/bia')));
+    await assertSucceeds(getDoc(doc(bia(), 'editions/2025/ballots/bia')));
+  });
+  it('cannot be read or changed by anyone else', async () => {
+    await assertFails(getDoc(doc(ana(), 'editions/2026/ballots/bia')));
+    await assertFails(getDoc(doc(stranger(), 'editions/2026/ballots/bia')));
+    await assertFails(getDocs(collection(bia(), 'editions/2026/ballots')));
+    await assertFails(save(ana(), 'editions/2026/ballots/bia'));
+    await assertFails(save(stranger(), 'editions/2026/ballots/bia'));
+  });
+  it('needs its owner to have joined', () => assertFails(save(ana(), 'editions/2026/ballots/ana')));
+  it('is closed from five minutes before the Ceremony on', () => assertFails(save(bia(), 'editions/2025/ballots/bia')));
+  it('is closed while the Ceremony has no date, or there is no such Edition', async () => {
+    await assertFails(save(bia(), 'editions/2024/ballots/bia'));
+    await assertFails(save(bia(), 'editions/2023/ballots/bia'));
+  });
+  it('cannot be erased from the app', async () => {
+    await assertSucceeds(save(bia(), 'editions/2026/ballots/bia'));
+    await assertFails(deleteDoc(doc(bia(), 'editions/2026/ballots/bia')));
+  });
+  it.each([
+    ['another field', { points: 24 }],
+    ['a made-up time', { savedAt: Timestamp.fromMillis(0) }],
+    ['picks that are not a list', { predictions: 'all of them' }],
+    ['too many picks', { favorites: Object.fromEntries(Array.from({ length: 31 }, (_, index) => [`c${index}`, 'x'])) }],
+    ['very long picks', { favorites: { sound: 'x'.repeat(3001) } }],
+  ])('refuses %s', (_, changes) => assertFails(save(bia(), 'editions/2026/ballots/bia', changes)));
 });
 
 describe('joining', () => {

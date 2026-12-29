@@ -1,0 +1,68 @@
+<header>
+  @if (photoUrl(); as photo) {
+    <img [src]="photo" alt="" width="40" height="40" referrerpolicy="no-referrer" />
+  }
+  <h1>{{ 'ballot.hello' | translate: { name: displayName() } }}</h1>
+</header>
+<p class="rehearsal">{{ 'ballot.rehearsal' | translate }}</p>
+
+<div class="when">
+  @if (countdown(); as countdown) {
+    <strong>{{ countdown }}</strong>
+    <span>{{ 'ballot.toLock' | translate: { lock: lock() } }}</span>
+  } @else if (lock(); as lock) {
+    <strong>{{ 'ballot.locked' | translate }}</strong>
+    <span>{{ 'ballot.lockedAt' | translate: { lock } }}</span>
+  } @else {
+    <span>{{ 'ballot.noDate' | translate }}</span>
+  }
+</div>
+
+<div role="status">
+  @if (store.problem(); as problem) {
+    <p class="problem">{{ (problem === 'locked' ? 'ballot.refused' : 'ballot.notSaved') | translate }}</p>
+  }
+</div>
+
+@if (!left()) {
+  <p class="full">{{ 'ballot.full' | translate }}</p>
+} @else if (store.canChange()) {
+  <button class="left" type="button" [attr.aria-pressed]="onlyLeft()" (click)="onlyLeft.set(!onlyLeft())">
+    {{ (left() === 1 ? 'ballot.onlyLeftOne' : 'ballot.onlyLeft') | translate: { left: left() } }}
+  </button>
+}
+
+<ul>
+  @for (tile of tiles(); track tile.id) {
+    <li>
+      <a [routerLink]="['/category', tile.id]">
+        <h2>{{ tile.name }}</h2>
+        @if (tile.prediction && tile.prediction.id === tile.favorite?.id) {
+          <div class="picks same">
+            <app-text-poster [text]="tile.prediction.poster.text" [colors]="tile.prediction.poster.colors" />
+            <div class="both">
+              <app-pick-mark pick="prediction" look="plain" />
+              <app-pick-mark class="heart" pick="favorite" look="plain" />
+            </div>
+          </div>
+        } @else {
+          <div class="picks">
+            @for (one of picks; track one.pick) {
+              <div class="pick">
+                @if (tile[one.pick]; as picked) {
+                  <app-text-poster [text]="picked.poster.text" [colors]="picked.poster.colors" />
+                  <app-pick-mark [class.heart]="one.pick === 'favorite'" [pick]="one.pick" look="plain" />
+                } @else {
+                  <div class="none">
+                    <app-pick-mark [pick]="one.pick" look="outline" />
+                    <small>{{ one.word | translate }}</small>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </a>
+    </li>
+  }
+</ul>

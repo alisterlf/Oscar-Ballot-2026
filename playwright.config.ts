@@ -16,7 +16,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'app', testIgnore: /new-version/ },
+    // The 2026 Nominees and the date of the Ceremony, which the other tests need.
+    { name: 'load', testMatch: /load\.setup/ },
+    { name: 'app', testIgnore: /new-version|load\.setup/, dependencies: ['load'] },
     // Changes the published files, so nothing else can run at the same time.
     { name: 'new-version', testMatch: /new-version/, dependencies: ['app'] },
   ],

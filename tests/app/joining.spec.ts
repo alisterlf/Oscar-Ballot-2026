@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { enterCeremony, expireSignIn, hasSignInRecord, newPerson, signInAgainWithGoogle, signInWithGoogle } from './people';
+import { expireSignIn, hasSignInRecord, newPerson, signInAgainWithGoogle, signInWithGoogle } from './people';
 
-test('a person signs in, joins and sees when the Ceremony is', async ({ page }) => {
-  await enterCeremony(page, '2027', '2027-03-14T23:00:00Z');
+test('a person signs in, joins and sees when picks close', async ({ page }) => {
   await page.goto('/');
   await signInWithGoogle(page, newPerson('Ana'));
 
@@ -15,8 +14,7 @@ test('a person signs in, joins and sees when the Ceremony is', async ({ page }) 
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
 
   await expect(page.getByText('Oi, Ana Souza')).toBeVisible();
-  await expect(page.getByText('14 de março')).toBeVisible();
-  await expect(page.getByText(/domingo.*20:00/)).toBeVisible();
+  await expect(page.getByText(/para os palpites fecharem, em 16 de janeiro.*19:55/)).toBeVisible();
 
   await page.reload();
   await expect(page.getByText('Oi, Ana Souza')).toBeVisible();

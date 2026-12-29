@@ -3,6 +3,9 @@
 :root {
   --condensed: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
 
+  --favorite: light-dark(#d3122a, #ff4d5e);
+  --on-favorite: light-dark(#ffffff, #2b0006);
+
   /* The script in index.html and ThemeService change the meta tag. */
   color-scheme: light dark;
 
