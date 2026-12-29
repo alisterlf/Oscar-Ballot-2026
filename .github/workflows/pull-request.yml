@@ -1,0 +1,45 @@
+name: Pull request
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  link:
+    name: Temporary link
+    # Forks get no identity from GitHub, so they cannot publish.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: preview
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/570644447945/locations/global/workloadIdentityPools/github/providers/repo
+          service_account: github-deploy@alister-ballot-test.iam.gserviceaccount.com
+      - name: Publish the access rules
+        run: npx firebase deploy --only firestore:rules --project alister-ballot-test --non-interactive
+      - name: Publish the temporary link
+        id: publish
+        run: |
+          npx firebase hosting:channel:deploy "pr-${{ github.event.number }}" --expires 7d --project alister-ballot-test --non-interactive --json | tee result.json
+          echo "url=$(jq -r '.result | to_entries[0].value.url' result.json)" >> "$GITHUB_OUTPUT"
