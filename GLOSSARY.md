@@ -53,7 +53,7 @@ The **Nominee** a person is cheering for in a **Category**, whether or not they 
 _Avoid_: Vote, wish, cheer
 
 **Pending User**:
-Someone who has signed in but whom the **Admin** has not approved yet. They can fill in a **Ballot**, but only the Admin sees that they exist.
+Someone who has signed in but whom the **Admin** has not approved yet. They can fill in a **Ballot**, but only the Admin sees that they exist, and they see nothing from other people.
 _Avoid_: Guest, unverified user
 
 **Approved User**:
