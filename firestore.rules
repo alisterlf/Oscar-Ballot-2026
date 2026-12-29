@@ -40,6 +40,11 @@ service cloud.firestore {
       allow update: if isMe(id)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['language'])
         && validLanguage(request.resource.data.language);
+
+      // Only for the push test: the phones a person allowed to receive reminders.
+      match /phones/{phone} {
+        allow write: if isMe(id);
+      }
     }
   }
 }

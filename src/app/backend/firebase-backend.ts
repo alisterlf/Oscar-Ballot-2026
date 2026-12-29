@@ -1,9 +1,12 @@
-import { FirebaseOptions, initializeApp } from 'firebase/app';
+import { FirebaseApp, FirebaseOptions, initializeApp } from 'firebase/app';
 import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, runTransaction, serverTimestamp, Timestamp, Transaction, updateDoc } from 'firebase/firestore';
+import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, runTransaction, serverTimestamp, setDoc, Timestamp, Transaction, updateDoc } from 'firebase/firestore';
+import { getMessaging, onRegistered, register } from 'firebase/messaging';
 import { isLanguage, Language } from '../language/language';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
+/** The public half of the test project's Web Push key. Without one, Firebase uses a key shared by everybody. */
+const WEB_PUSH_KEY: string | undefined = undefined;
 
 export interface Account {
   id: string;
@@ -20,6 +23,7 @@ export interface Profile {
 /** The only file that uses Firebase. */
 export class FirebaseBackend {
   private constructor(
+    private readonly app: FirebaseApp,
     private readonly auth: Auth,
     private readonly database: Firestore,
   ) {}
@@ -33,7 +37,7 @@ export class FirebaseBackend {
     if (location.hostname === OWN_ADDRESS) settings.authDomain = OWN_ADDRESS;
 
     const app = initializeApp(settings);
-    const backend = new FirebaseBackend(getAuth(app), getFirestore(app));
+    const backend = new FirebaseBackend(app, getAuth(app), getFirestore(app));
     // Project ids that start with "demo-" only exist in the local test database.
     if (settings.projectId?.startsWith('demo-')) {
       connectAuthEmulator(backend.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
@@ -106,6 +110,21 @@ export class FirebaseBackend {
 
   saveLanguage(id: string, language: Language): Promise<void> {
     return updateDoc(doc(this.database, 'users', id), { language });
+  }
+
+  /**
+   * Lets this phone receive reminders, shown by the app's own service worker. Permission has to be given
+   * before. The id Firebase gives the phone goes to the database, where only the Admin's tools read it.
+   */
+  async registerPhone(serviceWorkerRegistration: ServiceWorkerRegistration): Promise<void> {
+    const messaging = getMessaging(this.app);
+    const phone = await new Promise<string>((resolve, reject) => {
+      onRegistered(messaging, resolve);
+      register(messaging, { vapidKey: WEB_PUSH_KEY, serviceWorkerRegistration }).catch(reject);
+    });
+    const { currentUser } = this.auth;
+    if (!currentUser) throw new Error('Nobody is signed in');
+    await setDoc(doc(this.database, 'users', currentUser.uid, 'phones', phone), { browser: navigator.userAgent, savedAt: serverTimestamp() });
   }
 
   /** When the Ceremony of an Edition starts, or null when nobody has entered it yet. */

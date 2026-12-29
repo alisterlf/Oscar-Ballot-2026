@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Backend } from '../backend/backend';
 import { LanguageService } from '../language/language-service';
@@ -9,7 +10,7 @@ const EDITION = '2027';
 /** For now, only shows that the app can read the database. */
 @Component({
   selector: 'app-home',
-  imports: [MatButton, TranslatePipe],
+  imports: [MatButton, RouterLink, TranslatePipe],
   template: `
     <header>
       @if (photoUrl(); as photo) {
@@ -31,6 +32,7 @@ const EDITION = '2027';
       <p>{{ 'home.noDate' | translate }}</p>
     }
     <p class="soon">{{ 'home.soon' | translate }}</p>
+    <a routerLink="/push-test">Teste de avisos</a>
   `,
   styleUrl: './home.scss',
 })
