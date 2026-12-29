@@ -14,7 +14,12 @@
   "eraseAccount": {
     "title": "Apagar sua conta?",
     "about": "Você vai perder:",
-    "lost": ["Sua cartela: palpites e torcidas", "Os filmes que você marcou como vistos", "Seu perfil: nome, foto, idioma e aprovação", "Seu login: nome, e-mail e foto do Google"],
+    "lost": [
+      "Sua cartela: palpites e torcidas",
+      "Os filmes que você marcou como vistos",
+      "Seu perfil: nome, e-mail, foto, idioma e aprovação",
+      "Seu login: nome, e-mail e foto do Google"
+    ],
     "noUndo": "Tudo é apagado na hora, e não dá para desfazer.",
     "after": "Sua conta do Google continua igual. Se voltar, você começa do zero e espera uma nova aprovação.",
     "cancel": "Cancelar",
@@ -68,7 +73,8 @@
     "agree": "Aceitar e participar",
     "decline": "Não participar",
     "declineAbout": "Se você não participar, seu registro de login é apagado.",
-    "failed": "Não deu certo. Confira sua conexão e tente de novo."
+    "failed": "Não deu certo. Confira sua conexão e tente de novo.",
+    "full": "Já tem muita gente esperando aprovação. Tente de novo em alguns dias. Nada foi salvo além do seu login."
   },
   "ballot": {
     "hello": "Oi, {{name}}",
@@ -91,6 +97,43 @@
     "done": "Pronto",
     "notSaved": "Essa escolha não foi salva. Confira sua conexão e tente de novo.",
     "refused": "Essa escolha não foi salva, porque os palpites já fecharam."
+  },
+  "approval": {
+    "title": {
+      "waiting": "Esperando aprovação",
+      "welcome": "Sua entrada foi aprovada",
+      "blocked": "Você não participa com as outras pessoas"
+    },
+    "about": {
+      "waiting": "Enquanto isso, preencha sua cartela. Você só vê as outras pessoas, e elas só veem você, depois da aprovação.",
+      "welcome": "Boas-vindas! Agora você joga com todo mundo.",
+      "blocked": "Sua cartela continua aqui. Só você e quem cuida do app podem vê-la."
+    },
+    "gotIt": "Entendi"
+  },
+  "people": {
+    "title": "Pessoas",
+    "about": "Aprove só quem você conhece. Se a pessoa tiver menos de 18 anos, fale antes com um dos pais ou responsável.",
+    "pending": "Esperando",
+    "approved": "Aprovadas",
+    "blocked": "Bloqueadas",
+    "nobody": "Ninguém por aqui",
+    "all": "Todas",
+    "joined": "Cadastro em {{date}}",
+    "filled": "{{count}} categorias preenchidas",
+    "filledOne": "1 categoria preenchida",
+    "invite": "Convite: {{group}}",
+    "noEmail": "Sem e-mail até abrir o app de novo",
+    "approve": "Aprovar",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "done": "Pronto",
+    "failed": "Não deu para confirmar. Confira sua conexão e tente de novo.",
+    "blockTitle": "Bloquear {{name}}?",
+    "blockTitleMany": "Bloquear {{count}} pessoas?",
+    "blockAbout": "Quem é bloqueado some para as outras pessoas na hora, e não vê mais nada delas. Continua vendo os indicados e a própria cartela, com um aviso curto, sem o motivo.",
+    "blockUndo": "Você pode desbloquear depois.",
+    "cancel": "Cancelar"
   },
   "films": {
     "about": "filmes vistos. Toque no cartaz do que você já viu.",
@@ -149,9 +192,9 @@
         "title": "O que guardamos, e para quê",
         "text": [
           "Da sua conta Google: seu nome, e-mail e foto, para fazer seu login e saber quem você é.",
-          "Seu perfil: o nome que você escolheu, sua foto, seu idioma, o dia em que entrou e se sua entrada foi aprovada.",
+          "Seu perfil: o nome que você escolheu, seu e-mail, sua foto, seu idioma, o dia em que entrou, e se e quando sua entrada foi aprovada ou bloqueada.",
           "O que você faz no app: sua cartela, os filmes que marcou como vistos, seus grupos, seus comentários e os comentários que denunciou. Se você ligar os lembretes, guardamos também o endereço que seu celular nos dá para enviá-los.",
-          "No seu próprio aparelho: seu idioma, seu tema e seu login."
+          "No seu próprio aparelho: seu idioma, seu tema, seu login e se você esperou a aprovação nele."
         ]
       },
       {

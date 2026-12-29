@@ -40,6 +40,11 @@ export function googlePeople(): People {
       return profiles.docs.map(({ id }) => id);
     },
 
+    async withCard() {
+      const cards = await database.collection('cards').select().get();
+      return cards.docs.map(({ id }) => id);
+    },
+
     async signIns() {
       const found: UserRecord[] = [];
       let page: string | undefined;

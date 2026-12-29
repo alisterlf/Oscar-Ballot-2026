@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STORED } from '../../functions/src/accounts/stored.ts';
+import { BLOCKING } from '../../functions/src/people/blocking.ts';
 
 /** Every collection the access rules mention, such as "users" or "groups/members". */
 function collectionsIn(rules: string): string[] {
@@ -40,5 +41,11 @@ describe('the list of what the database holds about people', () => {
   // While the Profile is there, the app still opens for the person, who can try again.
   it('erases the Profile last', () => {
     expect(Object.keys(STORED).at(-1)).toBe('users');
+  });
+});
+
+describe('the list of what blocking does to each part', () => {
+  it('has the same parts as the list of what the database holds', () => {
+    expect(Object.keys(BLOCKING).sort(), 'Say in functions/src/people/blocking.ts what blocking does to each of these').toEqual(Object.keys(STORED).sort());
   });
 });

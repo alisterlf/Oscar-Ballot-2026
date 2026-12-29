@@ -17,7 +17,7 @@
     "lost": [
       "Your ballot: predictions and favorites",
       "The films you marked as watched",
-      "Your profile: name, photo, language and approval",
+      "Your profile: name, email, photo, language and approval",
       "Your sign-in: Google name, email and photo"
     ],
     "noUndo": "Everything is erased at once, and it cannot be undone.",
@@ -73,7 +73,8 @@
     "agree": "Agree and join",
     "decline": "Don't join",
     "declineAbout": "If you don't join, your sign-in record is erased.",
-    "failed": "That didn't work. Check your connection and try again."
+    "failed": "That didn't work. Check your connection and try again.",
+    "full": "Too many people are already waiting for approval. Try again in a few days. Nothing was saved besides your sign-in."
   },
   "ballot": {
     "hello": "Hi, {{name}}",
@@ -96,6 +97,43 @@
     "done": "Done",
     "notSaved": "That pick was not saved. Check your connection and try again.",
     "refused": "That pick was not saved, because picks are already closed."
+  },
+  "approval": {
+    "title": {
+      "waiting": "Waiting for approval",
+      "welcome": "You're in",
+      "blocked": "You're not playing with other people"
+    },
+    "about": {
+      "waiting": "Meanwhile, fill in your ballot. You only see other people, and they only see you, once you're approved.",
+      "welcome": "Welcome! You now play with everyone.",
+      "blocked": "Your ballot is still here. Only you and the person who runs the app can see it."
+    },
+    "gotIt": "Got it"
+  },
+  "people": {
+    "title": "People",
+    "about": "Only approve people you know. If someone is under 18, check with a parent or guardian first.",
+    "pending": "Waiting",
+    "approved": "Approved",
+    "blocked": "Blocked",
+    "nobody": "Nobody here",
+    "all": "All",
+    "joined": "Signed up on {{date}}",
+    "filled": "{{count}} categories filled in",
+    "filledOne": "1 category filled in",
+    "invite": "Invite: {{group}}",
+    "noEmail": "No email until they open the app again",
+    "approve": "Approve",
+    "block": "Block",
+    "unblock": "Unblock",
+    "done": "Done",
+    "failed": "We couldn't confirm it. Check your connection and try again.",
+    "blockTitle": "Block {{name}}?",
+    "blockTitleMany": "Block {{count}} people?",
+    "blockAbout": "Whoever is blocked disappears from everyone else at once, and sees nothing more from them. They still see the nominees and their own ballot, with a short notice that gives no reason.",
+    "blockUndo": "You can unblock them later.",
+    "cancel": "Cancel"
   },
   "films": {
     "about": "films watched. Tap the poster of each one you have seen.",
@@ -154,9 +192,9 @@
         "title": "What we keep, and why",
         "text": [
           "From your Google account: your name, email address and photo, to sign you in and to know who you are.",
-          "Your profile: the name you chose, your photo, your language, the day you joined and whether you were approved.",
+          "Your profile: the name you chose, your email address, your photo, your language, the day you joined, and whether and when you were approved or blocked.",
           "What you do in the app: your ballot, the films you marked as watched, your groups, your comments and the comments you reported. If you turn on reminders, we also keep the address your phone gives us to send them.",
-          "On your own device: your language, your theme and your sign-in."
+          "On your own device: your language, your theme, your sign-in and whether you waited for approval on it."
         ]
       },
       {

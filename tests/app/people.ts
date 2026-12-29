@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { expect, Page } from '@playwright/test';
 
 const PROJECT = 'demo-awards-ballot';
@@ -5,6 +6,9 @@ const SIGN_IN = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
 const DATABASE = `http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(default)/documents`;
 /** The local test database and sign-in let this through without checking the rules. */
 const asOwner = { Authorization: 'Bearer owner' };
+
+/** For what asks the server: the first request also starts it. */
+export const slowly = { timeout: 15_000 };
 
 export interface Person {
   name: string;
@@ -92,7 +96,7 @@ export async function join(page: Page, person: Person): Promise<string> {
   await page.goto('/');
   await signInWithGoogle(page, person);
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText(`Oi, ${person.name}`)).toBeVisible();
+  await expect(page.getByText(`Oi, ${person.name}`)).toBeVisible(slowly);
   const { localId } = (await signInRecord(page, person))!;
   return localId;
 }
@@ -125,6 +129,48 @@ export async function saveBallot(page: Page, edition: string, id: string): Promi
   });
   expect(response.ok()).toBe(true);
 }
+
+/** What the Admin's own approval would have made, without anyone approving. */
+export async function saveCard(page: Page, id: string): Promise<void> {
+  const response = await page.request.patch(`${DATABASE}/cards/${id}`, { headers: asOwner, data: { fields: { displayName: { stringValue: 'Ana' } } } });
+  expect(response.ok()).toBe(true);
+}
+
+export async function saveProgress(page: Page, edition: string, id: string): Promise<void> {
+  const response = await page.request.patch(`${DATABASE}/editions/${edition}/progress/${id}`, { headers: asOwner, data: { fields: { filled: { integerValue: 1 } } } });
+  expect(response.ok()).toBe(true);
+}
+
+export async function hasCard(page: Page, id: string): Promise<boolean> {
+  return exists(page, `${DATABASE}/cards/${id}`);
+}
+
+export async function hasProgress(page: Page, edition: string, id: string): Promise<boolean> {
+  return exists(page, `${DATABASE}/editions/${edition}/progress/${id}`);
+}
+
+/** People who are waiting for the Admin, and never open the app. */
+export async function saveWaiting(page: Page, count: number): Promise<void> {
+  const writes = Array.from({ length: count }, () => ({
+    update: {
+      name: `projects/${PROJECT}/databases/(default)/documents/users/${crypto.randomUUID()}`,
+      fields: { displayName: { stringValue: 'Ana' }, approval: { stringValue: 'pending' }, joinedAt: { timestampValue: new Date().toISOString() } },
+    },
+  }));
+  const response = await page.request.post(`${DATABASE}:commit`, { headers: asOwner, data: { writes } });
+  expect(response.ok()).toBe(true);
+}
+
+/** The owner's own command, on the local test project. */
+export function makeAdmin({ email }: Person): void {
+  execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'functions/make-admin.ts', PROJECT, email], {
+    env: { ...process.env, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' },
+    timeout: 15_000,
+  });
+}
+
+/** Leaves the app open and comes back to it, as on a phone. */
+export const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
 export async function hasBallot(page: Page, edition: string, id: string): Promise<boolean> {
   return exists(page, `${DATABASE}/editions/${edition}/ballots/${id}`);

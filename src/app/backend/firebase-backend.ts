@@ -1,23 +1,29 @@
 import { FirebaseOptions, initializeApp } from 'firebase/app';
 import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut } from 'firebase/auth';
 import {
+  collection,
   connectFirestoreEmulator,
   deleteField,
   doc,
+  type DocumentData,
   Firestore,
   getDoc,
+  getDocs,
   getFirestore,
+  query,
   runTransaction,
   serverTimestamp,
   setDoc,
   Timestamp,
   Transaction,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { connectFunctionsEmulator, Functions, getFunctions, httpsCallable } from 'firebase/functions';
-import { type Ballot, type Change, LISTS } from '../ballot/ballot';
+import { type Ballot, type Change, LISTS, withChange } from '../ballot/ballot';
 import { isLanguage, Language } from '../language/language';
 import { NomineeList } from '../nominees/nominee-list';
+import type { Approval, Decision, Person } from '../people/person';
 import type { Images } from '../posters/images';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
@@ -34,6 +40,10 @@ export interface Profile {
   displayName: string;
   photoUrl: string | null;
   language: Language;
+  approval: Approval;
+  role: 'admin' | 'scorekeeper' | null;
+  /** False for people who joined before 2026-12-30, until they join again. */
+  hasEmail: boolean;
 }
 
 /** The only file that uses Firebase. */
@@ -105,29 +115,22 @@ export class FirebaseBackend {
   async readProfile(id: string): Promise<Profile | null> {
     const profile = (await getDoc(doc(this.database, 'users', id))).data();
     if (!profile) return null;
-    const { displayName, photoUrl, language } = profile;
-    return { displayName, photoUrl, language: isLanguage(language) ? language : 'en-US' };
+    const { displayName, photoUrl, language, approval, role, email } = profile;
+    return { displayName, photoUrl, language: isLanguage(language) ? language : 'en-US', approval, role: role ?? null, hasEmail: !!email };
   }
 
   /**
-   * Fails without a connection, as every transaction does. A plain write would wait for the connection
-   * to return, with no answer for the person.
+   * On the server, which adds the email and photo of the sign-in, and counts who is waiting. For someone
+   * who already joined, it only adds the email that is missing. Fails without a connection.
    */
-  async createProfile(choices: Pick<Profile, 'displayName' | 'language'>): Promise<void> {
-    const { currentUser } = this.auth;
-    if (!currentUser) throw new Error('Nobody is signed in');
-    // The access rules compare the photo with the one in the sign-in token.
-    const { claims } = await currentUser.getIdTokenResult();
-    const join = async (transaction: Transaction) => {
-      transaction.set(doc(this.database, 'users', currentUser.uid), {
-        ...choices,
-        photoUrl: claims['picture'] ?? null,
-        approval: 'pending',
-        joinedAt: serverTimestamp(),
-      });
-    };
-    // By default it tries five times, with longer and longer waits, before saying that it failed.
-    await runTransaction(this.database, join, { maxAttempts: 1 });
+  async join({ displayName, language }: Pick<Profile, 'displayName' | 'language'>): Promise<'joined' | 'full'> {
+    try {
+      await httpsCallable(this.server, 'join')({ displayName, language });
+      return 'joined';
+    } catch (error) {
+      if ((error as { code?: string } | null)?.code === 'functions/resource-exhausted') return 'full';
+      throw error;
+    }
   }
 
   saveLanguage(id: string, language: Language): Promise<void> {
@@ -151,17 +154,46 @@ export class FirebaseBackend {
   }
 
   async readBallot(edition: string, person: string): Promise<Ballot> {
-    const ballot = (await getDoc(this.ballot(edition, person))).data();
-    return { predictions: ballot?.['predictions'] ?? {}, favorites: ballot?.['favorites'] ?? {} };
+    return toBallot((await getDoc(this.ballot(edition, person))).data());
   }
 
-  /** Fails without a connection, like joining. A pick sent late could arrive after the Lock, when the person thought it was saved. */
-  async savePick(edition: string, person: string, { category, pick, nominee }: Change): Promise<void> {
+  /** Fails without a connection, as every transaction does. A pick sent late could arrive after the Lock, when the person thought it was saved. */
+  async savePick(edition: string, person: string, change: Change, countFilled: (ballot: Ballot) => number): Promise<void> {
+    const { category, pick, nominee } = change;
     const save = async (transaction: Transaction) => {
-      // Only this pick changes, so another phone that is open at the same time loses nothing.
+      // Another phone of theirs may have picked something since this one read the Ballot.
+      const ballot = toBallot((await transaction.get(this.ballot(edition, person))).data());
+      // Only this pick changes, so that phone loses nothing.
       transaction.set(this.ballot(edition, person), { [LISTS[pick]]: { [category]: nominee ?? deleteField() }, savedAt: serverTimestamp() }, { merge: true });
+      transaction.set(this.progress(edition, person), { filled: countFilled(withChange(ballot, change)) });
     };
+    // By default it tries five times, with longer and longer waits, before saying that it failed.
     await runTransaction(this.database, save, { maxAttempts: 1 });
+  }
+
+  /** Only for the Admin. It never reads the picks. */
+  async readPeople(approval: Approval, edition: string): Promise<Person[]> {
+    const { docs } = await getDocs(query(collection(this.database, 'users'), where('approval', '==', approval)));
+    return Promise.all(
+      docs.map(async (profile) => {
+        const { displayName, photoUrl, email, joinedAt, invite } = profile.data();
+        const progress = await getDoc(this.progress(edition, profile.id));
+        return {
+          id: profile.id,
+          displayName,
+          photoUrl,
+          email: email ?? null,
+          joinedAt: joinedAt.toDate(),
+          filled: progress.get('filled') ?? 0,
+          invite: invite?.groupName ?? null,
+        };
+      }),
+    );
+  }
+
+  /** Only for the Admin. Repeating it is safe, and finishes what failed halfway. */
+  async decideAboutPeople(ids: string[], decision: Decision): Promise<void> {
+    await httpsCallable(this.server, 'decideAboutPeople')({ ids, decision });
   }
 
   /** The ids of the Films the person has watched. */
@@ -181,9 +213,17 @@ export class FirebaseBackend {
     return doc(this.database, 'editions', edition, 'ballots', person);
   }
 
+  private progress(edition: string, person: string) {
+    return doc(this.database, 'editions', edition, 'progress', person);
+  }
+
   private watched(edition: string, person: string) {
     return doc(this.database, 'editions', edition, 'watched', person);
   }
+}
+
+function toBallot(saved: DocumentData | undefined): Ballot {
+  return { predictions: saved?.['predictions'] ?? {}, favorites: saved?.['favorites'] ?? {} };
 }
 
 function isAuthError(error: unknown, ...codes: string[]): boolean {

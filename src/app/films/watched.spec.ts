@@ -37,7 +37,7 @@ class FakeDatabase {
 
 async function open(...watched: string[]) {
   const database = new FakeDatabase({ ana: watched });
-  const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null });
+  const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null, approval: 'pending', role: null });
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -87,7 +87,7 @@ describe('marking a Film', () => {
     database.answer = () => new Promise((_, reject) => (refuse = () => reject(new Error('no'))));
     const marking = store.mark('sinners', true);
     await vi.waitFor(() => expect(database.received.length).toBe(1));
-    state.set({ kind: 'joined', id: 'bia', displayName: 'Bia', photoUrl: null });
+    state.set({ kind: 'joined', id: 'bia', displayName: 'Bia', photoUrl: null, approval: 'pending', role: null });
     TestBed.tick();
     await settle();
     refuse();

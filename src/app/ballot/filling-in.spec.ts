@@ -24,6 +24,7 @@ const YESTERDAY = () => new Date(Date.now() - 24 * 60 * 60 * 1000);
 class FakeDatabase {
   ballots: Record<string, Ballot> = {};
   received: Change[] = [];
+  filled: Record<string, number> = {};
   answer: () => Promise<void> = async () => {};
   constructor(public ceremony: Date | null) {}
 
@@ -33,10 +34,11 @@ class FakeDatabase {
   images: () => Promise<Images | null> = async () => null;
   readImages = () => this.images();
   readBallot = async (_: string, person: string) => this.ballots[person] ?? emptyBallot();
-  savePick = async (_: string, person: string, change: Change) => {
+  savePick = async (_: string, person: string, change: Change, countFilled: (ballot: Ballot) => number) => {
     this.received.push(change);
     await this.answer();
     this.ballots[person] = withChange(this.ballots[person] ?? emptyBallot(), change);
+    this.filled[person] = countFilled(this.ballots[person]);
   };
 }
 
@@ -44,7 +46,7 @@ async function open(ceremony: Date | null, ballot?: Ballot, images?: FakeDatabas
   const database = new FakeDatabase(ceremony);
   if (images) database.images = images;
   if (ballot) database.ballots['ana'] = ballot;
-  const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null });
+  const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null, approval: 'pending', role: null });
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes, withComponentInputBinding()),
@@ -133,13 +135,25 @@ describe('saving a pick', () => {
     expect(store.pickIn('sound', 'prediction')?.id).toBe('sound-sirat');
   });
 
+  it('also saves how many Categories have both picks, even when another phone made one of them', async () => {
+    const { store, database } = await open(TOMORROW());
+    await store.change(F1);
+    expect(database.filled['ana']).toBe(0);
+    database.ballots['ana'] = withChange(database.ballots['ana'], { category: 'casting', pick: 'prediction', nominee: 'casting-hamnet' });
+    database.ballots['ana'] = withChange(database.ballots['ana'], { category: 'casting', pick: 'favorite', nominee: 'casting-hamnet' });
+    await store.change({ category: 'sound', pick: 'favorite', nominee: 'sound-sirat' });
+    expect(database.filled['ana']).toBe(2);
+    await store.change({ category: 'sound', pick: 'favorite', nominee: null });
+    expect(database.filled['ana']).toBe(1);
+  });
+
   it('never mixes the Ballots of two people on one phone', async () => {
     const { store, state, database, settle } = await open(TOMORROW());
     let accept = () => {};
     database.answer = () => new Promise((resolve) => (accept = resolve));
     const saving = store.change(F1);
     await vi.waitFor(() => expect(database.received.length).toBe(1));
-    state.set({ kind: 'joined', id: 'bia', displayName: 'Bia', photoUrl: null });
+    state.set({ kind: 'joined', id: 'bia', displayName: 'Bia', photoUrl: null, approval: 'pending', role: null });
     TestBed.tick();
     await settle();
     accept();

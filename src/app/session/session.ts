@@ -1,6 +1,6 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { Backend } from '../backend/backend';
-import type { Account, FirebaseBackend } from '../backend/firebase-backend';
+import type { Account, FirebaseBackend, Profile } from '../backend/firebase-backend';
 import { Language } from '../language/language';
 import { LanguageService } from '../language/language-service';
 
@@ -9,13 +9,14 @@ export type SessionState =
   | { kind: 'failed' }
   | { kind: 'signed-out'; notice?: 'declined' | 'erased' | 'failed' }
   | { kind: 'joining'; account: Account }
-  | { kind: 'joined'; id: string; displayName: string; photoUrl: string | null };
+  | ({ kind: 'joined'; id: string } & Pick<Profile, 'displayName' | 'photoUrl' | 'approval' | 'role'>);
 
 /** Who is using the app, from opening it to having joined. */
 @Injectable({ providedIn: 'root' })
 export class Session {
   private readonly backend = inject(Backend);
   private readonly language = inject(LanguageService);
+  private readonly document = inject(DOCUMENT);
   private readonly current = signal<SessionState>({ kind: 'loading' });
   private account: Account | null = null;
   private watching = false;
@@ -31,6 +32,7 @@ export class Session {
       if (this.watching) return;
       this.watching = true;
       backend.watchAccount((account) => this.show(backend, account));
+      this.document.addEventListener('visibilitychange', () => this.lookAgain(backend));
     } catch {
       this.current.set({ kind: 'failed' });
     }
@@ -50,13 +52,15 @@ export class Session {
     }
   }
 
-  async join(displayName: string): Promise<void> {
+  /** "full" when too many people are already waiting for the Admin. */
+  async join(displayName: string): Promise<'joined' | 'full'> {
     const account = this.account;
-    if (!account) return;
-    const { id, photoUrl } = account;
+    if (!account) return 'joined';
     const backend = await this.backend.open();
-    await backend.createProfile({ displayName, language: this.language.current() });
-    this.current.set({ kind: 'joined', id, displayName, photoUrl });
+    const answer = await backend.join({ displayName, language: this.language.current() });
+    // They may have joined on another phone, with another name, or left while the server was answering.
+    if (answer === 'joined' && this.account === account) await this.show(backend, account);
+    return answer;
   }
 
   /** Leaves without joining, which erases the sign-in record. */
@@ -105,9 +109,23 @@ export class Session {
       if (this.account !== account) return;
       if (!profile) return this.current.set({ kind: 'joining', account });
       await this.language.choose(profile.language);
-      this.current.set({ kind: 'joined', id: account.id, displayName: profile.displayName, photoUrl: profile.photoUrl });
+      this.current.set(joined(account.id, profile));
+      // It can wait for the next time, because only the Admin's list shows it.
+      if (!profile.hasEmail) backend.join(profile).catch(() => {});
     } catch {
       this.current.set({ kind: 'failed' });
     }
   }
+
+  /** An installed app can stay open for days, and the Admin may have decided in the meantime. */
+  private async lookAgain(backend: FirebaseBackend): Promise<void> {
+    const { account } = this;
+    if (this.document.visibilityState !== 'visible' || !account || this.current().kind !== 'joined') return;
+    const profile = await backend.readProfile(account.id).catch(() => null);
+    if (profile && this.account === account && this.current().kind === 'joined') this.current.set(joined(account.id, profile));
+  }
+}
+
+function joined(id: string, { displayName, photoUrl, approval, role }: Profile): SessionState {
+  return { kind: 'joined', id, displayName, photoUrl, approval, role };
 }

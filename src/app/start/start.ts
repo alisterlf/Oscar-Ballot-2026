@@ -7,6 +7,7 @@ import { CategoryPage } from '../ballot/category-page';
 import { NomineePage } from '../ballot/nominee-page';
 import { Films } from '../films/films';
 import { WatchedStore } from '../films/watched-store';
+import { ApprovalNotice } from '../people/approval-notice';
 import { Session } from '../session/session';
 import { Join } from './join';
 import { SignIn } from './sign-in';
@@ -14,7 +15,7 @@ import { SignIn } from './sign-in';
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [BallotWall, CategoryPage, Films, Join, MatButton, NomineePage, SignIn, TranslatePipe],
+  imports: [ApprovalNotice, BallotWall, CategoryPage, Films, Join, MatButton, NomineePage, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -56,6 +57,7 @@ import { SignIn } from './sign-in';
             <app-category-page [category]="opened" />
           }
         } @else {
+          <app-approval-notice />
           <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
         }
       }

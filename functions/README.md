@@ -5,6 +5,8 @@ What the app cannot do by itself, on the phone. It is published by merging to `m
 | Function | Who calls it | What it does |
 | --- | --- | --- |
 | `eraseAccount` | The app | Erases whoever is calling, at once and with no undo |
+| `join` | The app | Makes whoever is calling a Pending User, unless 50 people are already waiting |
+| `decideAboutPeople` | The app, only for the Admin | Approves, blocks or unblocks one or more people. It skips whoever is no longer where the Admin saw them, because the list on the phone can be old |
 | `cleanUpAccounts` | Google, every day at 04:00 in Brasília | Erases people who signed in and did not finish joining in 7 days, and data left without a sign-in record |
 
 ## Erasing a person
@@ -13,11 +15,36 @@ It erases the data, adds the internal id to `deleted-accounts/` in the bucket of
 
 **[stored.ts](src/accounts/stored.ts) is the only place that knows what the database holds about people.** If you add a collection, add a line there. Tests fail until you do, both for a collection in the access rules and for one that only the server saves, as long as a test of the whole app fills it.
 
+## Approving and blocking
+
+**An Approved User is whoever has a public card,** `cards/{id}`: the display name and the photo, and nothing else. The server makes it on approval, and removes it on blocking and erasing. The access rules look for it on every request, with `isApproved()`, so blocking works at once.
+
+The Profile, `users/{id}`, has the email, the approval, when it was last given or taken away, and the role. Only the person and the Admin read it.
+
+| Role | How someone gets it | How it ends |
+| --- | --- | --- |
+| `admin` | The owner's command, below. There is only one | The command makes someone else the Admin |
+| `scorekeeper` | Not built yet | On blocking, for good |
+
+**[blocking.ts](src/people/blocking.ts) is the only place that says what blocking does to each part.** Like `stored.ts`, it has one line for each collection, and a test fails until a new one is there.
+
+### Making the Admin
+
+For the owner, after joining in the app with that Google account. In the folder of this repo, in PowerShell:
+
+```
+npm.cmd ci --prefix functions
+gcloud.cmd auth application-default login
+npm.cmd run make-admin --prefix functions -- alister-ballot THE-EMAIL
+```
+
+It also approves that person. If someone else was the Admin, they no longer are, and stay approved.
+
 ## Adding a function
 
 1. Make a folder in `src/` for the subject. Keep the rules in a file that knows nothing about Google, as in [accounts.ts](src/accounts/accounts.ts), and Google in another one.
 2. Start its options with `...DEFAULTS`, from [defaults.ts](src/defaults.ts): São Paulo, at most one instance, and little memory.
-3. Give it its own `serviceAccount`, with its whole address and only the roles it needs. The owner creates it, and lets `github-deploy` use it. Without one, it would run as the identity that builds the code.
+3. Say which `serviceAccount` it runs as, with its whole address. One that only reads and saves in the database can use `game-server`. Anything else needs its own, with only the roles it needs: the owner creates it, and lets `github-deploy` use it. Without one, it would run as the identity that builds the code.
 4. Export it in [index.ts](src/index.ts).
 
 It can import code from the rest of the repo, such as `../../scoring/scoring.ts`. Everything is packed into one file before it is published.
@@ -29,7 +56,7 @@ It can import code from the rest of the repo, such as `../../scoring/scoring.ts`
 | `tests/functions` | The rules, with Google in memory. Part of `npm test` | No |
 | `tests/app` | The app and the functions together, against the emulators. Part of `npm run test:app` | Yes |
 
-**On a pull request**, GitHub runs both. The temporary link does not have the functions, because the test project is on the free plan: there, "Erase my account" says that it could not confirm. No test sees the real roles, so a change to roles has to be tried on the live app.
+**On a pull request**, GitHub runs both. The temporary link does not have the functions, because the test project is on the free plan: there, joining and "Erase my account" say that they did not work, and nobody can be approved. No test sees the real roles, so a change to roles has to be tried on the live app.
 
 To run them on your computer, install the packages of this folder too, with `npm ci --prefix functions`.
 
@@ -37,8 +64,9 @@ To run them on your computer, install the packages of this folder too, with `npm
 
 | Identity on `alister-ballot` | What it can do |
 | --- | --- |
-| `erase-accounts` | The functions above. The custom role `accountEraser`: read and erase documents and sign-in records. In the backup bucket: only create files inside `deleted-accounts/`. It cannot read the copies |
-| `github-deploy` | Publishes. The custom role `functionsPublisher`: create and change functions and their schedule. It can only run them as `erase-accounts`, or as the identity below. It can see whether billing is on, but not change it, and it has no access to the copies |
+| `game-server` | `join` and `decideAboutPeople`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
+| `erase-accounts` | `eraseAccount` and `cleanUpAccounts`. The custom role `accountEraser`: read and erase documents and sign-in records. In the backup bucket: only create files inside `deleted-accounts/`. It cannot read the copies |
+| `github-deploy` | Publishes. The custom role `functionsPublisher`: create and change functions and their schedule. It can only run them as the two above, or as the identity below. It can see whether billing is on, but not change it, and it has no access to the copies |
 | The default compute identity | Builds the code: reads it, saves the image and writes the build log. Google had made it an Editor of the whole project, and that was removed |
 
 Old images are deleted after a day.

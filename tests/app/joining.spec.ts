@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expireSignIn, hasSignInRecord, newPerson, signInAgainWithGoogle, signInWithGoogle } from './people';
+import { expireSignIn, hasSignInRecord, newPerson, signInAgainWithGoogle, signInWithGoogle, slowly } from './people';
 
 test('a person signs in, joins and sees when picks close', async ({ page }) => {
   await page.goto('/');
@@ -13,7 +13,7 @@ test('a person signs in, joins and sees when picks close', async ({ page }) => {
   await name.fill('Ana Souza');
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
 
-  await expect(page.getByText('Oi, Ana Souza')).toBeVisible();
+  await expect(page.getByText('Oi, Ana Souza')).toBeVisible(slowly);
   await expect(page.getByText(/para os palpites fecharem, em 16 de janeiro.*19:55/)).toBeVisible();
 
   await page.reload();
@@ -37,7 +37,7 @@ test('the language a person chose follows them to another phone', async ({ page,
   await page.goto('/');
   await signInWithGoogle(page, bia);
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText('Oi, Bia')).toBeVisible();
+  await expect(page.getByText('Oi, Bia')).toBeVisible(slowly);
   await page.getByRole('button', { name: 'Idioma, tema e conta' }).click();
   await page.getByRole('menuitemradio', { name: 'English' }).click();
   await expect(page.getByText('Hi, Bia')).toBeVisible();
@@ -59,14 +59,14 @@ test('joining without a connection says so, and works once it is back', async ({
 
   await context.setOffline(false);
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText('Oi, Duda')).toBeVisible();
+  await expect(page.getByText('Oi, Duda')).toBeVisible(slowly);
 });
 
 test('opening the app without a connection, long after signing in, says so', async ({ page, context }) => {
   await page.goto('/');
   await signInWithGoogle(page, newPerson('Enzo'));
   await page.getByRole('button', { name: 'Aceitar e participar' }).click();
-  await expect(page.getByText('Oi, Enzo')).toBeVisible();
+  await expect(page.getByText('Oi, Enzo')).toBeVisible(slowly);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(page.getByText('Oi, Enzo')).toBeVisible();

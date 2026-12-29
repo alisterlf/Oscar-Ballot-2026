@@ -35,7 +35,8 @@ npm start           # the app, in another, at http://localhost:4200
 | `src/app/films` | The Films page, and the Watched mark there and in each Category |
 | `src/app/navigation` | The bottom bar and its tabs |
 | `src/app/backend` | The only code in the app that uses Firebase |
-| `functions` | [The server code](functions/README.md), such as erasing an account |
+| `src/app/people` | Waiting for approval, and the Admin's list of people |
+| `functions` | [The server code](functions/README.md), such as approving people and erasing an account |
 | `public/i18n` | Every text, in both languages |
 | `firestore.rules` | The access rules |
 | `tests` | Tests for the texts, the scoring, the server's rules, the access rules and the whole app |

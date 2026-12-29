@@ -11,6 +11,20 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == id;
     }
 
+    // Approval and roles come from the database. The sign-in can take an hour to change, and blocking works at once.
+    // Only the server makes a card, for each Approved User.
+    function isApproved() {
+      return signedIn() && exists(/databases/$(database)/documents/cards/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', null) == 'admin';
+    }
+
+    function hasJoined(id) {
+      return exists(/databases/$(database)/documents/users/$(id));
+    }
+
     function validLanguage(language) {
       return language in ['pt-BR', 'en-US'];
     }
@@ -48,7 +62,7 @@ service cloud.firestore {
         allow get: if isMe(id);
 
         allow create, update: if isMe(id)
-          && exists(/databases/$(database)/documents/users/$(id))
+          && hasJoined(id)
           && beforeLock(edition)
           && request.resource.data.keys().hasOnly(['predictions', 'favorites', 'savedAt'])
           && validPicks(request.resource.data.get('predictions', {}))
@@ -56,12 +70,25 @@ service cloud.firestore {
           && request.resource.data.savedAt == request.time;
       }
 
+      // How many Categories have both picks. Apart from the Ballot, so that whoever sees it never sees the picks.
+      match /progress/{id} {
+        allow get: if isMe(id) || isAdmin();
+
+        allow create, update: if isMe(id)
+          && hasJoined(id)
+          && beforeLock(edition)
+          && request.resource.data.keys().hasOnly(['filled'])
+          && request.resource.data.filled is int
+          && request.resource.data.filled >= 0
+          && request.resource.data.filled <= 30;
+      }
+
       // The Lock does not affect these, so a mark that waited for a connection is never too late.
       match /watched/{id} {
         allow get: if isMe(id);
 
         allow create, update: if isMe(id)
-          && exists(/databases/$(database)/documents/users/$(id))
+          && hasJoined(id)
           && exists(/databases/$(database)/documents/editions/$(edition))
           && request.resource.data.keys().hasOnly(['films'])
           && validWatched(request.resource.data.get('films', {}));
@@ -78,11 +105,20 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || resource.data.expiresAt > request.time);
     }
 
-    match /users/{id} {
-      allow get: if isMe(id);
+    // The name and photo that Approved Users see of each other.
+    match /cards/{id} {
+      allow get: if isApproved();
+    }
 
-      // Joining always makes a Pending User, with their own Google photo.
+    // Has the email. The server makes it, and changes the approval and the role.
+    match /users/{id} {
+      allow get: if isMe(id) || isAdmin();
+      allow list: if isAdmin();
+
+      // How the app joined until 2026-12-29. It is only here for phones that did not update yet, and ends by itself.
+      // It always makes a Pending User, with their own Google photo.
       allow create: if isMe(id)
+        && request.time < timestamp.date(2027, 1, 6)
         && request.resource.data.keys().hasAll(['displayName', 'photoUrl', 'language', 'approval', 'joinedAt'])
         && request.resource.data.keys().hasOnly(['displayName', 'photoUrl', 'language', 'approval', 'joinedAt'])
         && validName(request.resource.data.displayName)

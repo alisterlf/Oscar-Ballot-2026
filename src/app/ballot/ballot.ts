@@ -33,6 +33,11 @@ export function unfinished(ballot: Ballot, categories: Category[]): Category[] {
   return categories.filter((category) => !pickIn(ballot, category, 'prediction') || !pickIn(ballot, category, 'favorite'));
 }
 
+/** How many Categories have both picks. The database keeps it apart from the picks, for whoever may see only this. */
+export function filledIn(ballot: Ballot, categories: Category[]): number {
+  return categories.length - unfinished(ballot, categories).length;
+}
+
 /** The Categories with both picks, where the person cheers for someone they do not expect to win. */
 export function different(ballot: Ballot, categories: Category[]): Category[] {
   return categories.filter((category) => {

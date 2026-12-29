@@ -21,7 +21,7 @@ const database = {
   readBallot: async () => emptyBallot(),
   readWatched: async (): Promise<string[]> => [],
 };
-const ANA: SessionState = { kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null };
+const ANA: SessionState = { kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null, approval: 'pending', role: null };
 
 async function openApp(address: string, state: SessionState = ANA, { settles } = { settles: true }) {
   TestBed.configureTestingModule({

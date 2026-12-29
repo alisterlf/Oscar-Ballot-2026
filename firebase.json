@@ -20,7 +20,7 @@
   "functions": {
     "source": "functions",
     "runtime": "nodejs24",
-    "ignore": ["node_modules", "src", "after-restore.ts", "tsconfig.json"],
+    "ignore": ["node_modules", "src", "after-restore.ts", "make-admin.ts", "tsconfig.json"],
     "predeploy": "npm run build --prefix functions"
   },
   "emulators": {

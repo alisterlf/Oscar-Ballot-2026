@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
-import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const PHOTO = 'https://example.com/ana.jpg';
 let database: RulesTestEnvironment;
@@ -17,6 +17,10 @@ beforeEach(async () => {
   await database.withSecurityRulesDisabled(async (admin) => {
     await setDoc(doc(admin.firestore(), 'editions/2027'), { ceremonyAt: Timestamp.now() });
     await setDoc(doc(admin.firestore(), 'users/bia'), { ...profile(), displayName: 'Bia' });
+    for (const [id, changes] of Object.entries(DECIDED)) {
+      await setDoc(doc(admin.firestore(), `users/${id}`), { ...profile(), displayName: id, email: `${id}@example.com`, ...changes });
+      if (changes.approval === 'approved') await setDoc(doc(admin.firestore(), `cards/${id}`), { displayName: id, photoUrl: null });
+    }
   });
 });
 afterAll(() => database.cleanup());
@@ -24,6 +28,23 @@ afterAll(() => database.cleanup());
 const stranger = () => database.unauthenticatedContext().firestore();
 const ana = () => database.authenticatedContext('ana', { picture: PHOTO }).firestore();
 const bia = () => database.authenticatedContext('bia', { picture: PHOTO }).firestore();
+/** People the Admin has decided about. Bia is a Pending User, and Ana signed in and did not join. */
+const DECIDED = {
+  caio: { approval: 'approved' },
+  duda: { approval: 'blocked' },
+  scorekeeper: { approval: 'approved', role: 'scorekeeper' },
+  admin: { approval: 'approved', role: 'admin' },
+};
+const as = (id: keyof typeof DECIDED) => database.authenticatedContext(id, { picture: PHOTO }).firestore();
+const [caio, duda, scorekeeper, admin] = [() => as('caio'), () => as('duda'), () => as('scorekeeper'), () => as('admin')];
+const everyone: [string, () => ReturnType<typeof ana>][] = [
+  ['someone who did not join', ana],
+  ['a Pending User', bia],
+  ['an Approved User', caio],
+  ['a Blocked User', duda],
+  ['a Scorekeeper', scorekeeper],
+  ['the Admin', admin],
+];
 const noPhoto = () => database.authenticatedContext('ana').firestore();
 const profile = () => ({
   displayName: 'Ana',
@@ -34,7 +55,9 @@ const profile = () => ({
 });
 
 describe('an Edition', () => {
-  it('can be read by anyone signed in', () => assertSucceeds(getDoc(doc(ana(), 'editions/2027'))));
+  it.each(everyone)('can be read by %s', async (_, person) => {
+    await assertSucceeds(getDoc(doc(person(), 'editions/2027')));
+  });
   it('cannot be read without signing in', () => assertFails(getDoc(doc(stranger(), 'editions/2027'))));
   it('cannot be changed from the app', async () => {
     await assertFails(setDoc(doc(ana(), 'editions/2027'), { ceremonyAt: Timestamp.now() }));
@@ -45,9 +68,9 @@ describe('an Edition', () => {
 describe('the Nominee list', () => {
   beforeEach(() => database.withSecurityRulesDisabled((admin) => setDoc(doc(admin.firestore(), 'nominees/2026'), { categories: [], films: [] })));
 
-  it('can be read by anyone signed in, even before it is loaded', async () => {
-    await assertSucceeds(getDoc(doc(ana(), 'nominees/2026')));
-    await assertSucceeds(getDoc(doc(ana(), 'nominees/2027')));
+  it.each(everyone)('can be read by %s, even before it is loaded', async (_, person) => {
+    await assertSucceeds(getDoc(doc(person(), 'nominees/2026')));
+    await assertSucceeds(getDoc(doc(person(), 'nominees/2027')));
   });
   it('cannot be read without signing in', () => assertFails(getDoc(doc(stranger(), 'nominees/2026'))));
   it('cannot be changed from the app', async () => {
@@ -104,11 +127,15 @@ describe('a Ballot', () => {
     await assertSucceeds(getDoc(doc(bia(), 'editions/2025/ballots/bia')));
   });
   it('cannot be read or changed by anyone else', async () => {
-    await assertFails(getDoc(doc(ana(), 'editions/2026/ballots/bia')));
-    await assertFails(getDoc(doc(stranger(), 'editions/2026/ballots/bia')));
+    for (const person of [stranger, ana, caio, duda, scorekeeper]) await assertFails(getDoc(doc(person(), 'editions/2026/ballots/bia')));
     await assertFails(getDocs(collection(bia(), 'editions/2026/ballots')));
     await assertFails(save(ana(), 'editions/2026/ballots/bia'));
     await assertFails(save(stranger(), 'editions/2026/ballots/bia'));
+  });
+  it('is still there for a Blocked User, and nobody else', async () => {
+    await assertSucceeds(save(duda(), 'editions/2026/ballots/duda'));
+    await assertSucceeds(getDoc(doc(duda(), 'editions/2026/ballots/duda')));
+    await assertFails(getDoc(doc(caio(), 'editions/2026/ballots/duda')));
   });
   it('needs its owner to have joined', () => assertFails(save(ana(), 'editions/2026/ballots/ana')));
   it('is closed from five minutes before the Ceremony on', () => assertFails(save(bia(), 'editions/2025/ballots/bia')));
@@ -150,7 +177,7 @@ describe('the Watched marks', () => {
     await assertSucceeds(getDoc(doc(bia(), 'editions/2027/watched/bia')));
   });
   it('cannot be read or changed by anyone else, also after the Lock', async () => {
-    for (const person of [ana(), stranger()]) {
+    for (const person of [ana(), stranger(), caio(), duda(), scorekeeper(), admin()]) {
       await assertFails(getDoc(doc(person, 'editions/2027/watched/bia')));
       await assertFails(mark(person, 'editions/2027/watched/bia'));
     }
@@ -168,7 +195,47 @@ describe('the Watched marks', () => {
   ])('refuse %s', (_, films) => assertFails(mark(bia(), 'editions/2026/watched/bia', films)));
 });
 
-describe('joining', () => {
+describe('how many Categories are filled in', () => {
+  const BIA = 'editions/2026/progress/bia';
+  const save = (person: ReturnType<typeof ana>, path: string, data: object = { filled: 12 }) => setDoc(doc(person, path), data);
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (owner) => {
+      await setDoc(doc(owner.firestore(), 'editions/2026'), { ceremonyAt: Timestamp.fromMillis(Date.now() + 60 * 60_000) });
+      await setDoc(doc(owner.firestore(), 'editions/2025'), { ceremonyAt: Timestamp.fromMillis(Date.now() + 4 * 60_000) });
+      await setDoc(doc(owner.firestore(), 'editions/2025/progress/bia'), { filled: 7 });
+    }),
+  );
+
+  it('is saved and read by the owner of the Ballot, also while blocked', async () => {
+    await assertSucceeds(save(bia(), BIA));
+    await assertSucceeds(save(bia(), BIA, { filled: 0 }));
+    await assertSucceeds(getDoc(doc(bia(), BIA)));
+    await assertSucceeds(save(duda(), 'editions/2026/progress/duda'));
+  });
+  it('can be read by the Admin, even before it exists and after the Lock', async () => {
+    await assertSucceeds(getDoc(doc(admin(), BIA)));
+    await assertSucceeds(getDoc(doc(admin(), 'editions/2025/progress/bia')));
+  });
+  it('cannot be read or changed by anyone else', async () => {
+    for (const person of [stranger, ana, caio, duda, scorekeeper]) {
+      await assertFails(getDoc(doc(person(), 'editions/2025/progress/bia')));
+      await assertFails(save(person(), BIA));
+    }
+    await assertFails(save(admin(), BIA));
+  });
+  it('needs the person to have joined', () => assertFails(save(ana(), 'editions/2026/progress/ana')));
+  it('is closed with the picks', () => assertFails(save(bia(), 'editions/2025/progress/bia')));
+  it.each([[{ filled: -1 }], [{ filled: 31 }], [{ filled: 1.5 }], [{ filled: '12' }], [{}], [{ filled: 12, picks: ['sound-f1'] }]])('refuses %j', (data) =>
+    assertFails(save(bia(), BIA, data)),
+  );
+});
+
+/** Phones that did not update yet still join without the server, until the date in the rules. */
+const oldWayIsOpen = Date.now() < Date.UTC(2027, 0, 6);
+
+it.skipIf(oldWayIsOpen)('joining without the server is over', () => assertFails(setDoc(doc(ana(), 'users/ana'), profile())));
+
+describe.runIf(oldWayIsOpen)('joining without the server', () => {
   const join = (changes: object) => setDoc(doc(ana(), 'users/ana'), { ...profile(), ...changes });
 
   it('creates the person as a Pending User', () => assertSucceeds(join({})));
@@ -181,7 +248,10 @@ describe('joining', () => {
   it('refuses a photo that is not the Google one', () => assertFails(join({ photoUrl: 'https://example.com/other.jpg' })));
   it('refuses a language the app does not have', () => assertFails(join({ language: 'fr' })));
   it('refuses a made-up date', () => assertFails(join({ joinedAt: Timestamp.fromMillis(0) })));
-  it('refuses anything else in the Profile', () => assertFails(join({ admin: true })));
+  it('refuses anything else in the Profile', async () => {
+    await assertFails(join({ role: 'admin' }));
+    await assertFails(join({ email: 'ana@example.com' }));
+  });
   it('refuses a Profile with something missing', async () => {
     const { language, ...incomplete } = profile();
     await assertFails(setDoc(doc(ana(), 'users/ana'), incomplete));
@@ -193,18 +263,63 @@ describe('a Profile', () => {
     await assertSucceeds(getDoc(doc(bia(), 'users/bia')));
     await assertSucceeds(getDoc(doc(ana(), 'users/ana')));
   });
+  it('can be read by the Admin, one by one or everyone who is waiting', async () => {
+    await assertSucceeds(getDoc(doc(admin(), 'users/bia')));
+    const waiting = await assertSucceeds(getDocs(query(collection(admin(), 'users'), where('approval', '==', 'pending'))));
+    expect(waiting.docs.map(({ id }) => id)).toEqual(['bia']);
+  });
   it('cannot be read by anyone else', async () => {
-    await assertFails(getDoc(doc(ana(), 'users/bia')));
-    await assertFails(getDoc(doc(stranger(), 'users/bia')));
-    await assertFails(getDocs(collection(ana(), 'users')));
+    for (const person of [stranger, ana, caio, duda, scorekeeper]) {
+      await assertFails(getDoc(doc(person(), 'users/bia')));
+      await assertFails(getDocs(query(collection(person(), 'users'), where('approval', '==', 'pending'))));
+    }
   });
   it('lets its owner change the language, and only that', async () => {
     await assertSucceeds(updateDoc(doc(bia(), 'users/bia'), { language: 'en-US' }));
     await assertFails(updateDoc(doc(bia(), 'users/bia'), { language: 'fr' }));
-    await assertFails(updateDoc(doc(bia(), 'users/bia'), { approval: 'approved' }));
-    await assertFails(updateDoc(doc(bia(), 'users/bia'), { language: 'en-US', approval: 'approved' }));
+    for (const changes of [{ approval: 'approved' }, { role: 'admin' }, { email: 'other@example.com' }, { approvedAt: Timestamp.now() }]) {
+      await assertFails(updateDoc(doc(bia(), 'users/bia'), changes));
+      await assertFails(updateDoc(doc(bia(), 'users/bia'), { language: 'en-US', ...changes }));
+    }
   });
-  it('cannot be changed by anyone else', () => assertFails(updateDoc(doc(ana(), 'users/bia'), { language: 'en-US' })));
+  it('does not let a Blocked User back in, or an Approved User up', async () => {
+    await assertFails(updateDoc(doc(duda(), 'users/duda'), { approval: 'approved' }));
+    await assertFails(updateDoc(doc(caio(), 'users/caio'), { role: 'scorekeeper' }));
+    await assertFails(updateDoc(doc(scorekeeper(), 'users/scorekeeper'), { role: 'admin' }));
+  });
+  // The server also makes the card and changes everything else, so the Admin's phone asks it.
+  it('cannot be changed by anyone else, not even the Admin', async () => {
+    for (const person of [ana, caio, scorekeeper, admin]) {
+      await assertFails(updateDoc(doc(person(), 'users/bia'), { language: 'en-US' }));
+      await assertFails(updateDoc(doc(person(), 'users/bia'), { approval: 'approved' }));
+    }
+  });
+  it('cannot be erased from the app', async () => {
+    await assertFails(deleteDoc(doc(bia(), 'users/bia')));
+    await assertFails(deleteDoc(doc(admin(), 'users/bia')));
+  });
+});
+
+describe('a public card', () => {
+  it('can be read by Approved Users', async () => {
+    for (const person of [caio, scorekeeper, admin]) await assertSucceeds(getDoc(doc(person(), 'cards/caio')));
+  });
+  it('cannot be read by anyone who is not approved', async () => {
+    for (const person of [stranger, ana, bia, duda]) await assertFails(getDoc(doc(person(), 'cards/caio')));
+  });
+  it('stops working at once for someone who is blocked, with the same sign-in', async () => {
+    const phone = caio();
+    await assertSucceeds(getDoc(doc(phone, 'cards/admin')));
+    await database.withSecurityRulesDisabled((owner) => deleteDoc(doc(owner.firestore(), 'cards/caio')));
+    await assertFails(getDoc(doc(phone, 'cards/scorekeeper')));
+  });
+  it('cannot be made, changed or erased from the app', async () => {
+    await assertFails(setDoc(doc(bia(), 'cards/bia'), { displayName: 'Bia', photoUrl: null }));
+    await assertFails(setDoc(doc(duda(), 'cards/duda'), { displayName: 'Duda', photoUrl: null }));
+    await assertFails(updateDoc(doc(caio(), 'cards/caio'), { displayName: 'Admin' }));
+    await assertFails(setDoc(doc(admin(), 'cards/bia'), { displayName: 'Bia', photoUrl: null }));
+    await assertFails(deleteDoc(doc(admin(), 'cards/caio')));
+  });
 });
 
 describe('everything else', () => {

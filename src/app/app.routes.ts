@@ -4,6 +4,7 @@ import { Start } from './start/start';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Start },
   { path: 'category/:category', component: Start },
+  { path: 'admin/people', loadComponent: async () => (await import('./people/people-page')).PeoplePage },
   { path: 'category/:category/:nominee', component: Start },
   { path: 'films', component: Start, data: { tab: 'films' } },
   { path: 'groups', component: Start, data: { tab: 'groups' } },
