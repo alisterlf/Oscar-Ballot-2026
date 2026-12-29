@@ -52,6 +52,10 @@ jobs:
           service_account: github-deploy@alister-ballot.iam.gserviceaccount.com
       # The server goes first, so the app never asks it for something that is not there yet.
       - run: npx firebase deploy --only firestore:rules,functions --project "$PROJECT" --non-interactive
+        env:
+          # Without it, the tool wants this identity to be able to act as App Engine's, which can edit
+          # everything and which no function uses. Google still checks what this identity may do.
+          FIREBASE_SKIP_INFORMATIONAL_IAM: 1
       - run: npx firebase deploy --only hosting --project "$PROJECT" --non-interactive
       - run: npm run load -- "$PROJECT"
       - run: npm run load:images -- "$PROJECT"
