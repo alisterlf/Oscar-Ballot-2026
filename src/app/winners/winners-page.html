@@ -1,0 +1,127 @@
+<header>
+  <a matIconButton routerLink="/" [attr.aria-label]="'ballot.back' | translate">
+    <app-back-arrow />
+  </a>
+  <h1>{{ 'winners.title' | translate }}</h1>
+  @if (role() && status() === 'open') {
+    <strong>{{ done() }}/{{ categories().length }}</strong>
+  }
+</header>
+
+<!-- One Winner, several in a tie, or none when they were taken back. -->
+<ng-template #names let-entry>
+  <strong>
+    @if (entry.winners.length > 1) {
+      {{ 'winners.tied' | translate: { names: namesOf(entry) } }}
+    } @else {
+      {{ entry.winners.length ? namesOf(entry) : ('winners.removed' | translate) }}
+    }
+  </strong>
+</ng-template>
+
+@if (role(); as role) {
+  @switch (status()) {
+    @case ('loading') {
+      <p class="message" role="status">{{ 'start.loading' | translate }}</p>
+    }
+    @case ('failed') {
+      <div class="message">
+        <p role="alert">{{ 'start.failed' | translate }}</p>
+        <button matButton="filled" type="button" (click)="retry()">{{ 'start.retry' | translate }}</button>
+      </div>
+    }
+    @case ('open') {
+      @if (isOpen()) {
+        <ul class="grid">
+          @for (category of categories(); track category.id) {
+            <li>
+              <button
+                [matButton]="category.winners.length && !category.pending ? 'outlined' : 'filled'"
+                [class.pending]="category.pending"
+                type="button"
+                (click)="open(category.id)"
+              >
+                <span class="name">{{ category.name }}</span>
+                @if (category.pending ?? category; as entry) {
+                  @if (entry.winners.length) {
+                    <span class="winners">{{ namesOf({ category: category.id, winners: entry.winners }) }}</span>
+                  }
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="message">
+          @if (lock(); as lock) {
+            {{ 'winners.notYet' | translate: { lock: day(lock) } }}
+          } @else {
+            {{ 'winners.noDate' | translate }}
+          }
+        </p>
+      }
+
+      @if (role === 'admin') {
+        @let live = store.edition()!.liveUpdates;
+        <div class="live">
+          <mat-slide-toggle labelPosition="before" [checked]="live" [disabled]="switching()" disabledInteractive (change)="switchLive($event)">
+            {{ 'winners.live' | translate }}
+          </mat-slide-toggle>
+          <p>{{ (live ? 'winners.liveOn' : 'winners.liveOff') | translate }}</p>
+          <p role="alert">{{ switchFailed() ? ('winners.liveFailed' | translate) : '' }}</p>
+        </div>
+        <a matButton="outlined" routerLink="/admin/people">{{ 'winners.helpers' | translate }}</a>
+      }
+
+      @if (isOpen()) {
+        <div class="bar">
+          @if (store.waiting(); as entry) {
+            <p>
+              <!-- Read out once, not every second. -->
+              <span aria-hidden="true">{{ 'winners.waiting' | translate: { category: nameOf(entry.category), seconds: roundUp(store.secondsLeft()) } }}</span>
+              <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
+            </p>
+            <div class="buttons">
+              <button matButton="outlined" type="button" (click)="store.undo()">{{ 'winners.undo' | translate }}</button>
+              <button matButton="filled" type="button" (click)="store.sendNow()">{{ 'winners.sendNow' | translate }}</button>
+            </div>
+            <mat-progress-bar [value]="(store.secondsLeft() / 8) * 100" aria-hidden="true" />
+          } @else if (store.problem(); as problem) {
+            <p role="alert">
+              <span>{{ nameOf(problem.category) }}</span>
+              <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: problem }" />
+              <span class="problem">{{ 'winners.problem.' + problem.why | translate }}</span>
+            </p>
+            <div class="buttons">
+              @if (problem.why !== 'not-counted') {
+                <button matButton type="button" (click)="store.drop(problem.category)">{{ 'winners.dismiss' | translate }}</button>
+              }
+              @if (problem.why !== 'not-allowed' && problem.why !== 'before-lock') {
+                <button matButton="filled" type="button" (click)="store.tryAgain(problem)">
+                  {{ (problem.why === 'not-counted' ? 'winners.countAgain' : 'winners.again') | translate }}
+                </button>
+              }
+            </div>
+          } @else if (store.sending(); as entry) {
+            <p>
+              <span>{{ 'winners.sending' | translate: { category: nameOf(entry.category) } }}</span>
+              <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
+            </p>
+          } @else if (last(); as entry) {
+            <p role="status">
+              <span>{{ 'winners.sent' | translate: { category: nameOf(entry.category), time: time(entry.at) } }}</span>
+              <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
+            </p>
+            <div class="buttons">
+              <button matButton="outlined" type="button" (click)="open(entry.category)">{{ 'winners.edit' | translate }}</button>
+            </div>
+          } @else {
+            <p>
+              <span>{{ 'winners.how' | translate }}</span>
+            </p>
+          }
+        </div>
+      }
+    }
+  }
+}

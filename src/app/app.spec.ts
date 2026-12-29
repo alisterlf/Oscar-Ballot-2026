@@ -119,3 +119,38 @@ describe('when the Watched marks cannot be read', () => {
     expect(main()).toContain('1/50');
   });
 });
+
+describe('the way to the Winners', () => {
+  const inTheMiddle = () => new Date(Date.now() - 60 * 60 * 1000);
+  const link = () => document.querySelector<HTMLAnchorElement>('app-winners-button a');
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it.each(['admin', 'scorekeeper'] as const)('is on every tab for the %s, once the Lock has passed', async (role) => {
+    vi.spyOn(database, 'readCeremony').mockResolvedValue(inTheMiddle());
+    const { go } = await openApp('/', { ...ANA, approval: 'approved', role } as SessionState);
+    expect(link()!.getAttribute('href')).toBe('/admin/winners');
+    expect(link()!.textContent).toContain('Lançar vencedor');
+    await go('Classificação');
+    expect(link()).not.toBeNull();
+  });
+
+  it('is not there before the Lock, or for other players', async () => {
+    await openApp('/', { ...ANA, approval: 'approved', role: 'admin' } as SessionState);
+    expect(link()).toBeNull();
+    TestBed.resetTestingModule();
+    vi.spyOn(database, 'readCeremony').mockResolvedValue(inTheMiddle());
+    await openApp('/', { ...ANA, approval: 'approved' } as SessionState);
+    expect(link()).toBeNull();
+  });
+
+  // The app opens on the Ballot, so this is the first thing that says it.
+  it('says that there is something to check, when a Winner did not go out', async () => {
+    vi.spyOn(database, 'readCeremony').mockResolvedValue(inTheMiddle());
+    localStorage.setItem('winners.2026', JSON.stringify([{ category: 'sound', winners: ['sound-f1'], state: 'waiting', at: 0 }]));
+    await openApp('/', { ...ANA, approval: 'approved', role: 'admin' } as SessionState);
+    expect(link()!.textContent).toContain('Confira os vencedores');
+  });
+});

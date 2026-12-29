@@ -1,6 +1,6 @@
 export type Approval = 'pending' | 'approved' | 'blocked';
 
-export type Decision = 'approve' | 'unblock' | 'block';
+export type Decision = 'approve' | 'unblock' | 'block' | 'make-scorekeeper' | 'remove-scorekeeper';
 
 /** What the Admin sees of someone. Never the picks, because the Admin also plays. */
 export interface Person {
@@ -14,4 +14,6 @@ export interface Person {
   filled: number;
   /** The Group whose invite brought them. */
   invite: string | null;
+  /** Whether they can enter Winners too. */
+  isScorekeeper: boolean;
 }

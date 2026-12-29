@@ -27,9 +27,9 @@ export class Settings {
     { id: 'en-US', name: 'English' },
   ];
   protected readonly signedIn = computed(() => ['joining', 'joined'].includes(this.session.state().kind));
-  protected readonly isAdmin = computed(() => {
+  protected readonly role = computed(() => {
     const state = this.session.state();
-    return state.kind === 'joined' && state.role === 'admin';
+    return state.kind === 'joined' ? state.role : null;
   });
 
   protected async eraseAccount(): Promise<void> {

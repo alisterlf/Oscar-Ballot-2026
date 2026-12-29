@@ -1,0 +1,27 @@
+<header>
+  <h2>{{ data.name }}</h2>
+  <mat-button-toggle [checked]="tie()" (change)="tie.set($event.source.checked)">{{ 'winners.tie' | translate }}</mat-button-toggle>
+</header>
+@if (hint(); as hint) {
+  <p role="status">{{ hint | translate }}</p>
+}
+
+<!-- A list cannot change between one and several, so each has its own. -->
+@for (several of [tie()]; track several) {
+  <mat-selection-list [multiple]="several" hideSingleSelectionIndicator [attr.aria-label]="data.name" (selectionChange)="choose($event)">
+    @for (nominee of data.nominees; track nominee.id) {
+      <mat-list-option [value]="nominee.id" [selected]="chosen().includes(nominee.id)">
+        <span matListItemAvatar><app-poster [poster]="nominee.poster" /></span>
+        <strong matListItemTitle>{{ nominee.name }}</strong>
+        <span matListItemLine>{{ nominee.detail }}</span>
+      </mat-list-option>
+    }
+  </mat-selection-list>
+}
+
+<div class="more">
+  @if (data.winners.length) {
+    <button matButton="outlined" type="button" (click)="close([])">{{ 'winners.remove' | translate }}</button>
+  }
+  <button matButton type="button" (click)="close()">{{ 'winners.close' | translate }}</button>
+</div>

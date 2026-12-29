@@ -42,7 +42,11 @@
               {{ 'people.block' | translate }}
             </button>
           }
-          @if (tab() !== 'approved') {
+          @if (tab() === 'approved') {
+            <button matButton="outlined" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="decide(roleDecision())">
+              {{ 'people.' + roleDecision() | translate }}
+            </button>
+          } @else {
             <button matButton="filled" type="button" [disabled]="!selected().length || working()" disabledInteractive (click)="decide(tab() === 'pending' ? 'approve' : 'unblock')">
               {{ ((tab() === 'pending' ? 'people.approve' : 'people.unblock') | translate) + counted(selected().length) }}
             </button>
@@ -59,6 +63,9 @@
               <span matListItemLine class="email">{{ person.email ?? ('people.noEmail' | translate) }}</span>
               <span matListItemLine>{{ 'people.joined' | translate: { date: date(person.joinedAt) } }}</span>
               <span matListItemLine>{{ (person.filled === 1 ? 'people.filledOne' : 'people.filled') | translate: { count: person.filled } }}</span>
+              @if (person.isScorekeeper) {
+                <strong matListItemLine>{{ 'people.scorekeeper' | translate }}</strong>
+              }
               @if (person.invite; as group) {
                 <span matListItemLine>{{ 'people.invite' | translate: { group } }}</span>
               }

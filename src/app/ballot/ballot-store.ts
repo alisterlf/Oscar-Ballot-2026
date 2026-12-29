@@ -41,7 +41,8 @@ export class BallotStore {
   private readonly current = computed(() => (this.opened.hasValue() ? this.opened.value() : null));
   private readonly saved = linkedSignal(() => this.current()?.ballot ?? emptyBallot());
   private readonly waiting = linkedSignal<Opened | null, Change[]>({ source: this.current, computation: () => [] });
-  private readonly now = signal(new Date());
+  private readonly time = signal(new Date());
+  readonly now = this.time.asReadonly();
   /** One change at a time, so that two quick taps are saved in the order they were made. */
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -67,7 +68,7 @@ export class BallotStore {
 
   constructor() {
     const { defaultView: window } = inject(DOCUMENT);
-    const timer = window?.setInterval(() => this.now.set(new Date()), 10_000);
+    const timer = window?.setInterval(() => this.time.set(new Date()), 10_000);
     inject(DestroyRef).onDestroy(() => window?.clearInterval(timer));
   }
 

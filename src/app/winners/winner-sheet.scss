@@ -1,0 +1,48 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  padding-top: 16px;
+
+  /* The posters stay whole: no round corners, and no color behind them. */
+  @include mat.list-overrides(
+    (
+      list-item-leading-avatar-shape: 0,
+      list-item-leading-avatar-size: 72px,
+      list-item-leading-avatar-color: transparent,
+      list-item-two-line-container-height: 84px,
+      list-item-label-text-weight: 700,
+    )
+  );
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h2 {
+  font-size: 32px;
+}
+
+p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+mat-selection-list {
+  margin-inline: -16px;
+}
+
+app-poster {
+  width: 48px;
+}
+
+.more {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap-reverse;
+  gap: 8px;
+}

@@ -6,10 +6,11 @@ import { IN_TAB, TABS } from './navigation/tabs';
 import { Session } from './session/session';
 import { Settings } from './settings/settings';
 import { UpdateBar } from './updates/update-bar';
+import { WinnersButton } from './winners/winners-button';
 
 @Component({
   selector: 'app-root',
-  imports: [BottomBar, RouterLink, RouterOutlet, Settings, TranslatePipe, UpdateBar],
+  imports: [BottomBar, RouterLink, RouterOutlet, Settings, TranslatePipe, UpdateBar, WinnersButton],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

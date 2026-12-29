@@ -28,7 +28,10 @@
   </button>
   @if (signedIn()) {
     <mat-divider />
-    @if (isAdmin()) {
+    @if (role()) {
+      <a mat-menu-item routerLink="/admin/winners">{{ 'winners.title' | translate }}</a>
+    }
+    @if (role() === 'admin') {
       <a mat-menu-item routerLink="/admin/people">{{ 'people.title' | translate }}</a>
     }
     <button mat-menu-item (click)="session.signOut()">{{ 'settings.signOut' | translate }}</button>
