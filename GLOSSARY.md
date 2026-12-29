@@ -28,9 +28,21 @@ _Avoid_: Award, prize
 One entry competing in one **Category**. The same person can be two Nominees in one Category, for two different films.
 _Avoid_: Candidate, contender, film
 
+**Withdrawn Nominee** (pt-BR: _Indicado retirado_):
+A **Nominee** the Academy has taken out of its **Category** after announcing it. People can still see it, but nobody can pick it.
+_Avoid_: Disqualified, removed, cancelled Nominee
+
+**Credit** (pt-BR: _Crédito_):
+A person the Academy names for a **Nominee**, with their role, such as director or songwriter, once we can confirm it. One Nominee can have several Credits.
+_Avoid_: Crew, detail, Nominee
+
 **Film**:
 A movie with at least one **Nominee** in an **Edition**. One Film can have Nominees in several **Categories**.
 _Avoid_: Movie, title
+
+**Text Poster** (pt-BR: _Cartaz de texto_):
+A **Film**'s title or a person's name in large letters, shown where there is no image.
+_Avoid_: Placeholder, title card, fallback
 
 **Watched**:
 A mark a person puts on a **Film** they have seen. Only they can see it, and the **Lock** does not affect it.
