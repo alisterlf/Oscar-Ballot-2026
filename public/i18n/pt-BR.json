@@ -47,11 +47,24 @@
     "declineAbout": "Se você não participar, seu registro de login é apagado.",
     "failed": "Não deu certo. Confira sua conexão e tente de novo."
   },
-  "home": {
+  "ballot": {
     "hello": "Oi, {{name}}",
-    "ceremony": "Oscar 2027",
-    "noDate": "A data ainda não foi cadastrada.",
-    "soon": "Tudo certo com seu cadastro. As cartelas abrem aqui em breve."
+    "rehearsal": "Ensaio com os indicados de 2026. Os de 2027 saem em 21 de janeiro, e as cartelas do ensaio são apagadas antes disso.",
+    "toLock": "para os palpites fecharem, em {{lock}}",
+    "locked": "Palpites fechados",
+    "lockedAt": "desde {{lock}}",
+    "noDate": "A data da cerimônia ainda não foi cadastrada, então ainda não dá para escolher.",
+    "onlyLeft": "Ver só as {{left}} que faltam",
+    "onlyLeftOne": "Ver só a {{left}} que falta",
+    "full": "Todas as categorias preenchidas",
+    "prediction": "Vai ganhar",
+    "favorite": "Torcida",
+    "back": "Voltar para a cartela",
+    "noPick": "Sem escolha",
+    "next": "Próxima",
+    "done": "Pronto",
+    "notSaved": "Essa escolha não foi salva. Confira sua conexão e tente de novo.",
+    "refused": "Essa escolha não foi salva, porque os palpites já fecharam."
   },
   "nominees": {
     "title": "Indicados de {{edition}}",
@@ -89,7 +102,7 @@
       {
         "title": "O app ainda está sendo construído",
         "text": [
-          "Hoje dá para entrar, escolher um nome e ver a data da cerimônia. Cartelas, filmes vistos, grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
+          "Hoje dá para entrar, escolher um nome e preencher uma cartela de ensaio com os indicados de 2026. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Filmes vistos, grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
           "Se algo importante mudar aqui, o app avisa na próxima vez que você abrir."
         ]
       },

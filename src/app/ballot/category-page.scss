@@ -1,0 +1,174 @@
+:host {
+  display: block;
+}
+
+header {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: start;
+  gap: 4px;
+  margin: 0 0 18px -12px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+
+  svg {
+    width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+h1 {
+  padding-top: 5px;
+  font-size: 44px;
+  line-height: 0.86;
+  outline: none;
+}
+
+ul {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0 0 24px;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+
+  h2 {
+    font:
+      700 19px/1.12 'Sofia Sans Variable',
+      system-ui,
+      sans-serif;
+    text-transform: none;
+  }
+
+  p {
+    margin-top: 3px;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--mat-sys-surface-container);
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+
+  app-pick-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  &.favorite app-pick-mark {
+    color: var(--favorite);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+
+  &.favorite[aria-pressed='true'] {
+    background: var(--favorite);
+    color: var(--on-favorite);
+
+    app-pick-mark {
+      color: inherit;
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+
+    &:not([aria-pressed='true']) {
+      opacity: 0.45;
+    }
+  }
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  margin-inline: -16px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--mat-sys-surface-container);
+
+  [role='status'] {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 700;
+
+    p {
+      margin-bottom: 8px;
+    }
+  }
+}
+
+.problem {
+  color: var(--mat-sys-error);
+}
+
+.mine {
+  display: grid;
+  gap: 4px;
+
+  p {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .favorite app-pick-mark {
+    color: var(--favorite);
+  }
+}

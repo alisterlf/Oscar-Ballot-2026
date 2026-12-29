@@ -1,15 +1,17 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BallotStore } from '../ballot/ballot-store';
+import { BallotWall } from '../ballot/ballot-wall';
+import { CategoryPage } from '../ballot/category-page';
 import { Session } from '../session/session';
-import { Home } from './home';
 import { Join } from './join';
 import { SignIn } from './sign-in';
 
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [Home, Join, MatButton, SignIn, TranslatePipe],
+  imports: [BallotWall, CategoryPage, Join, MatButton, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -29,7 +31,18 @@ import { SignIn } from './sign-in';
         <app-join [account]="state.account" />
       }
       @case ('joined') {
-        <app-home [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
+        @if (ballot.status() === 'loading') {
+          <p class="message" role="status">{{ 'start.loading' | translate }}</p>
+        } @else if (ballot.status() === 'failed') {
+          <div class="message">
+            <p role="alert">{{ 'start.failed' | translate }}</p>
+            <button matButton="filled" type="button" (click)="ballot.retry()">{{ 'start.retry' | translate }}</button>
+          </div>
+        } @else if (opened(); as opened) {
+          <app-category-page [category]="opened" />
+        } @else {
+          <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
+        }
       }
     }
   `,
@@ -47,6 +60,11 @@ import { SignIn } from './sign-in';
 })
 export class Start {
   protected readonly session = inject(Session);
+  protected readonly ballot = inject(BallotStore);
+
+  /** Comes from the address. */
+  readonly category = input<string>();
+  protected readonly opened = computed(() => this.ballot.categories().find(({ id }) => id === this.category()));
 
   constructor() {
     this.session.start();

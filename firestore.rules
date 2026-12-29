@@ -20,8 +20,33 @@ service cloud.firestore {
       return name is string && name.size() >= 1 && name.size() <= 30 && name == name.trim();
     }
 
+    // The same five minutes are in src/app/ballot/lock.ts. Without a Ceremony time, nobody can pick yet.
+    function beforeLock(edition) {
+      return request.time < get(/databases/$(database)/documents/editions/$(edition)).data.ceremonyAt - duration.value(5, 'm');
+    }
+
+    // Nominee ids by Category id. An id that is not on the list only fails to score, so this just keeps them small.
+    function validPicks(picks) {
+      return picks is map
+        && picks.size() <= 30
+        && picks.keys().join('').size() <= 1500
+        && picks.values().join('').size() <= 3000;
+    }
+
     match /editions/{edition} {
       allow get: if signedIn();
+
+      match /ballots/{id} {
+        allow get: if isMe(id);
+
+        allow create, update: if isMe(id)
+          && exists(/databases/$(database)/documents/users/$(id))
+          && beforeLock(edition)
+          && request.resource.data.keys().hasOnly(['predictions', 'favorites', 'savedAt'])
+          && validPicks(request.resource.data.get('predictions', {}))
+          && validPicks(request.resource.data.get('favorites', {}))
+          && request.resource.data.savedAt == request.time;
+      }
     }
 
     // Only the load writes these two, and access rules do not apply to it.

@@ -30,6 +30,7 @@ npm start           # the app, in another, at http://localhost:4200
 | `editions` | The Nominees of each Edition, and [how to change them](editions/README.md) |
 | `load` | Checks the Nominees and saves them in the database |
 | `scoring` | The rules for points, ties and Leaderboards, for the app and the server |
+| `src/app/ballot` | Filling in a Ballot: the picks, the Lock and the two screens |
 | `src/app/backend` | The only code in the app that uses Firebase |
 | `public/i18n` | Every text, in both languages |
 | `firestore.rules` | The access rules |

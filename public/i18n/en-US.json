@@ -47,11 +47,24 @@
     "declineAbout": "If you don't join, your sign-in record is erased.",
     "failed": "That didn't work. Check your connection and try again."
   },
-  "home": {
+  "ballot": {
     "hello": "Hi, {{name}}",
-    "ceremony": "The 2027 Oscars",
-    "noDate": "The date isn't in yet.",
-    "soon": "You're in. Ballots open here soon."
+    "rehearsal": "A rehearsal with the 2026 nominees. The 2027 ones come out on January 21, and the rehearsal ballots are erased before that.",
+    "toLock": "until picks close, on {{lock}}",
+    "locked": "Picks are closed",
+    "lockedAt": "since {{lock}}",
+    "noDate": "The date of the ceremony is not in yet, so nobody can pick.",
+    "onlyLeft": "Show only the {{left}} left",
+    "onlyLeftOne": "Show only the {{left}} left",
+    "full": "All categories filled in",
+    "prediction": "Will win",
+    "favorite": "Cheering",
+    "back": "Back to the ballot",
+    "noPick": "No pick yet",
+    "next": "Next",
+    "done": "Done",
+    "notSaved": "That pick was not saved. Check your connection and try again.",
+    "refused": "That pick was not saved, because picks are already closed."
   },
   "nominees": {
     "title": "{{edition}} Nominees",
@@ -89,7 +102,7 @@
       {
         "title": "The app is still being built",
         "text": [
-          "Today you can sign in, choose a name and see the date of the ceremony. Ballots, watched films, groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
+          "Today you can sign in, choose a name and fill in a rehearsal ballot with the 2026 nominees. The rehearsal ballots are erased before the 2027 nominees come out. Watched films, groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
           "If something important changes here, the app tells you the next time you open it."
         ]
       },
