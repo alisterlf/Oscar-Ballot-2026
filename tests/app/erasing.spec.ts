@@ -1,0 +1,95 @@
+import { expect, Page, test } from '@playwright/test';
+import { hasProfile, hasSignInRecord, isListedAsDeleted, join, newPerson, runDailyCleanup, saveProfile, signedInDaysAgo } from './people';
+
+const SERVER = '**/southamerica-east1/eraseAccount';
+/** The first request also starts the server. */
+const slowly = { timeout: 15_000 };
+
+const openEraseAccount = async (page: Page) => {
+  await page.getByRole('button', { name: 'Idioma, tema e conta' }).click();
+  await page.getByRole('menuitem', { name: 'Apagar minha conta' }).click();
+  await expect(page.getByRole('dialog', { name: 'Apagar sua conta?' })).toBeVisible();
+};
+const confirm = (page: Page) => page.getByRole('dialog').getByRole('button', { name: 'Apagar minha conta' }).click();
+
+test('a person erases their account, and nothing of it is left', async ({ page, browser }) => {
+  const [ana, bia] = [newPerson('Ana'), newPerson('Bia')];
+  const biaId = await join(await (await browser.newContext()).newPage(), bia);
+  const anaId = await join(page, ana);
+
+  await openEraseAccount(page);
+  await expect(page.getByText('Seu perfil: nome, foto, idioma e aprovação')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await hasProfile(page, anaId)).toBe(true);
+
+  await page.getByRole('link', { name: 'Privacidade' }).click();
+  await openEraseAccount(page);
+  await confirm(page);
+  await expect(page.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
+  await expect(page.getByRole('button', { name: /Google/ })).toBeVisible();
+  expect(await hasProfile(page, anaId)).toBe(false);
+  expect(await hasSignInRecord(page, ana)).toBe(false);
+  expect(await isListedAsDeleted(page, anaId)).toBe(true);
+
+  expect(await hasProfile(page, biaId)).toBe(true);
+  expect(await hasSignInRecord(page, bia)).toBe(true);
+  expect(await isListedAsDeleted(page, biaId)).toBe(false);
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Google/ })).toBeVisible();
+  await expect(page.getByText('Sua conta foi apagada.')).toBeHidden();
+});
+
+test('erasing without a connection says so, and works once it is back', async ({ page, context }) => {
+  const caio = newPerson('Caio');
+  const id = await join(page, caio);
+  await openEraseAccount(page);
+
+  await context.setOffline(true);
+  await confirm(page);
+  await expect(page.getByText('Não deu para confirmar que sua conta foi apagada.')).toBeVisible(slowly);
+  expect(await hasProfile(page, id)).toBe(true);
+
+  await context.setOffline(false);
+  await confirm(page);
+  await expect(page.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
+  expect(await hasSignInRecord(page, caio)).toBe(false);
+});
+
+test('when the answer gets lost on the way, trying again finishes', async ({ page }) => {
+  const duda = newPerson('Duda');
+  const id = await join(page, duda);
+  await page.route(SERVER, async (route) => {
+    await route.fetch();
+    await route.abort();
+  });
+  await openEraseAccount(page);
+  await confirm(page);
+  await expect(page.getByText('Não deu para confirmar que sua conta foi apagada.')).toBeVisible(slowly);
+  expect(await hasSignInRecord(page, duda)).toBe(false);
+
+  await page.unroute(SERVER);
+  await confirm(page);
+  await expect(page.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
+  expect(await hasProfile(page, id)).toBe(false);
+  expect(await isListedAsDeleted(page, id)).toBe(true);
+});
+
+test('the daily cleanup erases who never finished joining, and what was left behind', async ({ page }) => {
+  const [late, recent, joined] = [newPerson('Enzo'), newPerson('Fabi'), newPerson('Gil')];
+  const lateId = await signedInDaysAgo(page, late, 8);
+  await signedInDaysAgo(page, recent, 6);
+  const joinedId = await signedInDaysAgo(page, joined, 60);
+  await saveProfile(page, joinedId);
+  const leftBehindId = crypto.randomUUID();
+  await saveProfile(page, leftBehindId);
+
+  expect(await runDailyCleanup(page)).toBe(true);
+  expect(await hasSignInRecord(page, late)).toBe(false);
+  expect(await isListedAsDeleted(page, lateId)).toBe(true);
+  expect(await hasProfile(page, leftBehindId)).toBe(false);
+  expect(await hasSignInRecord(page, recent)).toBe(true);
+  expect(await hasSignInRecord(page, joined)).toBe(true);
+  expect(await hasProfile(page, joinedId)).toBe(true);
+});

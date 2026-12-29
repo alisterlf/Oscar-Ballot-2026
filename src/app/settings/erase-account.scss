@@ -1,0 +1,57 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+mat-dialog-content {
+  display: grid;
+  gap: 12px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 12px 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  &:last-child {
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.no-undo {
+  font-weight: 700;
+}
+
+.failed {
+  color: var(--mat-sys-error);
+  font-weight: 700;
+}
+
+mat-dialog-actions {
+  gap: 12px;
+  padding: 8px 24px 24px;
+
+  button {
+    flex: 1 1 160px;
+  }
+
+  /* Material leaves a space before the second button, even when it is on its own line. */
+  .mat-mdc-button-base + .mat-mdc-button-base {
+    margin-left: 0;
+  }
+}
+
+.erase {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+    )
+  );
+}

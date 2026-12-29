@@ -16,8 +16,10 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'app', testIgnore: /new-version/ },
+    { name: 'app', testIgnore: /new-version|what-is-stored/ },
     // Changes the published files, so nothing else can run at the same time.
     { name: 'new-version', testMatch: /new-version/, dependencies: ['app'] },
+    // Looks at everything the other tests saved.
+    { name: 'what-is-stored', testMatch: /what-is-stored/, dependencies: ['app'] },
   ],
 });

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, Injector } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -15,6 +15,7 @@ import { ThemeService } from '../theme/theme-service';
   styleUrl: './settings.scss',
 })
 export class Settings {
+  private readonly injector = inject(Injector);
   protected readonly session = inject(Session);
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
@@ -25,4 +26,9 @@ export class Settings {
     { id: 'en-US', name: 'English' },
   ];
   protected readonly signedIn = computed(() => ['joining', 'joined'].includes(this.session.state().kind));
+
+  protected async eraseAccount(): Promise<void> {
+    const { openEraseAccount } = await import('./erase-account');
+    openEraseAccount(this.injector);
+  }
 }

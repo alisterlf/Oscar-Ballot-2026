@@ -56,13 +56,22 @@ Restoring puts back every document in the copy, over the one that is there now. 
    gcloud firestore import gs://alister-ballot-backup/NAME/ --project alister-ballot --database="(default)"
    ```
 
-4. **Remove people who deleted their account after the copy was made**, before anyone uses the app. Their ids and dates are here:
+4. **Remove people who deleted their account after the copy was made**, before anyone uses the app. This reads their ids from `deleted-accounts/` in the bucket, and erases again whatever they had before they left. In the folder of this repo, in PowerShell, with the `.cmd`:
 
    ```
-   gcloud storage ls -l gs://alister-ballot-backup/deleted-accounts/
+   npm.cmd ci --prefix functions
+   gcloud.cmd auth application-default login
+   npm.cmd run after-restore --prefix functions -- alister-ballot
    ```
 
-   The app cannot delete accounts yet, so this list is empty. Whoever builds that has to fill it, and say here how to remove these people.
+   Then run the daily cleanup now, for anyone who is missing from that list. It erases whatever has no sign-in record:
+
+   ```
+   gcloud scheduler jobs run firebase-schedule-cleanUpAccounts-southamerica-east1 --project alister-ballot --location southamerica-east1
+   gcloud logging read "resource.labels.service_name=cleanupaccounts" --project alister-ballot --freshness=10m --format="value(timestamp,severity,textPayload,jsonPayload.message)"
+   ```
+
+   The second command shows how many people it erased. If either one fails, run it again: repeating them is safe.
 
 5. **Take the permission back:** the command from step 2, with `remove-iam-policy-binding`.
 

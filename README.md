@@ -12,6 +12,7 @@ It needs Node 24.15 or newer. The local test database also needs Java 25.
 
 ```
 npm ci
+npm ci --prefix functions
 npm run build       # once: the emulators serve the built app
 npm run emulators   # local sign-in and database, in one terminal
 npm start           # the app, in another, at http://localhost:4200
@@ -19,9 +20,9 @@ npm start           # the app, in another, at http://localhost:4200
 
 | Command | What it checks | Needs Java |
 | --- | --- | --- |
-| `npm test` | Logic, the Nominees, the scoring rules, and texts missing in one language | No |
+| `npm test` | Logic, the Nominees, the scoring rules, the server's rules, and texts missing in one language | No |
 | `npm run test:rules` | Who can read and change what in the database | Yes |
-| `npm run test:app` | The built app in Chrome, with a fake Google sign-in. Run `npm run build` first | Yes |
+| `npm run test:app` | The built app in Chrome, with the server code and a fake Google sign-in. Run `npm run build` first | Yes |
 
 ## Where things are
 
@@ -31,14 +32,15 @@ npm start           # the app, in another, at http://localhost:4200
 | `load` | Checks the Nominees and saves them in the database |
 | `scoring` | The rules for points, ties and Leaderboards, for the app and the server |
 | `src/app/backend` | The only code in the app that uses Firebase |
+| `functions` | [The server code](functions/README.md), such as erasing an account |
 | `public/i18n` | Every text, in both languages |
 | `firestore.rules` | The access rules |
-| `tests` | Tests for the texts, the scoring, the access rules and the whole app |
+| `tests` | Tests for the texts, the scoring, the server's rules, the access rules and the whole app |
 | `safeguards` | The spending cutoff and the daily copy, published separately. If billing was cut, see [the runbook](docs/spending-cutoff-runbook.md) |
 
 ## Publishing
 
 - Every pull request runs all the tests and gets a temporary link on the test project, `alister-ballot-test`.
-- Merging to `main` publishes to the live project, `alister-ballot`.
+- Merging to `main` publishes to the live project, `alister-ballot`. Only there does the server code run.
 - Both also load the Nominees in `editions`, unless a check finds a mistake.
 - No Google key is stored. GitHub proves which repo and branch it is running from.

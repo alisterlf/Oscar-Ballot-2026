@@ -11,6 +11,17 @@
     "dark": "Dark",
     "signOut": "Sign out"
   },
+  "eraseAccount": {
+    "title": "Erase your account?",
+    "about": "You will lose:",
+    "lost": ["Your profile: name, photo, language and approval", "Your sign-in: Google name, email and photo"],
+    "noUndo": "Everything is erased at once, and it cannot be undone.",
+    "after": "Your Google account stays as it is. If you come back, you start from zero and wait for a new approval.",
+    "cancel": "Cancel",
+    "confirm": "Erase my account",
+    "working": "Erasing…",
+    "failed": "We couldn't confirm that your account was erased. Check your connection and try again."
+  },
   "update": {
     "ready": "New version ready",
     "button": "Update"
@@ -30,7 +41,8 @@
     "noticeLink": "See what we do with your data",
     "button": "Sign in with Google",
     "failed": "The sign-in didn't finish. If your browser blocked a window, allow it and try again.",
-    "declined": "You didn't join, and your sign-in record was erased."
+    "declined": "You didn't join, and your sign-in record was erased.",
+    "erased": "Your account was erased."
   },
   "join": {
     "title": "Before you join",
@@ -89,7 +101,7 @@
       {
         "title": "The app is still being built",
         "text": [
-          "Today you can sign in, choose a name and see the date of the ceremony. Ballots, watched films, groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
+          "Today you can sign in, choose a name, see the date of the ceremony and erase your account. Ballots, watched films, groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
           "If something important changes here, the app tells you the next time you open it."
         ]
       },
@@ -135,7 +147,7 @@
       {
         "title": "How long we keep it",
         "text": [
-          "If you sign in but never finish joining: 7 days.",
+          "If you sign in but never finish joining: 7 days. The cleanup runs once a day.",
           "If you are not approved, or are blocked: until 30 days after the ceremony, or 30 days after you signed up or were blocked, if that is later.",
           "If you are approved but stay away for two editions in a row: until after the second ceremony. We erase your account then, without a warning.",
           "Daily safety copies: 7 days. If the app has to stop, the last copy stays until it is back, for 30 days at most."
@@ -144,8 +156,9 @@
       {
         "title": "Seeing, correcting and erasing your data",
         "text": [
-          "Write to ballot.app@alister.dev to see, correct or erase your data. We answer within 15 days. The app will also get a button that erases your account at once.",
-          "Erasing removes your profile, ballots, watched films, comments, reports, group memberships and leaderboard places. Totals without names stay. Images you already shared stay with whoever has them."
+          "To erase your account at once, use \"Erase my account\", in the menu at the top. To see or correct your data, or if you can't sign in, write to ballot.app@alister.dev. We answer within 15 days.",
+          "Erasing removes your profile, ballots, watched films, comments, reports, group memberships and leaderboard places. Totals without names stay. Images you already shared stay with whoever has them.",
+          "Safety copies made before that still have your data, until they are erased too. For 40 days we keep an internal code, without your name, only so that your data does not come back if a copy is restored."
         ]
       },
       {

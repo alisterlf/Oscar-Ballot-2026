@@ -1,0 +1,24 @@
+<h2 matDialogTitle>{{ 'eraseAccount.title' | translate }}</h2>
+
+<mat-dialog-content>
+  <p>{{ 'eraseAccount.about' | translate }}</p>
+  <ul>
+    @for (item of 'eraseAccount.lost' | translate; track $index) {
+      <li>{{ item }}</li>
+    }
+  </ul>
+  <p class="no-undo">{{ 'eraseAccount.noUndo' | translate }}</p>
+  <p>{{ 'eraseAccount.after' | translate }}</p>
+  <div role="alert">
+    @if (failed()) {
+      <p class="failed">{{ 'eraseAccount.failed' | translate }}</p>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  <button matButton="outlined" type="button" matDialogClose [disabled]="working()" disabledInteractive>{{ 'eraseAccount.cancel' | translate }}</button>
+  <button matButton="filled" type="button" class="erase" [disabled]="working()" disabledInteractive (click)="erase()">
+    {{ (working() ? 'eraseAccount.working' : 'eraseAccount.confirm') | translate }}
+  </button>
+</mat-dialog-actions>

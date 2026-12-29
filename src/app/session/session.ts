@@ -7,7 +7,7 @@ import { LanguageService } from '../language/language-service';
 export type SessionState =
   | { kind: 'loading' }
   | { kind: 'failed' }
-  | { kind: 'signed-out'; notice?: 'declined' | 'failed' }
+  | { kind: 'signed-out'; notice?: 'declined' | 'erased' | 'failed' }
   | { kind: 'joining'; account: Account }
   | { kind: 'joined'; id: string; displayName: string; photoUrl: string | null };
 
@@ -19,7 +19,7 @@ export class Session {
   private readonly current = signal<SessionState>({ kind: 'loading' });
   private account: Account | null = null;
   private watching = false;
-  private declining = false;
+  private leaving?: 'declined' | 'erased';
 
   readonly state = this.current.asReadonly();
 
@@ -61,14 +61,22 @@ export class Session {
 
   /** Leaves without joining, which erases the sign-in record. */
   async decline(): Promise<void> {
-    this.declining = true;
+    this.leaving = 'declined';
     try {
       const backend = await this.backend.open();
-      await backend.eraseAccount();
+      await backend.eraseSignIn();
     } catch (error) {
-      this.declining = false;
+      this.leaving = undefined;
       throw error;
     }
+  }
+
+  /** Erases the account for good. The person is only signed out after the server says that it finished. */
+  async erase(): Promise<void> {
+    const backend = await this.backend.open();
+    await backend.eraseAccount();
+    this.leaving = 'erased';
+    await backend.signOut();
   }
 
   async signOut(): Promise<void> {
@@ -87,8 +95,8 @@ export class Session {
   private async show(backend: FirebaseBackend, account: Account | null): Promise<void> {
     this.account = account;
     if (!account) {
-      this.current.set({ kind: 'signed-out', notice: this.declining ? 'declined' : undefined });
-      this.declining = false;
+      this.current.set({ kind: 'signed-out', notice: this.leaving });
+      this.leaving = undefined;
       return;
     }
     this.current.set({ kind: 'loading' });

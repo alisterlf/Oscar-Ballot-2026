@@ -13,5 +13,5 @@ import { Session } from '../session/session';
 })
 export class SignIn {
   protected readonly session = inject(Session);
-  readonly notice = input<'declined' | 'failed'>();
+  readonly notice = input<'declined' | 'erased' | 'failed'>();
 }
