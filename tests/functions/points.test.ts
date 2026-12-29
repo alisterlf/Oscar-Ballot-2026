@@ -69,7 +69,8 @@ let points: FakePoints;
 beforeEach(() => {
   points = new FakePoints();
 });
-const enter = (category: unknown, winners: unknown, { by = 'admin', now = at('00:10'), edition = '2027' as unknown } = {}) => enterWinners({ edition, category, winners }, by, points, now);
+const enter = (category: unknown, winners: unknown, { by = 'admin', now = at('00:10'), edition = '2027' as unknown } = {}) =>
+  enterWinners({ edition, category, winners }, by, points, now);
 const everyone = () => points.saved!.everyone.rows.map(({ displayName, place, points }) => [displayName, place, points]);
 
 describe('entering a Winner', () => {

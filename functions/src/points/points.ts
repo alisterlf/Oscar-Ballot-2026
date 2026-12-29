@@ -117,11 +117,13 @@ function prepare(night: Night): Saved {
   const named = <T extends { person: string }>(row: T): Named<T> => ({ ...row, ...cards.get(row.person)! });
   const latest = boards.latest && { ...boards.latest, at: announcements.findLast(({ category }) => category === boards.latest!.category)!.at };
   // Taking back the only Winner is the same as before the first one: everyone would share the first place.
-  if (!categories.some(({ id }) => winnersOf(id, announcements).length)) return { everyone: { players: boards.global.players, latest, rows: [] }, groups: new Map(), places: new Map() };
+  if (!categories.some(({ id }) => winnersOf(id, announcements).length))
+    return { everyone: { players: boards.global.players, latest, rows: [] }, groups: new Map(), places: new Map() };
   return {
     everyone: { players: boards.global.players, latest, rows: boards.global.top.map(named) },
-    groups: new Map([...boards.groups].map(([id, { rows, noPredictions }]) => [id, { latest, rows: rows.map(named), noPredictions: noPredictions.map((person) => named({ person })) }])),
+    groups: new Map(
+      [...boards.groups].map(([id, { rows, noPredictions }]) => [id, { latest, rows: rows.map(named), noPredictions: noPredictions.map((person) => named({ person })) }]),
+    ),
     places: boards.own,
   };
 }
-

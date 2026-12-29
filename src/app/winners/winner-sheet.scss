@@ -4,13 +4,13 @@
   display: block;
   padding-top: 16px;
 
-  /* The posters stay whole: no round corners, and no color behind them. */
+  /* The posters stay whole: no round corners, no color behind them, and a row as tall as they need. */
   @include mat.list-overrides(
     (
       list-item-leading-avatar-shape: 0,
-      list-item-leading-avatar-size: 72px,
+      list-item-leading-avatar-size: 60px,
       list-item-leading-avatar-color: transparent,
-      list-item-two-line-container-height: 84px,
+      list-item-two-line-container-height: 88px,
       list-item-label-text-weight: 700,
     )
   );
@@ -37,7 +37,7 @@ mat-selection-list {
 }
 
 app-poster {
-  width: 48px;
+  width: 40px;
 }
 
 .more {

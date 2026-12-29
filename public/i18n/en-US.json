@@ -17,6 +17,7 @@
     "lost": [
       "Your ballot: predictions and favorites",
       "The films you marked as watched",
+      "Your place on the leaderboards",
       "Your profile: name, email, photo, language and approval",
       "Your sign-in: Google name, email and photo"
     ],
@@ -148,6 +149,7 @@
     "tie": "It's a tie",
     "tieBoth": "Tap both Winners.",
     "tieOther": "Now tap the other Winner.",
+    "tieChange": "Tap the wrong one to take it out, then the right one.",
     "change": "Tap the right Winner to replace this one.",
     "remove": "Remove the Winner",
     "removed": "No Winner",

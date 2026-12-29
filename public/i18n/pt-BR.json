@@ -17,6 +17,7 @@
     "lost": [
       "Sua cartela: palpites e torcidas",
       "Os filmes que você marcou como vistos",
+      "Seu lugar nas classificações",
       "Seu perfil: nome, e-mail, foto, idioma e aprovação",
       "Seu login: nome, e-mail e foto do Google"
     ],
@@ -148,6 +149,7 @@
     "tie": "É empate",
     "tieBoth": "Toque nos dois vencedores.",
     "tieOther": "Agora toque no outro vencedor.",
+    "tieChange": "Toque no errado para tirar, e depois no certo.",
     "change": "Toque no vencedor certo para trocar.",
     "remove": "Retirar o vencedor",
     "removed": "Sem vencedor",

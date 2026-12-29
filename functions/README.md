@@ -6,7 +6,8 @@ What the app cannot do by itself, on the phone. It is published by merging to `m
 | --- | --- | --- |
 | `eraseAccount` | The app | Erases whoever is calling, at once and with no undo |
 | `join` | The app | Makes whoever is calling a Pending User, unless 50 people are already waiting |
-| `decideAboutPeople` | The app, only for the Admin | Approves, blocks or unblocks one or more people. It skips whoever is no longer where the Admin saw them, because the list on the phone can be old |
+| `decideAboutPeople` | The app, only for the Admin | Approves, blocks or unblocks one or more people, and picks or removes Scorekeepers. It skips whoever is no longer where the Admin saw them, because the list on the phone can be old |
+| `enterWinners` | The app, only for the Admin and the Scorekeepers | Says who won a Category from now on, and makes the Leaderboards again. Refused before the Lock |
 | `cleanUpAccounts` | Google, every day at 04:00 in Brasília | Erases people who signed in and did not finish joining in 7 days, and data left without a sign-in record |
 
 ## Erasing a person
@@ -24,7 +25,7 @@ The Profile, `users/{id}`, has the email, the approval, when it was last given o
 | Role | How someone gets it | How it ends |
 | --- | --- | --- |
 | `admin` | The owner's command, below. There is only one | The command makes someone else the Admin |
-| `scorekeeper` | Not built yet | On blocking, for good |
+| `scorekeeper` | The Admin picks them in the list of people. There can be several | The Admin removes them, or blocks them, which is for good. They are refused from then on, because the role is read each time |
 
 **[blocking.ts](src/people/blocking.ts) is the only place that says what blocking does to each part.** Like `stored.ts`, it has one line for each collection, and a test fails until a new one is there.
 
@@ -39,6 +40,24 @@ npm.cmd run make-admin --prefix functions -- alister-ballot THE-EMAIL
 ```
 
 It also approves that person. If someone else was the Admin, they no longer are, and stay approved.
+
+## Winners and Leaderboards
+
+The rules for the points are in [scoring.ts](../scoring/scoring.ts), and [points.ts](src/points/points.ts) says when they are counted.
+
+| In the database | What it has | Who reads it |
+| --- | --- | --- |
+| `editions/{edition}`, as `announcements` | Every Winner that was sent, oldest first: `{ category, winners, at }`. A correction adds one, and an empty list takes a Winner back | Everyone signed in |
+| `editions/{edition}/leaderboards/everyone` | `players`, `latest` and the first 100 `rows` | Approved Users |
+| `editions/{edition}/leaderboards/{group}` | `latest`, `rows` and `noPredictions`, who has no place. Each row also has `tiebreakNominees` | Who is in the Group, and the Admin |
+| `editions/{edition}/places/{person}` | The person's own row among everyone | Only that person |
+| `editions/{edition}/counts/latest` | The number of the last count | Nobody |
+
+- **Every change counts everything again,** from the start. Without a Winner there are no places: only `players` and, if the only Winner was taken back, `latest`.
+- **Two changes at the same time both count.** Each count takes a number before it reads anything, and stops saving when a newer one has started. So the last one to start always reads every change, and its result is the one that stays.
+- **After someone is approved, blocked or erased,** or a Group changes, call `countEverythingAgain`. It only counts Editions that already have Leaderboards.
+- **`latest` is in each Leaderboard,** so the card with the last Winner always matches the points below it. The Edition can have a Winner a moment before the Leaderboards do.
+- **If the count fails,** the Winner is already saved, and the phone offers to count again.
 
 ## Adding a function
 
@@ -64,7 +83,7 @@ To run them on your computer, install the packages of this folder too, with `npm
 
 | Identity on `alister-ballot` | What it can do |
 | --- | --- |
-| `game-server` | `join` and `decideAboutPeople`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
+| `game-server` | `join`, `decideAboutPeople` and `enterWinners`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
 | `erase-accounts` | `eraseAccount` and `cleanUpAccounts`. The custom role `accountEraser`: read and erase documents and sign-in records. In the backup bucket: only create files inside `deleted-accounts/`. It cannot read the copies |
 | `github-deploy` | Publishes. The custom role `functionsPublisher`: create and change functions and their schedule. It can only run them as the two above, or as the identity below. It can see whether billing is on, but not change it, and it has no access to the copies |
 | The default compute identity | Builds the code: reads it, saves the image and writes the build log. Google had made it an Editor of the whole project, and that was removed |

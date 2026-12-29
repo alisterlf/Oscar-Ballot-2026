@@ -8,7 +8,7 @@
 
 <!-- A list cannot change between one and several, so each has its own. -->
 @for (several of [tie()]; track several) {
-  <mat-selection-list [multiple]="several" hideSingleSelectionIndicator [attr.aria-label]="data.name" (selectionChange)="choose($event)">
+  <mat-selection-list [multiple]="several" [attr.aria-label]="data.name" (selectionChange)="choose($event)">
     @for (nominee of data.nominees; track nominee.id) {
       <mat-list-option [value]="nominee.id" [selected]="chosen().includes(nominee.id)">
         <span matListItemAvatar><app-poster [poster]="nominee.poster" /></span>

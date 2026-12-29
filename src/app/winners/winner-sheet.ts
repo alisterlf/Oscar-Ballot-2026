@@ -28,7 +28,7 @@ export class WinnerSheet {
   protected readonly tie = signal(this.data.winners.length > 1);
   protected readonly chosen = signal(this.data.winners);
   protected readonly hint = computed(() => {
-    if (this.tie()) return this.chosen().length ? 'winners.tieOther' : 'winners.tieBoth';
+    if (this.tie()) return ['winners.tieBoth', 'winners.tieOther', 'winners.tieChange'][this.chosen().length];
     return this.data.winners.length ? 'winners.change' : null;
   });
 

@@ -1,0 +1,148 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px -8px;
+
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-surface),
+    )
+  );
+
+  h1 {
+    font-size: 44px;
+  }
+
+  strong {
+    margin-left: auto;
+    font: 800 32px/1 var(--condensed);
+  }
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-block: 16px 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* White while it waits for its Winner, only a line once it has one, and black while it can still be undone. */
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-surface-container),
+      filled-container-height: 48px,
+      filled-container-shape: 6px,
+      filled-horizontal-padding: 10px,
+      filled-label-text-color: var(--mat-sys-on-surface),
+      filled-label-text-weight: 700,
+      outlined-container-height: 48px,
+      outlined-container-shape: 6px,
+      outlined-horizontal-padding: 10px,
+      outlined-label-text-color: var(--mat-sys-on-surface-variant),
+      outlined-outline-color: var(--mat-sys-outline-variant),
+    )
+  );
+
+  /* A button is a centred box, and here the text starts on the left. */
+  button {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+
+  .pending {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-primary),
+        filled-label-text-color: var(--mat-sys-on-primary),
+      )
+    );
+  }
+
+  span {
+    display: block;
+    overflow: hidden;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .winners {
+    font-size: 13px;
+  }
+}
+
+.live {
+  margin-block: 24px 16px;
+  font-size: 15px;
+
+  @include mat.slide-toggle-overrides(
+    (
+      label-text-size: 17px,
+      label-text-weight: 700,
+      selected-icon-color: var(--mat-sys-primary),
+      selected-hover-handle-color: var(--mat-sys-on-primary),
+      selected-focus-handle-color: var(--mat-sys-on-primary),
+      selected-pressed-handle-color: var(--mat-sys-on-primary),
+    )
+  );
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  /* Material's buttons have a layer of their own. */
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 80px;
+  margin: 24px -16px 0;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--mat-sys-surface-container);
+
+  span,
+  strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  strong {
+    font-size: 17px;
+  }
+
+  .problem {
+    color: var(--mat-sys-error);
+  }
+
+  .buttons {
+    grid-column: 2;
+  }
+
+  [role='alert'],
+  mat-progress-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 4px;
+}

@@ -1,5 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { approve, block, join, makeAdmin, makeScorekeeper, removeScorekeeper, unblock, type Card, type People, type Profile, type Records } from '../../functions/src/people/people.ts';
+import {
+  approve,
+  block,
+  join,
+  makeAdmin,
+  makeScorekeeper,
+  removeScorekeeper,
+  unblock,
+  type Card,
+  type People,
+  type Profile,
+  type Records,
+} from '../../functions/src/people/people.ts';
 
 const NOW = new Date('2027-01-10T12:00:00Z');
 const EARLIER = new Date('2027-01-02T12:00:00Z');

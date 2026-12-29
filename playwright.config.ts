@@ -18,12 +18,14 @@ export default defineConfig({
   projects: [
     // The 2026 Nominees and the date of the Ceremony, which the other tests need.
     { name: 'load', testMatch: /load\.setup/ },
-    { name: 'app', testIgnore: /new-version|crowd|what-is-stored|load\.setup/, dependencies: ['load'] },
+    { name: 'app', testIgnore: /new-version|crowd|what-is-stored|winners|load\.setup/, dependencies: ['load'] },
+    // Closes the picks of 2026, and makes someone else the Admin.
+    { name: 'winners', testMatch: /winners/, dependencies: ['app'] },
     // Fills the queue of people waiting, so nobody else can join at the same time.
-    { name: 'crowd', testMatch: /crowd/, dependencies: ['app'] },
+    { name: 'crowd', testMatch: /crowd/, dependencies: ['winners'] },
     // Changes the published files, so nothing else can run at the same time.
     { name: 'new-version', testMatch: /new-version/, dependencies: ['crowd'] },
     // Looks at everything the other tests saved.
-    { name: 'what-is-stored', testMatch: /what-is-stored/, dependencies: ['app'] },
+    { name: 'what-is-stored', testMatch: /what-is-stored/, dependencies: ['winners'] },
   ],
 });
