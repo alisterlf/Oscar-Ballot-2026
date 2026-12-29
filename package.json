@@ -7,8 +7,8 @@
     "format": "prettier --write .",
     "test": "ng test --watch=false && npm run test:texts",
     "test:texts": "tsc -p tests && vitest run tests/texts",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-awards-ballot \"vitest run tests/rules\"",
-    "test:app": "firebase emulators:exec --only auth,firestore,hosting --project demo-awards-ballot \"playwright test\"",
+    "test:rules": "firebase emulators:exec --log-verbosity QUIET --only firestore --project demo-awards-ballot \"vitest run tests/rules\"",
+    "test:app": "firebase emulators:exec --log-verbosity QUIET --only auth,firestore,hosting --project demo-awards-ballot \"playwright test\"",
     "emulators": "firebase emulators:start --project demo-awards-ballot"
   },
   "private": true,

@@ -20,7 +20,8 @@ test('a new version waits for the person to accept it', async ({ page }) => {
     writeFileSync(PAGE, newPage);
     writeFileSync(VERSION, JSON.stringify(version));
 
-    await page.reload();
+    // What the browser says when the person comes back to an app that was left open.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect(page.getByText('Nova versão pronta')).toBeVisible();
     await expect(page).toHaveTitle('Awards Ballot');
     await page.getByRole('button', { name: 'Atualizar' }).click();
