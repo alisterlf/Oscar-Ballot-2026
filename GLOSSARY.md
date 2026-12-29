@@ -16,6 +16,10 @@ _Avoid_: Event, show
 The moment five minutes before the **Ceremony** is scheduled to start, after which nobody can change their **Ballot** for that **Edition**.
 _Avoid_: Deadline, cutoff
 
+**Finished Edition**:
+An **Edition** whose **Winners** the **Admin** has checked and closed, so its **Leaderboards** are final.
+_Avoid_: Closed, archived, past Edition
+
 **Category**:
 One award given in an **Edition**, such as Best Picture.
 _Avoid_: Award, prize
@@ -65,7 +69,7 @@ A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**
 _Avoid_: League, pool, team
 
 **Leaderboard**:
-**Approved Users** ranked by correct **Predictions** in an **Edition**, either globally or within one **Group**.
+**Approved Users** ranked by correct **Predictions** in an **Edition**, either globally or within one **Group**. On equal points, the person with more **Favorites** that won where their Prediction missed ranks higher.
 _Avoid_: Ranking, standings
 
 **Comment**:
