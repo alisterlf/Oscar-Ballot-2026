@@ -68,6 +68,12 @@
     )
   );
 
+  @include mat.snack-bar-overrides(
+    (
+      button-color: var(--mat-sys-inverse-on-surface),
+    )
+  );
+
   @include mat.dialog-overrides(
     (
       container-color: var(--mat-sys-surface-container),

@@ -13,10 +13,10 @@
       </button>
       <mat-menu #options="matMenu" xPosition="before">
         @if (group.invite) {
-          <button mat-menu-item type="button" (click)="rename(group.name)">{{ 'group.rename' | translate }}</button>
-          <button mat-menu-item type="button" (click)="replace()">{{ 'group.replace' | translate }}</button>
+          <button mat-menu-item type="button" (click)="ask('name')">{{ 'group.rename' | translate }}</button>
+          <button mat-menu-item type="button" (click)="askToReplace()">{{ 'group.replace' | translate }}</button>
         }
-        <button mat-menu-item type="button" (click)="leave()">{{ 'group.leave' | translate }}</button>
+        <button mat-menu-item type="button" (click)="askToLeave()">{{ 'group.leave' | translate }}</button>
       </mat-menu>
     }
   </header>
@@ -32,6 +32,29 @@
   @if (group === 'gone') {
     <p>{{ 'group.gone' | translate }}</p>
   } @else if (group) {
+    @let question = asking();
+    @if (question === 'name') {
+      <app-group-name-form heading="group.rename" confirm="group.save" [name]="group.name" [save]="rename" (closed)="ask(null)" />
+    } @else if (question) {
+      <mat-card class="question" appearance="outlined" [cdkTrapFocus]="false" cdkTrapFocusAutoCapture>
+        <mat-card-header>
+          <mat-card-title>{{ question.title | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ question.about | translate: { next: question.next } }}</p>
+          <div role="alert">
+            @if (notDone()) {
+              <p class="failed">{{ 'groups.failed' | translate }}</p>
+            }
+          </div>
+          <div class="buttons">
+            <button matButton="filled" type="button" [disabled]="working()" disabledInteractive (click)="answer(question)">{{ question.confirm | translate }}</button>
+            <button matButton="outlined" type="button" [disabled]="working()" disabledInteractive (click)="ask(null)">{{ 'groups.cancel' | translate }}</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+
     @if (group.invite; as invite) {
       <mat-card appearance="outlined">
         <mat-card-header>
@@ -71,17 +94,13 @@
             @if (list.title) {
               <mat-progress-bar matListItemLine aria-hidden="true" [value]="(100 * person.filled) / categories()" />
             }
-            @if (group.invite) {
-              <button
-                matIconButton
-                matListItemMeta
-                type="button"
-                [matMenuTriggerFor]="personOptions"
-                [matMenuTriggerData]="{ person }"
-                [attr.aria-label]="'group.personOptions' | translate: { name: person.displayName }"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path [attr.d]="dots" /></svg>
+            @if (group.invite && person.id !== me()) {
+              <button matIconButton matListItemMeta type="button" [attr.aria-label]="'group.remove' | translate: { name: person.displayName }" (click)="remove(person)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path [attr.d]="cross" /></svg>
               </button>
+            } @else if (group.invite) {
+              <!-- As wide as the button, so that all the bars are the same size. -->
+              <span matListItemMeta class="no-button"></span>
             }
           </mat-list-item>
         }
@@ -91,24 +110,3 @@
     <button matButton="filled" type="button" (click)="load()">{{ 'start.retry' | translate }}</button>
   }
 }
-
-<mat-menu #personOptions="matMenu" xPosition="before">
-  <ng-template matMenuContent let-person="person">
-    @if (person.id === me()) {
-      <button mat-menu-item type="button" (click)="leave()">{{ 'group.leave' | translate }}</button>
-    } @else {
-      <button mat-menu-item type="button" (click)="remove(person)">{{ 'group.remove' | translate }}</button>
-    }
-  </ng-template>
-</mat-menu>
-
-<ng-template #confirm let-question>
-  <h2 matDialogTitle>{{ question.title | translate: question }}</h2>
-  <mat-dialog-content>
-    <p>{{ question.about | translate: question }}</p>
-  </mat-dialog-content>
-  <mat-dialog-actions>
-    <button matButton="outlined" type="button" matDialogClose>{{ 'groups.cancel' | translate }}</button>
-    <button matButton="filled" type="button" [matDialogClose]="true">{{ question.confirm | translate }}</button>
-  </mat-dialog-actions>
-</ng-template>

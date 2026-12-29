@@ -4,9 +4,10 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatButtonHarness } from '@angular/material/button/testing';
-import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import portuguese from '../../../public/i18n/pt-BR.json';
@@ -94,8 +95,9 @@ async function open<T>(screen: Type<T>, prepare: (database: FakeDatabase) => voi
           .filter(Boolean)
           .join(' '),
       ),
-    tap: async (text: string | RegExp) => {
-      await (await everywhere.getAllHarnesses(MatButtonHarness.with({ text }))).at(-1)!.click();
+    tap: async (text: string | RegExp | { label: string }) => {
+      const button = typeof text === 'object' && 'label' in text ? { selector: `[aria-label="${text.label}"]` } : { text };
+      await (await everywhere.getAllHarnesses(MatButtonHarness.with(button))).at(-1)!.click();
       await settle();
     },
     has: async (text: string | RegExp) => (await everywhere.getAllHarnesses(MatButtonHarness.with({ text }))).length > 0,
@@ -104,11 +106,21 @@ async function open<T>(screen: Type<T>, prepare: (database: FakeDatabase) => voi
       await menu.clickItem({ text: item });
       await settle();
     },
-    // Some dialogs load only when they are needed.
-    type: async (text: string) => (await vi.waitFor(() => everywhere.getHarness(MatInputHarness))).setValue(text),
+    type: async (text: string) => (await everywhere.getHarness(MatInputHarness)).setValue(text),
     typed: async () => (await everywhere.getHarness(MatInputHarness)).getValue(),
-    dialog: () => vi.waitFor(() => everywhere.getHarness(MatDialogHarness)),
-    dialogs: async () => (await everywhere.getAllHarnesses(MatDialogHarness)).length,
+    message: async () => (await everywhere.getHarness(MatSnackBarHarness)).getMessage(),
+    undo: async () => {
+      await (await everywhere.getHarness(MatSnackBarHarness)).dismissWithAction();
+      await settle();
+    },
+    /** As it does by itself after some seconds. */
+    closeMessage: async () => {
+      TestBed.inject(MatSnackBar).dismiss();
+      await settle();
+    },
+    leavePage: () => fixture.destroy(),
+    /** What the page asks before it does something, or nothing. */
+    question: () => page.querySelector('.question')?.textContent!.replace(/\s+/g, ' ').trim(),
   };
 }
 
@@ -137,26 +149,28 @@ describe('the list of my Groups', () => {
   });
 
   it('asks for a name before creating one', async () => {
-    const { tap, database, dialog } = await open(MyGroups);
+    const { tap, database, question, has } = await open(MyGroups);
     await tap('Criar grupo');
-    await dialog();
     await tap('Criar grupo');
-    expect(await (await dialog()).getText()).toContain('Digite um nome com até 40 caracteres');
+    expect(question()).toContain('Digite um nome com até 40 caracteres');
     expect(database.asked).toEqual([]);
+    await tap('Cancelar');
+    expect(question()).toBeUndefined();
+    expect(await has('Criar grupo')).toBe(true);
   });
 
   it('keeps the name when it did not work, and says when 20 Groups is the limit', async () => {
-    const { tap, type, database, dialog, typed } = await open(MyGroups);
+    const { tap, type, database, question, typed } = await open(MyGroups);
     await tap('Criar grupo');
     await type('Família');
     database.working = false;
     await tap('Criar grupo');
-    expect(await (await dialog()).getText()).toContain('Não deu para confirmar.');
+    expect(question()).toContain('Não deu para confirmar.');
     expect(await typed()).toBe('Família');
     database.working = true;
     database.created = { kind: 'too-many' };
     await tap('Criar grupo');
-    expect(await (await dialog()).getText()).toContain('Você já está em 20 grupos');
+    expect(question()).toContain('Você já está em 20 grupos');
   });
 
   it('can try again when it did not open', async () => {
@@ -236,14 +250,14 @@ describe('a Group', () => {
   });
 
   it('changes its name', async () => {
-    const { choose, typed, type, tap, database, page, dialog } = await openGroup(mine());
+    const { choose, typed, type, tap, database, page, question } = await openGroup(mine());
     await choose('Opções do grupo', 'Mudar o nome');
-    await dialog();
     expect(await typed()).toBe('Família');
     await type('Família Souza');
     await tap('Salvar');
     expect(database.asked.at(-1)).toEqual(['rename', 'family', 'Família Souza']);
     expect(page.querySelector('h1')!.textContent).toBe('Família Souza');
+    expect(question()).toBeUndefined();
   });
 
   it('replaces the link after asking, and copies the new one', async () => {
@@ -263,26 +277,71 @@ describe('a Group', () => {
     expect(copied).toHaveBeenLastCalledWith(`${location.origin}/invite/second-link`);
   });
 
-  it('takes someone out after asking, but the Group Owner can only leave', async () => {
-    const { choose, tap, database, rows, dialog } = await openGroup(mine(person('Bia'), person('Caio')));
-    await choose('Opções para Ana', 'Sair do grupo');
-    expect(await (await dialog()).getTitleText()).toBe('Sair do grupo?');
-    await tap('Cancelar');
-    await choose('Opções para Bia', 'Tirar do grupo');
-    expect(await (await dialog()).getTitleText()).toBe('Tirar Bia do grupo?');
-    await tap('Tirar do grupo');
-    expect(database.asked.at(-1)).toEqual(['remove', 'family', 'bia']);
+  it('takes someone out at once, and only tells the server when the message closes', async () => {
+    const { tap, database, rows, message, closeMessage } = await openGroup(mine(person('Bia'), person('Caio')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    expect(await message()).toBe('Você tirou Bia do grupo');
     expect(rows().join()).not.toContain('Bia');
-    expect(rows().join()).toContain('Caio');
+    expect(database.asked).toHaveLength(1);
+    await closeMessage();
+    expect(database.asked.at(-1)).toEqual(['remove', 'family', 'bia']);
+    expect(rows()).toEqual(['Caio 0 de 24 categorias', 'Ana (você) 24 de 24 categorias · Cuida do grupo']);
   });
 
-  it('keeps everything as it was when something did not work', async () => {
-    const { choose, tap, database, rows, page } = await openGroup(mine(person('Bia')));
-    database.working = false;
-    await choose('Opções para Bia', 'Tirar do grupo');
-    await tap('Tirar do grupo');
-    expect(page.textContent).toContain('Não deu para confirmar.');
+  it('brings them back with "Desfazer", without the server ever knowing', async () => {
+    const { tap, database, rows, undo } = await openGroup(mine(person('Bia')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    await undo();
     expect(rows().join()).toContain('Bia');
+    expect(database.asked).toHaveLength(1);
+  });
+
+  it('takes out several people one after the other, each with their own message', async () => {
+    const { tap, database, rows, message, undo } = await openGroup(mine(person('Bia'), person('Caio')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    await tap({ label: 'Tirar Caio do grupo' });
+    expect(database.asked.at(-1)).toEqual(['remove', 'family', 'bia']);
+    expect(await message()).toBe('Você tirou Caio do grupo');
+    await undo();
+    expect(rows().join()).toContain('Caio');
+    expect(rows().join()).not.toContain('Bia');
+    expect(database.asked).toHaveLength(2);
+  });
+
+  it('brings them back and says so when the server did not take them out', async () => {
+    const { tap, database, rows, message, closeMessage } = await openGroup(mine(person('Bia')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    database.working = false;
+    await closeMessage();
+    expect(await message()).toContain('Não deu para tirar Bia do grupo.');
+    expect(rows().join()).toContain('Bia');
+  });
+
+  it('still takes them out when the person leaves the page before the message closes', async () => {
+    const { tap, database, closeMessage, leavePage } = await openGroup(mine(person('Bia')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    leavePage();
+    await closeMessage();
+    expect(database.asked.at(-1)).toEqual(['remove', 'family', 'bia']);
+  });
+
+  it('never offers to take out the Group Owner, and offers nothing to the others', async () => {
+    const { page } = await openGroup(mine(person('Bia')));
+    expect(page.querySelector('[aria-label="Tirar Ana do grupo"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const others = await openGroup(biasGroup(person('Ana'), person('Caio')));
+    expect(others.page.querySelector('[aria-label^="Tirar"]')).toBeNull();
+  });
+
+  it('keeps the question open when it did not work', async () => {
+    const { choose, tap, database, question } = await openGroup(mine());
+    database.working = false;
+    await choose('Opções do grupo', 'Trocar o link');
+    await tap('Trocar o link');
+    expect(question()).toContain('Não deu para confirmar.');
+    database.working = true;
+    await tap('Trocar o link');
+    expect(question()).toBeUndefined();
   });
 
   it.each([
@@ -290,9 +349,9 @@ describe('a Group', () => {
     ['the Group Owner, with who comes next', mine(person('Caio'), person('Bia')), 'há mais tempo, Caio, com um link novo'],
     ['the last person in it', mine(), 'Só você está no grupo, então ele é apagado.'],
   ])('says what leaving does to %s, and goes back to the list', async (_, group, text) => {
-    const { choose, tap, dialog, database, address } = await openGroup(group);
+    const { choose, tap, question, database, address } = await openGroup(group);
     await choose('Opções do grupo', 'Sair do grupo');
-    expect(await (await dialog()).getText()).toContain(text);
+    expect(question()).toContain(text);
     await tap('Sair do grupo');
     expect(database.asked.at(-1)).toEqual(['leave', 'family']);
     expect(address()).toBe('/groups');
@@ -306,7 +365,7 @@ describe('a Group', () => {
 
   it('is read again when the person comes back after a minute, and not before', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    const { database, settle, rows } = await openGroup(mine(person('Bia')));
+    const { database, settle, rows, tap, undo } = await openGroup(mine(person('Bia')));
     const comeBack = async () => {
       document.dispatchEvent(new Event('visibilitychange'));
       await settle();
@@ -319,6 +378,12 @@ describe('a Group', () => {
     await comeBack();
     expect(database.asked).toHaveLength(2);
     expect(rows().join()).toContain('Bia 24 de 24');
+    // Not even someone who is on the way out.
+    await tap({ label: 'Tirar Bia do grupo' });
+    vi.advanceTimersByTime(70_000);
+    await comeBack();
+    expect(rows()).toHaveLength(1);
+    await undo();
     // Without a connection, what is on the screen stays there.
     database.working = false;
     vi.advanceTimersByTime(70_000);
@@ -337,7 +402,7 @@ describe('an invite', () => {
     const { page, tap, database, address } = await openInvite({ kind: 'open', name: 'Família', owner: 'Bia' });
     expect(page.querySelector('h1')!.textContent).toBe('Família');
     expect(page.textContent).toContain('Quem cuida do grupo: Bia');
-    expect(page.textContent).toContain('Elas não veem suas escolhas.');
+    expect(page.textContent).toContain('Suas escolhas elas só veem depois que os palpites fecham.');
     expect(database.asked).toEqual([['open-invite', 'the-link']]);
     await tap('Entrar no grupo');
     expect(database.asked.at(-1)).toEqual(['join', 'the-link']);

@@ -3,7 +3,7 @@ import { createGroup, keepWhatIsSent, personIn, sendLink } from './groups';
 import { approve, join, newPerson, slowly } from './people';
 
 test('friends enter a Group by its link, an old link stops at once, and the Group passes on', async ({ page, browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const newPhone = async () => (await browser.newContext()).newPage();
   const [biasPhone, caiosPhone] = [await newPhone(), await newPhone()];
   for (const phone of [page, biasPhone]) await keepWhatIsSent(phone);
@@ -24,11 +24,26 @@ test('friends enter a Group by its link, an old link stops at once, and the Grou
 
   await page.getByRole('button', { name: 'Opções do grupo' }).click();
   await page.getByRole('menuitem', { name: 'Trocar o link' }).click();
-  await page.getByRole('dialog', { name: 'Trocar o link?' }).getByRole('button', { name: 'Trocar o link' }).click();
+  await page.getByRole('button', { name: 'Trocar o link' }).click();
   await expect(page.getByText('Link trocado.')).toBeVisible(slowly);
   const second = await sendLink(page);
   await caiosPhone.goto(first);
   await expect(caiosPhone.getByText('Este convite não funciona mais.')).toBeVisible(slowly);
+  await caiosPhone.goto(second);
+  await caiosPhone.getByRole('button', { name: 'Entrar no grupo' }).click(slowly);
+  await expect(caiosPhone.getByRole('listitem')).toHaveCount(3, slowly);
+
+  // The server only knows once the message closes, 8 seconds later. Caio comes back, because the link still works.
+  await page.reload();
+  await page.getByRole('button', { name: 'Tirar Caio do grupo' }).click(slowly);
+  await expect(page.getByRole('listitem')).toHaveCount(2);
+  await caiosPhone.reload();
+  await expect(caiosPhone.getByRole('listitem')).toHaveCount(3, slowly);
+  await expect(page.getByText('Você tirou Caio do grupo')).toBeHidden(slowly);
+  await expect(async () => {
+    await caiosPhone.reload();
+    await expect(caiosPhone.getByText('Este grupo não existe mais, ou você não está nele.')).toBeVisible({ timeout: 3000 });
+  }).toPass();
   await caiosPhone.goto(second);
   await caiosPhone.getByRole('button', { name: 'Entrar no grupo' }).click(slowly);
   await expect(caiosPhone.getByRole('listitem')).toHaveCount(3, slowly);
@@ -50,6 +65,6 @@ test('friends enter a Group by its link, an old link stops at once, and the Grou
   await caiosPhone.getByRole('link', { name: 'Família' }).click();
   await caiosPhone.getByRole('button', { name: 'Opções do grupo' }).click();
   await caiosPhone.getByRole('menuitem', { name: 'Sair do grupo' }).click();
-  await caiosPhone.getByRole('dialog').getByRole('button', { name: 'Sair do grupo' }).click();
+  await caiosPhone.getByRole('button', { name: 'Sair do grupo' }).click();
   await expect(caiosPhone.getByText('Você ainda não está em nenhum grupo.')).toBeVisible(slowly);
 });

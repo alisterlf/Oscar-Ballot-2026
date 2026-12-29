@@ -11,9 +11,8 @@ export const keepWhatIsSent = (page: Page) =>
 export async function createGroup(page: Page, name: string): Promise<void> {
   await page.goto('/groups');
   await page.getByRole('button', { name: 'Criar grupo' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Novo grupo' });
-  await dialog.getByLabel('Nome do grupo').fill(name);
-  await dialog.getByRole('button', { name: 'Criar grupo' }).click();
+  await page.getByLabel('Nome do grupo').fill(name);
+  await page.getByRole('button', { name: 'Criar grupo' }).click();
   await expect(page.getByRole('heading', { name })).toBeVisible(slowly);
 }
 

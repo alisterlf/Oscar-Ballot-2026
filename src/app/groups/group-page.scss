@@ -46,8 +46,17 @@ h2 {
   font-size: 30px;
 }
 
-mat-card {
+app-group-name-form {
+  display: block;
+}
+
+mat-card,
+app-group-name-form {
   margin-top: 16px;
+}
+
+.no-button {
+  width: 40px;
 }
 
 .buttons {
@@ -67,5 +76,7 @@ mat-list {
 }
 
 .failed {
+  margin-top: 12px;
   color: var(--mat-sys-error);
+  font-weight: 700;
 }

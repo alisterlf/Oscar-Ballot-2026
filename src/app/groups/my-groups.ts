@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { Router, RouterLink } from '@angular/router';
@@ -7,11 +7,12 @@ import { Backend } from '../backend/backend';
 import { LanguageService } from '../language/language-service';
 import { Session } from '../session/session';
 import type { MyGroup } from './group';
+import { GroupNameForm } from './group-name-form';
 
 /** The Groups the person is in, and where they create one. */
 @Component({
   selector: 'app-my-groups',
-  imports: [MatButton, MatListModule, RouterLink, TranslatePipe],
+  imports: [GroupNameForm, MatButton, MatListModule, RouterLink, TranslatePipe],
   templateUrl: './my-groups.html',
   styleUrl: './my-groups.scss',
 })
@@ -19,7 +20,6 @@ export class MyGroups {
   private readonly backend = inject(Backend);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
-  private readonly injector = inject(Injector);
   private readonly language = inject(LanguageService).current;
 
   protected readonly approval = computed(() => {
@@ -33,6 +33,7 @@ export class MyGroups {
   });
   protected readonly groups = signal<MyGroup[] | null>(null);
   protected readonly failed = signal(false);
+  protected readonly creating = signal(false);
 
   constructor() {
     effect(() => {
@@ -52,18 +53,10 @@ export class MyGroups {
     }
   }
 
-  protected async create(): Promise<void> {
-    const { askGroupName } = await import('./group-name-dialog');
-    askGroupName(this.injector, {
-      title: 'groups.createTitle',
-      confirm: 'groups.create',
-      name: '',
-      save: async (name) => {
-        const answer = await (await this.backend.open()).createGroup(name);
-        if (answer.kind === 'too-many') return 'tooMany';
-        await this.router.navigateByUrl(`/groups/${answer.group}`);
-        return null;
-      },
-    });
-  }
+  protected readonly create = async (name: string): Promise<'tooMany' | null> => {
+    const answer = await (await this.backend.open()).createGroup(name);
+    if (answer.kind === 'too-many') return 'tooMany';
+    await this.router.navigateByUrl(`/groups/${answer.group}`);
+    return null;
+  };
 }

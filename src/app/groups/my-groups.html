@@ -25,7 +25,11 @@
     } @else {
       <p>{{ 'groups.none' | translate }}</p>
     }
-    <button matButton="filled" type="button" (click)="create()">{{ 'groups.create' | translate }}</button>
+    @if (creating()) {
+      <app-group-name-form heading="groups.createTitle" confirm="groups.create" [save]="create" (closed)="creating.set(false)" />
+    } @else {
+      <button matButton="filled" type="button" (click)="creating.set(true)">{{ 'groups.create' | translate }}</button>
+    }
   } @else if (failed()) {
     <p role="alert">{{ 'groups.failed' | translate }}</p>
     <button matButton="filled" type="button" (click)="load()">{{ 'start.retry' | translate }}</button>

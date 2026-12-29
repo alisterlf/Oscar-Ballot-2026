@@ -1,14 +1,14 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Clipboard } from '@angular/cdk/clipboard';
-import { Component, computed, DOCUMENT, effect, inject, Injector, input, signal, TemplateRef, untracked, viewChild } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, input, signal, untracked } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
 import { Backend } from '../backend/backend';
 import type { FirebaseBackend } from '../backend/firebase-backend';
 import { BallotStore } from '../ballot/ballot-store';
@@ -19,16 +19,19 @@ import { Avatar } from '../people/avatar';
 import { Session } from '../session/session';
 import { Start } from '../start/start';
 import { GROUP_MOST_PEOPLE, type Member, type OpenGroup } from './group';
-import { askGroupName } from './group-name-dialog';
+import { GroupNameForm } from './group-name-form';
 
-/** Texts of the app, and what goes in them. */
+/** What the page asks before it does something. Texts of the app, and who goes in them. */
 interface Question {
   title: string;
   about: string;
   confirm: string;
-  name?: string;
   next?: string;
+  act: (backend: FirebaseBackend) => Promise<void>;
 }
+
+/** As long as the Admin has to undo a Winner. */
+const TIME_TO_UNDO = 8000;
 
 /** Opening a full Group is 400 reads, so it is not read again each time the person comes back to the app. */
 const READ_AGAIN_AFTER = 60_000;
@@ -36,7 +39,21 @@ const READ_AGAIN_AFTER = 60_000;
 /** Who is in a Group and how full each Ballot is, before the first Winner. The server checks who is asking. */
 @Component({
   selector: 'app-group-page',
-  imports: [Avatar, BackArrow, MatButton, MatCardModule, MatDialogModule, MatIconButton, MatListModule, MatMenuModule, MatProgressBar, RouterLink, Start, TranslatePipe],
+  imports: [
+    Avatar,
+    BackArrow,
+    CdkTrapFocus,
+    GroupNameForm,
+    MatButton,
+    MatCardModule,
+    MatIconButton,
+    MatListModule,
+    MatMenuModule,
+    MatProgressBar,
+    RouterLink,
+    Start,
+    TranslatePipe,
+  ],
   templateUrl: './group-page.html',
   styleUrl: './group-page.scss',
   host: { '(document:visibilitychange)': 'comeBack()' },
@@ -45,14 +62,12 @@ export class GroupPage {
   private readonly backend = inject(Backend);
   private readonly ballot = inject(BallotStore);
   private readonly clipboard = inject(Clipboard);
-  private readonly dialog = inject(MatDialog);
   private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   private readonly language = inject(LanguageService).current;
   private readonly router = inject(Router);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   protected readonly session = inject(Session);
-  private readonly confirm = viewChild.required<TemplateRef<unknown>>('confirm');
 
   /** Comes from the address. */
   readonly group = input.required<string>();
@@ -64,14 +79,19 @@ export class GroupPage {
   /** Null while it opens. */
   protected readonly opened = signal<OpenGroup | 'gone' | null>(null);
   protected readonly notice = signal<'failed' | 'replaced' | 'copied' | null>(null);
+  /** One at a time, at the top of the page. */
+  protected readonly asking = signal<Question | 'name' | null>(null);
+  protected readonly notDone = signal(false);
   protected readonly working = signal(false);
   private readAt = 0;
 
   protected readonly categories = computed(() => this.ballot.categories().length);
   protected readonly isFull = computed(() => this.people().length >= GROUP_MOST_PEOPLE);
+  /** Who was just taken out, and can still be brought back. */
+  private readonly onTheWayOut = signal<ReadonlySet<string>>(new Set());
   private readonly people = computed(() => {
     const opened = this.opened();
-    return opened && opened !== 'gone' ? opened.people : [];
+    return opened && opened !== 'gone' ? opened.people.filter(({ id }) => !this.onTheWayOut().has(id)) : [];
   });
   protected readonly owner = computed(() => this.people()[0]?.id);
   /** Who has the most left first. Before the Nominees come out, there is nothing to fill in. */
@@ -86,6 +106,7 @@ export class GroupPage {
   });
 
   protected readonly dots = 'M12 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 6.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 6.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z';
+  protected readonly cross = 'M6.5 6.5l11 11M17.5 6.5l-11 11';
   protected readonly canShare = !!this.document.defaultView?.navigator.share;
 
   constructor() {
@@ -122,61 +143,69 @@ export class GroupPage {
     await this.document.defaultView!.navigator.share({ text, url: this.link(invite) }).catch(() => {});
   }
 
-  protected rename(name: string): void {
-    askGroupName(this.injector, {
-      title: 'group.rename',
-      confirm: 'group.save',
-      name,
-      save: async (name) => {
-        await (await this.backend.open()).renameGroup(this.group(), name);
-        this.change({ name });
-        return null;
-      },
-    });
+  protected ask(question: Question | 'name' | null): void {
+    this.notDone.set(false);
+    this.asking.set(question);
   }
 
-  protected async replace(): Promise<void> {
-    if (!(await this.confirmed({ title: 'group.replaceTitle', about: 'group.replaceAbout', confirm: 'group.replace' }))) return;
-    await this.attempt(async (backend) => {
+  protected readonly rename = async (name: string): Promise<null> => {
+    await (await this.backend.open()).renameGroup(this.group(), name);
+    this.change({ name });
+    return null;
+  };
+
+  protected askToReplace(): void {
+    const act = async (backend: FirebaseBackend) => {
       this.change({ invite: await backend.replaceInvite(this.group()) });
       this.notice.set('replaced');
-    });
+    };
+    this.ask({ title: 'group.replaceTitle', about: 'group.replaceAbout', confirm: 'group.replace', act });
   }
 
-  protected async remove({ id, displayName }: Member): Promise<void> {
-    if (!(await this.confirmed({ title: 'group.removeTitle', about: 'group.removeAbout', confirm: 'group.remove', name: displayName }))) return;
-    await this.attempt(async (backend) => {
-      await backend.removeFromGroup(this.group(), id);
-      this.change({ people: this.people().filter((person) => person.id !== id) });
-    });
-  }
-
-  protected async leave(): Promise<void> {
+  protected askToLeave(): void {
     const [owner, next] = this.people();
     const about = owner?.id !== this.me() ? 'group.leaveAbout' : next ? 'group.leavePasses' : 'group.leaveLast';
-    if (!(await this.confirmed({ title: 'group.leaveTitle', about, confirm: 'group.leave', next: next?.displayName }))) return;
-    await this.attempt(async (backend) => {
+    const act = async (backend: FirebaseBackend) => {
       await backend.leaveGroup(this.group());
       await this.router.navigateByUrl('/groups');
-    });
+    };
+    this.ask({ title: 'group.leaveTitle', about, confirm: 'group.leave', next: next?.displayName, act });
   }
 
-  private async confirmed(question: Question): Promise<boolean> {
-    const dialog = this.dialog.open<unknown, Question, boolean>(this.confirm(), { data: question, width: '448px', maxWidth: 'calc(100vw - 32px)' });
-    return !!(await firstValueFrom(dialog.afterClosed()));
-  }
-
-  private async attempt(action: (backend: FirebaseBackend) => Promise<void>): Promise<void> {
+  protected async answer({ act }: Question): Promise<void> {
     if (this.working()) return;
     this.working.set(true);
+    this.notDone.set(false);
     this.notice.set(null);
     try {
-      await action(await this.backend.open());
+      await act(await this.backend.open());
+      this.asking.set(null);
     } catch {
-      this.notice.set('failed');
+      this.notDone.set(true);
     } finally {
       this.working.set(false);
     }
+  }
+
+  /**
+   * Shows it at once, and asks the server only when the message closes without "Undo". It works also after the person
+   * leaves this page. If the app closes before that, nobody is taken out.
+   */
+  protected remove({ id, displayName: name }: Member): void {
+    const group = this.group();
+    this.onTheWayOut.update((ids) => new Set([...ids, id]));
+    const bringBack = () => this.onTheWayOut.update((ids) => new Set([...ids].filter((one) => one !== id)));
+    const message = this.snackBar.open(this.translate.instant('group.removed', { name }), this.translate.instant('group.undo'), { duration: TIME_TO_UNDO });
+    message.afterDismissed().subscribe(async ({ dismissedByAction }) => {
+      if (dismissedByAction) return bringBack();
+      try {
+        await (await this.backend.open()).removeFromGroup(group, id);
+        this.opened.update((opened) => (opened && opened !== 'gone' ? { ...opened, people: opened.people.filter((one) => one.id !== id) } : opened));
+      } catch {
+        this.snackBar.open(this.translate.instant('group.notRemoved', { name }), undefined, { duration: 6000 });
+      }
+      bringBack();
+    });
   }
 
   /** What the server just saved, without reading everyone again. */
