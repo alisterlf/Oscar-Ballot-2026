@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Router, RouterLink } from '@angular/router';
@@ -30,29 +30,38 @@ export class InvitePage {
     const state = this.session.state();
     return state.kind === 'joined' ? state.approval : null;
   });
+  /** Someone else can sign in on this phone, or the person can be approved. Then the invite is asked for again. */
+  private readonly visit = computed(() => {
+    const state = this.session.state();
+    return state.kind === 'joined' && state.approval !== 'blocked' ? `${state.id}/${state.approval}/${this.token()}` : null;
+  });
   /** Null while it opens. */
-  protected readonly invitation = signal<Exclude<Invitation, { kind: 'member' }> | { kind: 'too-many' } | null>(null);
+  protected readonly invitation = linkedSignal<unknown, Exclude<Invitation, { kind: 'member' }> | { kind: 'too-many' } | null>({
+    source: this.visit,
+    computation: () => null,
+  });
   protected readonly failed = signal(false);
   protected readonly working = signal(false);
 
   constructor() {
     this.session.start();
     effect(() => {
-      const [approval] = [this.approval(), this.token()];
-      if (approval === 'pending' || approval === 'approved') untracked(() => this.load());
+      if (this.visit()) untracked(() => this.load());
     });
   }
 
   protected async load(): Promise<void> {
     this.failed.set(false);
+    const visit = this.visit();
     try {
       const invitation = await (await this.backend.open()).openInvite(this.token());
+      if (visit !== this.visit()) return;
       if (invitation.kind === 'member') return await this.openGroup(invitation.group);
       this.invitation.set(invitation);
       // The server saved it in the Profile, and the Ballot says so.
       if (invitation.kind === 'waiting') await this.session.lookAgain();
     } catch {
-      this.failed.set(true);
+      if (visit === this.visit()) this.failed.set(true);
     }
   }
 

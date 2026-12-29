@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Clipboard } from '@angular/cdk/clipboard';
-import { Component, computed, DOCUMENT, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
@@ -9,6 +9,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { Backend } from '../backend/backend';
 import type { FirebaseBackend } from '../backend/firebase-backend';
 import { BallotStore } from '../ballot/ballot-store';
@@ -76,19 +77,25 @@ export class GroupPage {
     const state = this.session.state();
     return state.kind === 'joined' && state.approval === 'approved' ? state.id : null;
   });
+  /** Someone else can sign in on this phone. Then everything below starts again, so that nothing of the last person stays. */
+  private readonly visit = computed(() => (this.session.state().kind === 'joined' ? `${this.me()}/${this.group()}` : null));
   /** Null while it opens. */
-  protected readonly opened = signal<OpenGroup | 'gone' | null>(null);
-  protected readonly notice = signal<'failed' | 'replaced' | 'copied' | null>(null);
+  protected readonly opened = linkedSignal<unknown, OpenGroup | 'gone' | null>({ source: this.visit, computation: () => null });
+  protected readonly notice = linkedSignal<unknown, 'failed' | 'replaced' | 'copied' | null>({ source: this.visit, computation: () => null });
   /** One at a time, at the top of the page. */
-  protected readonly asking = signal<Question | 'name' | null>(null);
+  protected readonly asking = linkedSignal<unknown, Question | 'name' | null>({ source: this.visit, computation: () => null });
   protected readonly notDone = signal(false);
   protected readonly working = signal(false);
   private readAt = 0;
+  /** Goes up with each reading and each change, so that an answer that comes too late changes nothing. */
+  private version = 0;
 
   protected readonly categories = computed(() => this.ballot.categories().length);
   protected readonly isFull = computed(() => this.people().length >= GROUP_MOST_PEOPLE);
   /** Who was just taken out, and can still be brought back. */
   private readonly onTheWayOut = signal<ReadonlySet<string>>(new Set());
+  /** Ends when the server answered for each of them, and fails when it did not take someone out. */
+  private readonly removals = new Set<Promise<void>>();
   private readonly people = computed(() => {
     const opened = this.opened();
     return opened && opened !== 'gone' ? opened.people.filter(({ id }) => !this.onTheWayOut().has(id)) : [];
@@ -112,20 +119,21 @@ export class GroupPage {
   constructor() {
     this.session.start();
     effect(() => {
-      const isJoined = this.session.state().kind === 'joined';
-      if (this.me() && this.group()) untracked(() => this.load());
-      else if (isJoined) this.opened.set('gone');
+      if (this.visit()) untracked(() => this.load());
     });
   }
 
   protected async load(): Promise<void> {
+    if (!this.me()) return this.opened.set('gone');
     this.notice.set(null);
     this.readAt = Date.now();
+    const version = ++this.version;
     try {
-      this.opened.set((await (await this.backend.open()).openGroup(this.group(), EDITION)) ?? 'gone');
+      const opened = await (await this.backend.open()).openGroup(this.group(), EDITION);
+      if (version === this.version) this.opened.set(opened ?? 'gone');
     } catch {
       // What is on the screen stays there.
-      if (!this.opened()) this.notice.set('failed');
+      if (version === this.version && !this.opened()) this.notice.set('failed');
     }
   }
 
@@ -178,6 +186,16 @@ export class GroupPage {
     this.notDone.set(false);
     this.notice.set(null);
     try {
+      // Whoever was just taken out has to be out. Otherwise the Group could pass to them.
+      this.snackBar.dismiss();
+      await Promise.all(this.removals);
+    } catch {
+      // The message says who is still there, so what the question said is not true any more.
+      this.asking.set(null);
+      this.working.set(false);
+      return;
+    }
+    try {
       await act(await this.backend.open());
       this.asking.set(null);
     } catch {
@@ -196,20 +214,28 @@ export class GroupPage {
     this.onTheWayOut.update((ids) => new Set([...ids, id]));
     const bringBack = () => this.onTheWayOut.update((ids) => new Set([...ids].filter((one) => one !== id)));
     const message = this.snackBar.open(this.translate.instant('group.removed', { name }), this.translate.instant('group.undo'), { duration: TIME_TO_UNDO });
-    message.afterDismissed().subscribe(async ({ dismissedByAction }) => {
-      if (dismissedByAction) return bringBack();
+    const removal = firstValueFrom(message.afterDismissed()).then(async ({ dismissedByAction }) => {
       try {
+        if (dismissedByAction) return;
         await (await this.backend.open()).removeFromGroup(group, id);
-        this.opened.update((opened) => (opened && opened !== 'gone' ? { ...opened, people: opened.people.filter((one) => one.id !== id) } : opened));
-      } catch {
+        const opened = this.opened();
+        if (opened && opened !== 'gone') this.change({ people: opened.people.filter((one) => one.id !== id) });
+      } catch (error) {
         this.snackBar.open(this.translate.instant('group.notRemoved', { name }), undefined, { duration: 6000 });
+        throw error;
+      } finally {
+        bringBack();
+        this.removals.delete(removal);
       }
-      bringBack();
     });
+    this.removals.add(removal);
+    // The message already said it. Only leaving, or replacing the link, waits for the answer.
+    removal.catch(() => {});
   }
 
   /** What the server just saved, without reading everyone again. */
   private change(changes: Partial<OpenGroup>): void {
+    this.version++;
     this.opened.update((opened) => (opened && opened !== 'gone' ? { ...opened, ...changes } : opened));
   }
 

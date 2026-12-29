@@ -111,7 +111,7 @@
     },
     "invites": {
       "waiting": "Convite guardado: {{group}}",
-      "ended": "Você não entrou no grupo {{group}}, porque o link foi trocado. Peça um novo a quem mandou.",
+      "ended": "Você não entrou no grupo {{group}}, porque o convite não funciona mais. Peça outro a quem mandou.",
       "full": "Você não entrou no grupo {{group}}, porque ele já tem 200 pessoas."
     },
     "gotIt": "Entendi"
@@ -261,7 +261,7 @@
           "Da sua conta Google: seu nome, e-mail e foto, para fazer seu login e saber quem você é.",
           "Seu perfil: o nome que você escolheu, seu e-mail, sua foto, seu idioma, o dia em que entrou, se e quando sua entrada foi aprovada ou bloqueada, e os convites de grupos que você abriu enquanto esperava.",
           "O que você faz no app: sua cartela, os filmes que marcou como vistos, seus grupos, seus comentários e os comentários que denunciou. Se você ligar os lembretes, guardamos também o endereço que seu celular nos dá para enviá-los.",
-          "No seu próprio aparelho: seu idioma, seu tema, seu login e se você esperou a aprovação nele."
+          "No seu próprio aparelho: seu idioma, seu tema, seu login, se você esperou a aprovação nele e se já viu o aviso sobre seus convites."
         ]
       },
       {

@@ -67,4 +67,17 @@ test('friends enter a Group by its link, an old link stops at once, and the Grou
   await caiosPhone.getByRole('menuitem', { name: 'Sair do grupo' }).click();
   await caiosPhone.getByRole('button', { name: 'Sair do grupo' }).click();
   await expect(caiosPhone.getByText('Você ainda não está em nenhum grupo.')).toBeVisible(slowly);
+
+  // Without a connection it does not say that there are none.
+  await biasPhone.goto('/groups');
+  await expect(biasPhone.getByRole('link', { name: 'Família' })).toBeVisible(slowly);
+  await biasPhone.getByRole('link', { name: 'Cartela' }).click();
+  await biasPhone.context().setOffline(true);
+  await biasPhone.getByRole('link', { name: 'Grupos' }).click();
+  await expect(biasPhone.getByText('Não deu para confirmar.')).toBeVisible(slowly);
+  await biasPhone.context().setOffline(false);
+  await expect(async () => {
+    await biasPhone.getByRole('button', { name: 'Tentar de novo' }).click({ timeout: 1000 });
+    await expect(biasPhone.getByRole('link', { name: 'Família' })).toBeVisible({ timeout: 3000 });
+  }).toPass();
 });

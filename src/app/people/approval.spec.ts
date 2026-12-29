@@ -38,7 +38,7 @@ class FakeBackend {
   };
 }
 
-async function open(change: (backend: FakeBackend) => void = () => {}) {
+async function open(change: (backend: FakeBackend) => void = () => {}, seesBallot = true) {
   const backend = new FakeBackend();
   change(backend);
   TestBed.configureTestingModule({
@@ -56,7 +56,7 @@ async function open(change: (backend: FakeBackend) => void = () => {}) {
   await session.start();
   await vi.waitFor(() => expect(session.state().kind).not.toBe('loading'));
   const fixture = TestBed.createComponent(ApprovalNotice);
-  await fixture.whenStable();
+  if (seesBallot) await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
   return { backend, session, page, text: () => page.textContent!.trim(), settle: () => fixture.whenStable() };
 }
@@ -112,8 +112,38 @@ describe('where a person stands with the Admin', () => {
     ];
     comeBack();
     await vi.waitFor(() => expect(text()).toContain('Sua entrada foi aprovada'));
-    expect(text()).toContain('Você não entrou no grupo Família, porque o link foi trocado.');
+    expect(text()).toContain('Você não entrou no grupo Família, porque o convite não funciona mais.');
     expect(text()).toContain('Você não entrou no grupo Trabalho, porque ele já tem 200 pessoas.');
+  });
+
+  // The invite tells them to wait, and they can close the app right there.
+  it('welcomes also someone who never opened the Ballot while they waited', async () => {
+    await open(undefined, false);
+    TestBed.resetTestingModule();
+    const { text } = await open((backend) => (backend.profile!.approval = 'approved'));
+    expect(text()).toContain('Sua entrada foi aprovada');
+  });
+
+  it('says once which invites did not work, also on a phone where they never waited', async () => {
+    const approved = (backend: FakeBackend) => Object.assign(backend.profile!, { approval: 'approved', invites: [{ groupName: 'Família', problem: 'full' }] });
+    const { page, text, settle } = await open(approved);
+    expect(text()).toContain('Você não entrou no grupo Família, porque ele já tem 200 pessoas.');
+    page.querySelector('button')!.click();
+    await settle();
+    expect(text()).toBe('');
+    TestBed.resetTestingModule();
+    expect((await open(approved)).text()).toBe('');
+  });
+
+  it('can be closed even where the browser keeps nothing', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const { page, text, settle } = await open((backend) => Object.assign(backend.profile!, { approval: 'approved', invites: [{ groupName: 'Família', problem: 'full' }] }));
+    page.querySelector('button')!.click();
+    await settle();
+    expect(text()).toBe('');
+    vi.restoreAllMocks();
   });
 
   it('tells a Blocked User without a reason', async () => {

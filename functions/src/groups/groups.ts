@@ -71,8 +71,8 @@ export async function openInvite(by: string, token: string, groups: Groups): Pro
     if (!isWaiting && standing?.approval !== 'approved') throw new Refused('not-approved');
     const found = await invited(token, records);
     if (found && isWaiting) {
-      const others = (standing.invites ?? []).filter((one) => one.token !== token);
-      records.remember(by, [...others, { token, groupName: found.name }].slice(-MOST_GROUPS));
+      const others = (standing.invites ?? []).filter((one) => one.group !== found.id);
+      records.remember(by, [...others, { token, group: found.id, groupName: found.name }].slice(-MOST_GROUPS));
     }
     return { found, isWaiting };
   });

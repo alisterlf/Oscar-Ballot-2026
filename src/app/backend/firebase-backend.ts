@@ -9,6 +9,7 @@ import {
   Firestore,
   getDoc,
   getDocs,
+  getDocsFromServer,
   getFirestore,
   query,
   runTransaction,
@@ -199,9 +200,9 @@ export class FirebaseBackend {
     await httpsCallable(this.server, 'decideAboutPeople')({ ids, decision });
   }
 
-  /** The Groups the person is in. One read for each. */
+  /** The Groups the person is in. One read for each. Without a connection it fails, instead of finding none. */
   async readGroups(person: string): Promise<MyGroup[]> {
-    const { docs } = await getDocs(query(collection(this.database, 'groups'), where('members', 'array-contains', person)));
+    const { docs } = await getDocsFromServer(query(collection(this.database, 'groups'), where('members', 'array-contains', person)));
     return docs.map((group) => {
       const { name, members } = group.data();
       return { id: group.id, name, people: members.length, isOwner: members[0] === person };

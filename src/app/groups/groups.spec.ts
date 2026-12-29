@@ -1,4 +1,4 @@
-import { type Type, signal } from '@angular/core';
+import { type Type, type WritableSignal, signal } from '@angular/core';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -11,6 +11,7 @@ import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import portuguese from '../../../public/i18n/pt-BR.json';
+import type { Mock } from 'vitest';
 import { Backend } from '../backend/backend';
 import { BallotStore } from '../ballot/ballot-store';
 import { LanguageService } from '../language/language-service';
@@ -53,7 +54,15 @@ const ANA = { kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null, app
 async function open<T>(screen: Type<T>, prepare: (database: FakeDatabase) => void = () => {}, state: SessionState = ANA, inputs: object = {}, categories = 24) {
   const database = new FakeDatabase();
   prepare(database);
-  const session = { state: signal(state), start: async () => {}, lookAgain: vi.fn(async () => {}) };
+  const session: { state: WritableSignal<SessionState>; start: () => Promise<void>; lookAgain: Mock<() => Promise<void>> } = {
+    state: signal(state),
+    start: async () => {},
+    lookAgain: vi.fn(async () => session.state.update((state) => ({ ...state }))),
+  };
+  // As the real one does, each time the person comes back to the app.
+  const lookAgain = () => session.lookAgain();
+  document.addEventListener('visibilitychange', lookAgain);
+  onTestFinished(() => document.removeEventListener('visibilitychange', lookAgain));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -325,6 +334,64 @@ describe('a Group', () => {
     expect(database.asked.at(-1)).toEqual(['remove', 'family', 'bia']);
   });
 
+  // Otherwise whoever was just taken out would still be there, and get the Group.
+  it('finishes taking people out before the Group Owner leaves', async () => {
+    const { tap, choose, question, database, address } = await openGroup(mine(person('Bia')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    await choose('Opções do grupo', 'Sair do grupo');
+    expect(question()).toContain('Só você está no grupo');
+    await tap('Sair do grupo');
+    expect(database.asked.slice(1)).toEqual([
+      ['remove', 'family', 'bia'],
+      ['leave', 'family'],
+    ]);
+    expect(address()).toBe('/groups');
+  });
+
+  it('does not let the Group Owner leave when someone could not be taken out', async () => {
+    const { tap, choose, question, database, address, rows, message } = await openGroup(mine(person('Bia')));
+    await tap({ label: 'Tirar Bia do grupo' });
+    await choose('Opções do grupo', 'Sair do grupo');
+    database.working = false;
+    await tap('Sair do grupo');
+    expect(address()).toBeUndefined();
+    expect(rows().join()).toContain('Bia');
+    expect(await message()).toContain('Não deu para tirar Bia do grupo.');
+    // What it said about leaving is not true any more.
+    expect(question()).toBeUndefined();
+  });
+
+  it('shows nothing of it to the next person who signs in on this phone', async () => {
+    const { session, database, page, settle, has } = await openGroup(mine(person('Caio')));
+    session.state.set({ kind: 'signed-out' });
+    await settle();
+    database.working = false;
+    session.state.set({ ...ANA, id: 'bia', displayName: 'Bia' });
+    await settle();
+    expect(page.textContent).not.toContain('Família');
+    expect(await has('Copiar link')).toBe(false);
+    expect(await has('Tentar de novo')).toBe(true);
+  });
+
+  it('never brings an old link back, when the Group was being read while the link was replaced', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const { database, settle, choose, tap } = await openGroup(mine(person('Bia')));
+    const copied = vi.fn();
+    TestBed.inject(Clipboard).copy = (text) => !copied(text);
+    let answer = (_: OpenGroup) => {};
+    database.openGroup = () => new Promise((resolve) => (answer = resolve));
+    vi.advanceTimersByTime(70_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    await choose('Opções do grupo', 'Trocar o link');
+    await tap('Trocar o link');
+    answer(mine(person('Bia')));
+    await settle();
+    await tap('Copiar link');
+    expect(copied).toHaveBeenLastCalledWith(`${location.origin}/invite/second-link`);
+    vi.useRealTimers();
+  });
+
   it('never offers to take out the Group Owner, and offers nothing to the others', async () => {
     const { page } = await openGroup(mine(person('Bia')));
     expect(page.querySelector('[aria-label="Tirar Ana do grupo"]')).toBeNull();
@@ -430,6 +497,17 @@ describe('an invite', () => {
     session.state.set(ANA);
     await settle();
     expect(address()).toBe('/groups/family');
+  });
+
+  it('shows nothing of it to the next person who signs in on this phone', async () => {
+    const { session, database, page, settle } = await openInvite({ kind: 'open', name: 'Família', owner: 'Bia' });
+    session.state.set({ kind: 'signed-out' });
+    await settle();
+    database.working = false;
+    session.state.set({ ...ANA, id: 'caio', displayName: 'Caio' });
+    await settle();
+    expect(page.textContent).not.toContain('Família');
+    expect(page.textContent).toContain('Não deu para confirmar.');
   });
 
   it('is asked for only once while the person comes and goes', async () => {

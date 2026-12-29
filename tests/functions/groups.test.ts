@@ -327,7 +327,7 @@ describe('an invite opened by a Pending User', () => {
     await expect(rules.join('waiting', token, database)).rejects.toMatchObject({ reason: 'not-approved' });
     expect(await people(group)).toEqual(['ana', 'bia']);
     // The Admin's list shows it.
-    expect(remembered('waiting')).toEqual([{ token, groupName: 'Família' }]);
+    expect(remembered('waiting')).toEqual([{ token, group, groupName: 'Família' }]);
   });
 
   it('lets them in once they are approved', async () => {
@@ -356,6 +356,18 @@ describe('an invite opened by a Pending User', () => {
     await approve('waiting');
     expect(await people(group)).toEqual(['ana']);
     expect(remembered('waiting')).toEqual([{ groupName: 'Família', problem: 'ended' }]);
+  });
+
+  // Otherwise the welcome would say that they did not get into a Group they are in.
+  it('takes the place of an older one to the same Group', async () => {
+    const { group, token } = await family();
+    await rules.openInvite('waiting', token, database);
+    const now = await rules.replaceInvite('ana', group, database);
+    await rules.openInvite('waiting', now, database);
+    expect(remembered('waiting')).toEqual([{ token: now, group, groupName: 'Família' }]);
+    await approve('waiting');
+    expect(await people(group)).toEqual(['ana', 'waiting']);
+    expect(remembered('waiting')).toEqual([]);
   });
 
   it('does not take them past 200 people, and they are told', async () => {

@@ -52,8 +52,9 @@ export type Invitation =
 export interface RememberedInvite {
   /** As it was when they opened it. */
   groupName: string;
-  /** While it waits for the approval. */
+  /** Both while it waits for the approval. Only the last invite to each Group stays. */
   token?: string;
-  /** Why they did not enter: the link was replaced, or 200 people were there already. */
+  group?: string;
+  /** Why they did not enter: the link was replaced or the Group is gone, or 200 people were there already. */
   problem?: 'ended' | 'full';
 }

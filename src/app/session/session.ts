@@ -2,6 +2,7 @@ import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { Backend } from '../backend/backend';
 import type { Account, FirebaseBackend, Profile } from '../backend/firebase-backend';
 import { Language } from '../language/language';
+import { saveSetting } from '../device/device-storage';
 import { LanguageService } from '../language/language-service';
 
 export type SessionState =
@@ -10,6 +11,9 @@ export type SessionState =
   | { kind: 'signed-out'; notice?: 'declined' | 'erased' | 'failed' }
   | { kind: 'joining'; account: Account }
   | ({ kind: 'joined'; id: string } & Pick<Profile, 'displayName' | 'photoUrl' | 'approval' | 'role' | 'invites'>);
+
+/** Who saw on this phone that they were waiting, so that they are welcomed once. */
+export const WAITED = 'waited';
 
 /** Who is using the app, from opening it to having joined. */
 @Injectable({ providedIn: 'root' })
@@ -109,7 +113,7 @@ export class Session {
       if (this.account !== account) return;
       if (!profile) return this.current.set({ kind: 'joining', account });
       await this.language.choose(profile.language);
-      this.current.set(joined(account.id, profile));
+      this.enter(account.id, profile);
       // It can wait for the next time, because only the Admin's list shows it.
       if (!profile.hasEmail) backend.join(profile).catch(() => {});
     } catch {
@@ -123,10 +127,11 @@ export class Session {
     if (this.document.visibilityState !== 'visible' || !account || this.current().kind !== 'joined') return;
     const backend = await this.backend.open();
     const profile = await backend.readProfile(account.id).catch(() => null);
-    if (profile && this.account === account && this.current().kind === 'joined') this.current.set(joined(account.id, profile));
+    if (profile && this.account === account && this.current().kind === 'joined') this.enter(account.id, profile);
   }
-}
 
-function joined(id: string, { displayName, photoUrl, approval, role, invites }: Profile): SessionState {
-  return { kind: 'joined', id, displayName, photoUrl, approval, role, invites };
+  private enter(id: string, { displayName, photoUrl, approval, role, invites }: Profile): void {
+    if (approval === 'pending') saveSetting(WAITED, id);
+    this.current.set({ kind: 'joined', id, displayName, photoUrl, approval, role, invites });
+  }
 }

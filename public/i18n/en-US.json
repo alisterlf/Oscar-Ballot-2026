@@ -111,7 +111,7 @@
     },
     "invites": {
       "waiting": "Invite saved: {{group}}",
-      "ended": "You didn't get into the group {{group}}, because its link was replaced. Ask whoever sent it for a new one.",
+      "ended": "You didn't get into the group {{group}}, because the invite no longer works. Ask whoever sent it for a new one.",
       "full": "You didn't get into the group {{group}}, because it already has 200 people."
     },
     "gotIt": "Got it"
@@ -261,7 +261,7 @@
           "From your Google account: your name, email address and photo, to sign you in and to know who you are.",
           "Your profile: the name you chose, your email address, your photo, your language, the day you joined, whether and when you were approved or blocked, and the group invites you opened while you waited.",
           "What you do in the app: your ballot, the films you marked as watched, your groups, your comments and the comments you reported. If you turn on reminders, we also keep the address your phone gives us to send them.",
-          "On your own device: your language, your theme, your sign-in and whether you waited for approval on it."
+          "On your own device: your language, your theme, your sign-in, whether you waited for approval on it, and whether you saw the notice about your invites."
         ]
       },
       {
