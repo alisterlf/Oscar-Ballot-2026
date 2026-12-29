@@ -26,7 +26,7 @@
     "predictionAbout": "Who you think takes the award. Each one you get right is a point.",
     "favorite": "Cheering",
     "favoriteAbout": "Who you want to win, whatever the odds. It breaks ties.",
-    "notice": "Signing in saves your Google name, email and photo.",
+    "notice": "Signing in saves your Google name, email and photo, so we know who you are.",
     "noticeLink": "See what we do with your data",
     "button": "Sign in with Google",
     "failed": "The sign-in didn't finish. If your browser blocked a window, allow it and try again.",
