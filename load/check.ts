@@ -34,7 +34,7 @@ const PERSON_ON_IMDB = /^nm\d{7,}$/;
 const VIDEO_ON_YOUTUBE = /^[\w-]{11}$/;
 
 /** Accents saved in one encoding and read in another, such as "Ã©" for "é", or lost altogether. */
-const BROKEN_ACCENTS = /[ÂÃÄÅ][\u0080-\u00BF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]|[\u0080-\u009F\uFFFD]/;
+const BROKEN_ACCENTS = /â€|á[º»]|[ÂÃÄÅÈÐÑ][\u0080-\u00BF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]|[\u0080-\u009F\uFFFD]/;
 
 export interface Findings {
   /** Any of these keeps the list from being loaded. */
@@ -60,15 +60,16 @@ function findStops(file: EditionFile, published?: NomineeList | null): string[] 
   const nominees = file.categories.flatMap((category) => category.nominees);
   for (const id of repeated(nominees.map((nominee) => nominee.id))) stops.push(`The Nominee id "${id}" is used twice`);
   for (const id of repeated(films)) stops.push(`The Film id "${id}" is used twice`);
+  for (const imdb of repeated(file.films.flatMap(({ imdb }) => imdb ?? []))) stops.push(`Two Films have the IMDb id "${imdb}"`);
   for (const { id, film } of nominees) if (!films.includes(film)) stops.push(`"${id}" points to the Film "${film}", which is not in the file`);
 
   for (const category of file.categories) {
     const seen = new Map<string, string>();
     for (const nominee of category.nominees) {
-      const entry = entryOf(category, nominee);
-      const first = seen.get(entry);
+      const entries = entriesOf(category, nominee);
+      const first = entries.map((entry) => seen.get(entry)).find(Boolean);
       if (first) stops.push(`"${nominee.id}" and "${first}" are the same Nominee`);
-      else seen.set(entry, nominee.id);
+      else for (const entry of entries) seen.set(entry, nominee.id);
     }
   }
 
@@ -118,6 +119,10 @@ function findWarnings(file: EditionFile, published?: NomineeList | null): string
     if (song && !song.youtube) warnings.push(`No YouTube video: "${id}"`);
   }
 
+  for (const { id, country } of file.categories.find(({ id }) => id === 'international-feature')?.nominees ?? []) {
+    if (!country) warnings.push(`No country: "${id}"`);
+  }
+
   const people = nominees.flatMap(({ credits }) => credits).filter(({ imdb }) => imdb);
   for (const [name, imdb] of severalValues(people.map(({ name, imdb }) => [name, imdb!]))) warnings.push(`${name} has two IMDb ids: ${imdb.join(' and ')}`);
   for (const [imdb, names] of severalValues(people.map(({ name, imdb }) => [imdb!, name]))) warnings.push(`${imdb} is the IMDb id of two people: ${names.join(' and ')}`);
@@ -127,6 +132,11 @@ function findWarnings(file: EditionFile, published?: NomineeList | null): string
     if (nominees.length !== usual) warnings.push(`"${id}" has ${nominees.length} Nominees, and usually has ${usual}`);
     const colors = file.films.filter((film) => nominees.some((nominee) => nominee.film === film.id)).map((film): [string, string] => [film.colors.join(), film.id]);
     for (const [, same] of severalValues(colors)) warnings.push(`${same.map((film) => `"${film}"`).join(' and ')} have the same color in "${id}"`);
+  }
+  const names = namesOf(file);
+  for (const [id, before] of namesOf(published)) {
+    // Right for a corrected name, and wrong for another person, who would get everyone's picks.
+    if (names.has(id) && names.get(id) !== before) warnings.push(`"${id}" was published as ${before} and is now ${names.get(id)}`);
   }
   for (const { id, colors } of published?.films ?? []) {
     const now = file.films.find((film) => film.id === id)?.colors;
@@ -140,10 +150,22 @@ function repeated(values: string[]): Set<string> {
   return new Set(values.filter((value, index) => values.indexOf(value) !== index));
 }
 
-/** What makes a Nominee different from the others in its Category: the Film, and the people or the song when they are what is nominated. */
-function entryOf({ nominates }: Category, { film, credits, song }: Nominee): string {
-  if (nominates === 'person') return JSON.stringify([film, ...credits.map(({ name }) => name).sort()]);
-  return JSON.stringify([film, nominates === 'song' && song?.title.toLowerCase()]);
+/**
+ * What makes a Nominee different from the others in its Category: the Film, and the people or the song when
+ * they are what is nominated. People count by name and by IMDb id, in case one of them was typed differently.
+ */
+function entriesOf({ nominates }: Category, { film, credits, song }: Nominee): string[] {
+  if (nominates === 'film') return [film];
+  if (nominates === 'song') return [`${film} ${song?.title.toLowerCase()}`];
+  const entries = [credits.map(({ name }) => name)];
+  if (credits.every(({ imdb }) => imdb)) entries.push(credits.map(({ imdb }) => imdb!));
+  return entries.map((people) => [film, ...people.sort()].join(' '));
+}
+
+/** What each Nominee is called, besides its Film. */
+function namesOf(list: Pick<NomineeList, 'categories'> | null | undefined): Map<string, string> {
+  const named = list?.categories.filter(({ nominates }) => nominates !== 'film') ?? [];
+  return new Map(named.flatMap(({ nominees }) => nominees.map(({ id, song, credits }) => [id, song?.title ?? credits.map(({ name }) => name).join(' and ')])));
 }
 
 function textsIn(value: unknown): string[] {

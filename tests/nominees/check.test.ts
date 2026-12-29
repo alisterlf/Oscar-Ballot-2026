@@ -44,6 +44,22 @@ describe('the load stops at', () => {
     expect(check(file).stops).toEqual(['"sound-f1-again" and "sound-f1" are the same Nominee']);
   });
 
+  it('a person nominated twice, even when the name is typed in another way', () => {
+    const file = edition((file) => {
+      const { film, credits } = nominee(file, 'supporting-actor-sean-penn');
+      category(file, 'supporting-actor').nominees.push({ id: 'supporting-actor-penn', film, credits: [{ ...credits[0], name: 'Sean  Penn' }] });
+    });
+    expect(check(file).stops).toEqual(['"supporting-actor-penn" and "supporting-actor-sean-penn" are the same Nominee']);
+  });
+
+  it('one Film typed in twice', () => {
+    const file = edition((file) => {
+      file.films.push({ ...film(file, 'f1'), id: 'f1-the-movie' });
+      category(file, 'sound').nominees.push({ id: 'sound-f1-the-movie', film: 'f1-the-movie', credits: [] });
+    });
+    expect(check(file).stops).toEqual(['Two Films have the IMDb id "tt16311594"']);
+  });
+
   it('a song nominated twice', () => {
     const file = edition((file) => category(file, 'original-song').nominees.push({ ...nominee(file, 'original-song-golden'), id: 'original-song-golden-2' }));
     expect(check(file).stops).toEqual(['"original-song-golden-2" and "original-song-golden" are the same Nominee']);
@@ -64,14 +80,22 @@ describe('the load stops at', () => {
   });
 
   // The first two are in the old site's awards.json.
-  it.each(['TimothÃ©e Chalamet', 'Little AmÃ©lie', 'Ludwig G\uFFFDransson', 'Chloe\u0301 Zhao'])('broken accents, as in "%s"', (name) => {
-    const file = edition((file) => (nominee(file, 'leading-actor-ethan-hawke').credits[0].name = name));
-    expect(check(file).stops).toEqual([`Broken accents in "leading-actor-ethan-hawke": ${name}`]);
-  });
+  it.each(['TimothÃ©e Chalamet', 'Little AmÃ©lie', 'Ludwig G\uFFFDransson', 'Chloe\u0301 Zhao', 'Butcherâ€™s Stain', 'Tráº§n Anh Hùng', 'È™tefan'])(
+    'broken accents, as in "%s"',
+    (name) => {
+      const file = edition((file) => (nominee(file, 'leading-actor-ethan-hawke').credits[0].name = name));
+      expect(check(file).stops).toEqual([`Broken accents in "leading-actor-ethan-hawke": ${name}`]);
+    },
+  );
 
   it('broken accents in a title', () => {
     const file = edition((file) => (film(file, 'sinners').title['pt-BR'] = 'CoraÃ§Ã£o de Lutador'));
     expect(check(file).stops).toEqual(['Broken accents in "sinners": CoraÃ§Ã£o de Lutador']);
+  });
+
+  it.each(['Butcher’s Stain', 'São Paulo', 'Trần Anh Hùng', 'CORAÇÃO', 'Renée’s “Café”…'])('nothing in "%s", which is right', (name) => {
+    const file = edition((file) => (nominee(file, 'leading-actor-ethan-hawke').credits[0].name = name));
+    expect(check(file).stops).toEqual([]);
   });
 
   it("a person's IMDb id where a Film's belongs", () => {
@@ -104,6 +128,7 @@ describe('the load stops at', () => {
     ],
     ['a color that is not a color', (file) => (film(file, 'arco').colors = ['red', '#0a2a45']), '"arco": "colors" needs two colors, such as "#0a2a45"'],
     ['a misspelled field', (file) => (file.films[0].imbd = 'tt1234567'), '"a-friend-of-dorothy" has "imbd", which is not a field'],
+    ['a Nominee without an id', (file) => delete file.categories[14].nominees[0].id, '"undefined" is not an id: use small letters, numbers and "-"'],
     ['an id with spaces', (file) => (film(file, 'elio').id = 'Elio 2'), '"Elio 2" is not an id: use small letters, numbers and "-"'],
   ])('%s', (_, change, stop) => {
     expect(check(edition(change)).stops).toContain(stop);
@@ -229,13 +254,31 @@ describe('the load only warns about', () => {
     expect(warningsAfter((file) => (film(file, 'elio').colors = film(file, 'arco').colors))).toEqual(['"arco" and "elio" have the same color in "animated-feature"']);
   });
 
+  it('a country to fill in', () => {
+    expect(warningsAfter((file) => delete nominee(file, 'international-feature-sirat').country)).toEqual(['No country: "international-feature-sirat"']);
+  });
+
+  // A corrected name looks the same as another person, so someone has to look.
+  it('a published id that now has another person or song', () => {
+    const file = edition((file) => {
+      const [penn, delToro] = [nominee(file, 'supporting-actor-sean-penn'), nominee(file, 'supporting-actor-benicio-del-toro')];
+      [penn.credits, delToro.credits] = [delToro.credits, penn.credits];
+      nominee(file, 'original-song-golden').song!.title = 'Takedown';
+    });
+    const { stops, warnings } = check(file, edition() as NomineeList);
+    expect(stops).toEqual([]);
+    expect(warnings).toContain('"supporting-actor-sean-penn" was published as Sean Penn and is now Benicio Del Toro');
+    expect(warnings).toContain('"supporting-actor-benicio-del-toro" was published as Benicio Del Toro and is now Sean Penn');
+    expect(warnings).toContain('"original-song-golden" was published as Golden and is now Takedown');
+  });
+
   it('a Film that changes color after being published', () => {
     const file = edition((file) => (film(file, 'weapons').colors = ['#34424f', '#e0eaf2']));
     expect(check(file, edition() as NomineeList).warnings).toContain('"weapons" changes color, and people have already seen it');
   });
 
   it('a Film that nobody was nominated for', () => {
-    expect(warningsAfter((file) => file.films.push({ ...film(file, 'arco'), id: 'wicked' }))).toEqual(['No Nominee for the Film "wicked"']);
+    expect(warningsAfter((file) => file.films.push({ ...film(file, 'arco'), id: 'wicked', imdb: 'tt1262426' }))).toEqual(['No Nominee for the Film "wicked"']);
   });
 });
 

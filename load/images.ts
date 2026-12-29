@@ -33,15 +33,19 @@ export async function findImages(list: NomineeList, find: (imdb: string) => Prom
   return { ...images, missing };
 }
 
-/** The errors never include the address, because it can have the key in it. */
+/** Its errors are our own, because the original ones can have the key or TMDB's content in them. */
 export function tmdb(key: string, request: typeof fetch = fetch): (imdb: string) => Promise<Found> {
   const isShort = /^[0-9a-f]{32}$/i.test(key);
   return async (imdb) => {
     const address = new URL(`https://api.themoviedb.org/3/find/${imdb}?external_source=imdb_id`);
     if (isShort) address.searchParams.set('api_key', key);
-    const answer = await request(address, { headers: isShort ? {} : { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000) });
+    const answer = await request(address, { headers: isShort ? {} : { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000) }).catch(() => {
+      throw new Error('TMDB did not answer');
+    });
     if (!answer.ok) throw new Error(`TMDB answered ${answer.status}`);
-    const { movie_results: [film] = [], person_results: [person] = [] } = await answer.json();
+    const { movie_results: [film] = [], person_results: [person] = [] } = await answer.json().catch(() => {
+      throw new Error('TMDB sent something else');
+    });
     return { poster: film?.poster_path ?? undefined, photo: person?.profile_path ?? undefined };
   };
 }

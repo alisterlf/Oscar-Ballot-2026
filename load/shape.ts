@@ -16,7 +16,7 @@ export function checkShape(file: EditionFile): string[] {
   const needFields = (part: object | undefined, owner: string, known: string[]) => {
     for (const field of Object.keys(part ?? {})) need(known.includes(field), `"${owner}" has "${field}", which is not a field`);
   };
-  const needId = (id: string) => need(ID.test(id), `"${id}" is not an id: use small letters, numbers and "-"`);
+  const needId = (id: string) => need(isText(id) && ID.test(id), `"${id}" is not an id: use small letters, numbers and "-"`);
   const needBothLanguages = (texts: { [language: string]: string } | undefined, owner: string, field: string) =>
     need(isText(texts?.['en-US']) && isText(texts?.['pt-BR']), `"${owner}": "${field}" needs a text in both languages`);
 

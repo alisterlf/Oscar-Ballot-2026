@@ -8,7 +8,7 @@ const [project] = process.argv.slice(2);
 if (!project) throw new Error('Which project? For example: npm run load:images -- alister-ballot-test');
 
 const key = process.env['TMDB_TOKEN']?.trim();
-if (!key) console.log('No TMDB key, so no images. The app shows Text Posters.');
+if (!key) console.log('No TMDB key, so nothing is asked. Addresses saved before stay until they expire.');
 else {
   const database = openDatabase(project);
   for (const [edition, file] of readEditionFiles()) {

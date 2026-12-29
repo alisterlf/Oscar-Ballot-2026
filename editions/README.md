@@ -39,4 +39,6 @@ npm run load -- alister-ballot
 
 ## Images
 
-`npm run load:images -- <project>` asks TMDB where each poster and photo is, and saves only the addresses, apart from the list. They stop working five months later unless it runs again, which every merge does. It needs the key in `TMDB_TOKEN`, a GitHub secret. Without it, nothing is asked and the app shows Text Posters.
+`npm run load:images -- <project>` asks TMDB where each poster and photo is, and saves only the addresses, apart from the list. They stop working five months later unless it runs again, which every merge does. It needs the key in `TMDB_TOKEN`, a GitHub secret. Without it, nothing is asked.
+
+If TMDB says no, removing the key is not enough: also delete the documents in the `images` collection of both projects, in the Firebase console.

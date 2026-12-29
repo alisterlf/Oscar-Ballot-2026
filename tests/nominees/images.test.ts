@@ -60,5 +60,12 @@ describe('asking TMDB', () => {
 
   it('never repeats the key when something goes wrong', async () => {
     await expect(tmdb('0123456789abcdef0123456789abcdef', answering(401, { status_message: 'Invalid API key' }))('tt31193180')).rejects.toThrow(/^TMDB answered 401$/);
+    // The real fetch refuses this header before connecting, and says the whole header in the error.
+    await expect(tmdb('a-key-pasted\non-two-lines')('tt31193180')).rejects.toThrow(/^TMDB did not answer$/);
+  });
+
+  it('never repeats what TMDB sent when it cannot be read', async () => {
+    const page = (async () => new Response('<html>something else</html>')) as typeof fetch;
+    await expect(tmdb(token, page)('tt31193180')).rejects.toThrow(/^TMDB sent something else$/);
   });
 });
