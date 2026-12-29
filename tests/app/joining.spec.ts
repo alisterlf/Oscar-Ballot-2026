@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { enterCeremony, expireSignIn, hasSignInRecord, newPerson, signInWithGoogle } from './people';
+import { enterCeremony, expireSignIn, hasSignInRecord, newPerson, signInAgainWithGoogle, signInWithGoogle } from './people';
 
 test('a person signs in, joins and sees when the Ceremony is', async ({ page }) => {
   await enterCeremony(page, '2027', '2027-03-14T23:00:00Z');
@@ -46,9 +46,7 @@ test('the language a person chose follows them to another phone', async ({ page,
 
   const otherPhone = await (await browser.newContext()).newPage();
   await otherPhone.goto('/');
-  const opening = otherPhone.waitForEvent('popup');
-  await otherPhone.getByRole('button', { name: 'Fazer login com o Google' }).click();
-  await (await opening).getByText(bia.email).click();
+  await signInAgainWithGoogle(otherPhone, bia);
   await expect(otherPhone.getByText('Hi, Bia')).toBeVisible();
 });
 

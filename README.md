@@ -1,10 +1,10 @@
 # Awards Ballot
 
-A free game for friends and family: pick who you think will win each Oscar, and who you are cheering for. It will be open for the 2027 Oscars at `awards-ballot.alister.dev`, in Brazilian Portuguese and US English.
+A free game for friends and family: pick who you think will win each Oscar, and who you are cheering for. It will be open for the 2027 Oscars at [awards-ballot.alister.dev](https://awards-ballot.alister.dev), in Brazilian Portuguese and US English.
 
 Not affiliated with the Academy of Motion Picture Arts and Sciences.
 
-The app is being rebuilt. The plan and every decision are in [the map](https://github.com/alisterlf/Oscar-Ballot-2026/issues/1), the words we use are in [GLOSSARY.md](GLOSSARY.md), and the choices that are hard to undo are in [docs/adr](docs/adr).
+The app is being rebuilt. The plan and every decision are in [the map](https://github.com/alisterlf/awards-ballot/issues/1), the words we use are in [GLOSSARY.md](GLOSSARY.md), and the choices that are hard to undo are in [docs/adr](docs/adr).
 
 ## Working on it
 
@@ -38,4 +38,4 @@ npm start           # the app, in another, at http://localhost:4200
 - Merging to `main` publishes to the live project, `alister-ballot`.
 - No key is stored. GitHub proves which repo and branch it is running from.
 
-`index.html`, `main.js`, `styles.css` and `awards.json` at the root are [the old site](https://alisterlf.github.io/Oscar-Ballot-2026/). They stay until the new address works.
+`awards.json` has the 2026 nominees from the old site, for the rehearsal. The new app does not read it.
