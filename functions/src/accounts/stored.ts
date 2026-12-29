@@ -14,16 +14,22 @@ type Erase = (database: Firestore, id: string) => Promise<unknown>;
  */
 export const STORED: Record<string, Erase | 'nothing about people'> = {
   editions: 'nothing about people',
-  'editions/ballots': async (database, id) => {
-    const editions = await database.collection('editions').listDocuments();
-    await Promise.all(editions.map((edition) => edition.collection('ballots').doc(id).delete()));
-  },
+  'editions/ballots': eraseInEditions('ballots'),
+  'editions/watched': eraseInEditions('watched'),
   nominees: 'nothing about people',
   images: 'nothing about people',
 
   // Last: while the Profile is there, the app still opens for the person, who can try again.
   users: (database, id) => database.recursiveDelete(database.doc(`users/${id}`)),
 };
+
+/** For what each person has one of in every Edition, under their own id. */
+function eraseInEditions(collection: string): Erase {
+  return async (database, id) => {
+    const editions = await database.collection('editions').listDocuments();
+    await Promise.all(editions.map((edition) => edition.collection(collection).doc(id).delete()));
+  };
+}
 
 export async function eraseData(database: Firestore, id: string): Promise<void> {
   const steps = Object.values(STORED).filter((erase) => erase !== 'nothing about people');

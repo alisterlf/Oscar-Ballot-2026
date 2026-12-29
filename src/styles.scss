@@ -40,6 +40,13 @@
     )
   );
 
+  /* A line around what the keyboard is on, as in the rest of the page. By default Material only darkens it a little. */
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--mat-sys-primary),
+    )
+  );
+
   @include mat.dialog-overrides(
     (
       container-color: var(--mat-sys-surface-container),

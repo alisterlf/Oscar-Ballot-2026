@@ -14,7 +14,7 @@
   "eraseAccount": {
     "title": "Apagar sua conta?",
     "about": "Você vai perder:",
-    "lost": ["Sua cartela: palpites e torcidas", "Seu perfil: nome, foto, idioma e aprovação", "Seu login: nome, e-mail e foto do Google"],
+    "lost": ["Sua cartela: palpites e torcidas", "Os filmes que você marcou como vistos", "Seu perfil: nome, foto, idioma e aprovação", "Seu login: nome, e-mail e foto do Google"],
     "noUndo": "Tudo é apagado na hora, e não dá para desfazer.",
     "after": "Sua conta do Google continua igual. Se voltar, você começa do zero e espera uma nova aprovação.",
     "cancel": "Cancelar",
@@ -30,6 +30,17 @@
     "loading": "Abrindo…",
     "failed": "O app não abriu. Confira sua conexão e tente de novo.",
     "retry": "Tentar de novo"
+  },
+  "tabs": {
+    "label": "Partes do app",
+    "ballot": "Cartela",
+    "films": "Filmes",
+    "groups": "Grupos",
+    "leaderboard": "Classificação"
+  },
+  "soon": {
+    "groups": "Os grupos ainda não estão prontos. Aqui você vai comparar seus palpites com os de amigos e família.",
+    "leaderboard": "A classificação ainda não está pronta. Aqui você vai acompanhar quem acerta mais palpites na noite do Oscar."
   },
   "signIn": {
     "about": "Um jogo gratuito entre amigos e família. Em cada categoria do Oscar, você faz duas escolhas:",
@@ -79,6 +90,14 @@
     "notSaved": "Essa escolha não foi salva. Confira sua conexão e tente de novo.",
     "refused": "Essa escolha não foi salva, porque os palpites já fecharam."
   },
+  "films": {
+    "about": "filmes vistos. Toque no cartaz do que você já viu.",
+    "watched": "Visto",
+    "notYet": "Ainda não",
+    "notWatched": "Não visto",
+    "watchedInCategory": "Você viu {{watched}} de {{films}} filmes",
+    "notSaved": "A marca não foi salva. Tente de novo."
+  },
   "nominees": {
     "title": "Indicados de {{edition}}",
     "count": "{{categories}} categorias, {{nominees}} indicados, {{films}} filmes",
@@ -115,7 +134,7 @@
       {
         "title": "O app ainda está sendo construído",
         "text": [
-          "Hoje dá para entrar, escolher um nome, preencher uma cartela de ensaio com os indicados de 2026 e apagar sua conta. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Filmes vistos, grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
+          "Hoje dá para entrar, escolher um nome, preencher uma cartela de ensaio com os indicados de 2026, marcar os filmes que já viu e apagar sua conta. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
           "Se algo importante mudar aqui, o app avisa na próxima vez que você abrir."
         ]
       },

@@ -130,6 +130,19 @@ export async function hasBallot(page: Page, edition: string, id: string): Promis
   return exists(page, `${DATABASE}/editions/${edition}/ballots/${id}`);
 }
 
+/** As if the person had marked a Film as Watched in the Edition. */
+export async function saveWatched(page: Page, edition: string, id: string): Promise<void> {
+  const response = await page.request.patch(`${DATABASE}/editions/${edition}/watched/${id}`, {
+    headers: asOwner,
+    data: { fields: { films: { mapValue: { fields: { sinners: { booleanValue: true } } } } } },
+  });
+  expect(response.ok()).toBe(true);
+}
+
+export async function hasWatched(page: Page, edition: string, id: string): Promise<boolean> {
+  return exists(page, `${DATABASE}/editions/${edition}/watched/${id}`);
+}
+
 export async function hasProfile(page: Page, id: string): Promise<boolean> {
   return exists(page, `${DATABASE}/users/${id}`);
 }

@@ -8,4 +8,9 @@
     <p>{{ 'app.notAffiliated' | translate }}</p>
   </footer>
 </div>
-<app-update-bar />
+<div class="bottom">
+  <app-update-bar />
+  @if (showsTabs()) {
+    <app-bottom-bar />
+  }
+</div>

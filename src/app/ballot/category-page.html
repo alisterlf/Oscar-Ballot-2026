@@ -3,6 +3,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" /></svg>
   </a>
   <h1 #heading tabindex="-1">{{ category().name[language()] }}</h1>
+  <app-watched-count [category]="category()" />
 </header>
 
 <ul>
@@ -12,6 +13,7 @@
       <div class="about">
         <h2>{{ nominee.name }}</h2>
         <p>{{ nominee.detail }}</p>
+        <app-watched-button [film]="nominee.film" />
         @if (nominee.withdrawn) {
           <p>{{ 'nominees.withdrawn' | translate }}</p>
         } @else {

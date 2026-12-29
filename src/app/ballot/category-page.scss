@@ -33,6 +33,15 @@ h1 {
   outline: none;
 }
 
+app-watched-count {
+  grid-column: 2;
+  font-size: 15px;
+}
+
+app-watched-button {
+  margin: 2px 0 0 -8px;
+}
+
 ul {
   display: grid;
   gap: 24px;
@@ -126,6 +135,8 @@ button {
 .bar {
   position: sticky;
   bottom: 0;
+  /* Material's buttons have a layer of their own. */
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

@@ -1,0 +1,85 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+
+  strong {
+    font-size: 60px;
+    line-height: 0.8;
+    white-space: nowrap;
+  }
+
+  span {
+    max-width: 24ch;
+    font:
+      400 15px/1.2 'Sofia Sans Variable',
+      system-ui,
+      sans-serif;
+    text-transform: none;
+  }
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+  /* So that the posters, and not their frames, line up with the rest of the page. */
+  margin: 24px -6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+p {
+  padding: 4px 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* The frame of a Watched Film is the button's own background, around the poster. */
+button {
+  width: 100%;
+  @include mat.button-overrides(
+    (
+      filled-container-color: transparent,
+      filled-container-height: auto,
+      filled-container-shape: 0,
+      filled-horizontal-padding: 6px,
+      /* On a phone it stays after a tap, and would look like a frame. */ filled-hover-state-layer-opacity: 0,
+      filled-label-text-color: var(--mat-sys-on-surface-variant),
+      filled-label-text-size: 13px,
+      filled-label-text-tracking: 0,
+      filled-label-text-weight: 500,
+      filled-state-layer-color: var(--mat-sys-primary),
+    )
+  );
+
+  &[aria-pressed='true'] {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-primary),
+        filled-label-text-color: var(--mat-sys-on-primary),
+        filled-label-text-weight: 800,
+        filled-state-layer-color: var(--mat-sys-on-primary),
+      )
+    );
+  }
+}
+
+app-poster {
+  margin-top: 6px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+}

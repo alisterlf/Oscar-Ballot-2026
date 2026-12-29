@@ -129,6 +129,45 @@ describe('a Ballot', () => {
   ])('refuses %s', (_, changes) => assertFails(save(bia(), 'editions/2026/ballots/bia', changes)));
 });
 
+describe('the Watched marks', () => {
+  const mark = (person: ReturnType<typeof ana>, path: string, films: unknown = { sinners: true }) => setDoc(doc(person, path), { films }, { merge: true });
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (admin) => {
+      await setDoc(doc(admin.firestore(), 'editions/2026'), { ceremonyAt: Timestamp.fromMillis(Date.now() + 60 * 60_000) });
+      await setDoc(doc(admin.firestore(), 'editions/2027/watched/bia'), { films: { f1: true } });
+    }),
+  );
+
+  // The Ceremony of 2027 has started, in these tests.
+  it.each(['2026', '2027'])('are changed by their owner, before and after the Lock: %s', async (edition) => {
+    await assertSucceeds(mark(bia(), `editions/${edition}/watched/bia`));
+    await assertSucceeds(mark(bia(), `editions/${edition}/watched/bia`, { hamnet: true }));
+    await assertSucceeds(mark(bia(), `editions/${edition}/watched/bia`, { sinners: deleteField() }));
+  });
+  it('can have nothing in them', () => assertSucceeds(mark(bia(), 'editions/2026/watched/bia', { sinners: deleteField() })));
+  it('can be read by their owner, even before they exist and after the Lock', async () => {
+    await assertSucceeds(getDoc(doc(bia(), 'editions/2026/watched/bia')));
+    await assertSucceeds(getDoc(doc(bia(), 'editions/2027/watched/bia')));
+  });
+  it('cannot be read or changed by anyone else, also after the Lock', async () => {
+    for (const person of [ana(), stranger()]) {
+      await assertFails(getDoc(doc(person, 'editions/2027/watched/bia')));
+      await assertFails(mark(person, 'editions/2027/watched/bia'));
+    }
+    await assertFails(getDocs(collection(bia(), 'editions/2027/watched')));
+  });
+  it('need their owner to have joined', () => assertFails(mark(ana(), 'editions/2026/watched/ana')));
+  it('need the Edition to exist', () => assertFails(mark(bia(), 'editions/2023/watched/bia')));
+  it('cannot be erased from the app', () => assertFails(deleteDoc(doc(bia(), 'editions/2027/watched/bia'))));
+  it('refuse another field', () => assertFails(setDoc(doc(bia(), 'editions/2026/watched/bia'), { films: {}, public: true })));
+  it.each([
+    ['marks that are not a list', 'all of them'],
+    ['anything else in place of a mark', { sinners: 'twice' }],
+    ['too many Films', Object.fromEntries(Array.from({ length: 101 }, (_, index) => [`f${index}`, true]))],
+    ['very long Films', { ['x'.repeat(5001)]: true }],
+  ])('refuse %s', (_, films) => assertFails(mark(bia(), 'editions/2026/watched/bia', films)));
+});
+
 describe('joining', () => {
   const join = (changes: object) => setDoc(doc(ana(), 'users/ana'), { ...profile(), ...changes });
 
