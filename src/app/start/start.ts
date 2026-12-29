@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BallotStore } from '../ballot/ballot-store';
 import { BallotWall } from '../ballot/ballot-wall';
 import { CategoryPage } from '../ballot/category-page';
+import { NomineePage } from '../ballot/nominee-page';
 import { Session } from '../session/session';
 import { Join } from './join';
 import { SignIn } from './sign-in';
@@ -11,7 +12,7 @@ import { SignIn } from './sign-in';
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [BallotWall, CategoryPage, Join, MatButton, SignIn, TranslatePipe],
+  imports: [BallotWall, CategoryPage, Join, MatButton, NomineePage, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -39,7 +40,11 @@ import { SignIn } from './sign-in';
             <button matButton="filled" type="button" (click)="ballot.retry()">{{ 'start.retry' | translate }}</button>
           </div>
         } @else if (opened(); as opened) {
-          <app-category-page [category]="opened" />
+          @if (openedNominee(); as nominee) {
+            <app-nominee-page [category]="opened" [nominee]="nominee" />
+          } @else {
+            <app-category-page [category]="opened" />
+          }
         } @else {
           <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
         }
@@ -62,9 +67,11 @@ export class Start {
   protected readonly session = inject(Session);
   protected readonly ballot = inject(BallotStore);
 
-  /** Comes from the address. */
+  /** Both come from the address. */
   readonly category = input<string>();
+  readonly nominee = input<string>();
   protected readonly opened = computed(() => this.ballot.categories().find(({ id }) => id === this.category()));
+  protected readonly openedNominee = computed(() => this.opened()?.nominees.find(({ id }) => id === this.nominee()));
 
   constructor() {
     this.session.start();

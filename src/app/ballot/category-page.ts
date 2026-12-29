@@ -1,7 +1,9 @@
 import { afterRenderEffect, Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButtonToggle } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BackArrow } from '../icons/back-arrow';
 import { LanguageService } from '../language/language-service';
 import type { Category } from '../nominees/nominee-list';
 import { namesOf } from '../nominees/nominee-names';
@@ -9,11 +11,12 @@ import { PickMark } from '../picks/pick-mark';
 import { Poster } from '../posters/poster';
 import type { Pick } from './ballot';
 import { BallotStore } from './ballot-store';
+import { FROM_CATEGORY } from './nominee-page';
 
 /** The Nominees of one Category, to pick from. */
 @Component({
   selector: 'app-category-page',
-  imports: [MatButton, PickMark, Poster, RouterLink, TranslatePipe],
+  imports: [BackArrow, MatButton, MatButtonToggle, MatIconButton, PickMark, Poster, RouterLink, TranslatePipe],
   templateUrl: './category-page.html',
   styleUrl: './category-page.scss',
 })
@@ -24,6 +27,7 @@ export class CategoryPage {
 
   readonly category = input.required<Category>();
 
+  protected readonly fromCategory = FROM_CATEGORY;
   protected readonly picks: { pick: Pick; word: string }[] = [
     { pick: 'prediction', word: 'ballot.prediction' },
     { pick: 'favorite', word: 'ballot.favorite' },
@@ -47,13 +51,16 @@ export class CategoryPage {
     });
   }
 
-  protected isPicked(pick: Pick, nominee: string): boolean {
-    return this.store.pickIn(this.category().id, pick)?.id === nominee;
+  protected pickedId(pick: Pick): string | undefined {
+    return this.store.pickIn(this.category().id, pick)?.id;
   }
 
   /** A second tap takes the pick back. */
-  protected choose(pick: Pick, nominee: string): void {
-    this.store.change({ category: this.category().id, pick, nominee: this.isPicked(pick, nominee) ? null : nominee });
+  protected choose(pick: Pick, nominee: string, button: MatButtonToggle): void {
+    const wasPicked = this.pickedId(pick) === nominee;
+    // The button turned itself on or off. Only the Ballot decides that, or a pick that was not saved would stay on.
+    button.checked = wasPicked;
+    this.store.change({ category: this.category().id, pick, nominee: wasPicked ? null : nominee });
   }
 
   private nameOf(pick: Pick): string | undefined {

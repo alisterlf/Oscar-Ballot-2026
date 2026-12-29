@@ -24,13 +24,21 @@
   }
 </div>
 
-@if (!left()) {
+@if (!store.unfinished().length) {
   <p class="full">{{ 'ballot.full' | translate }}</p>
-} @else if (store.canChange()) {
-  <button class="left" type="button" [attr.aria-pressed]="onlyLeft()" (click)="onlyLeft.set(!onlyLeft())">
-    {{ (left() === 1 ? 'ballot.onlyLeftOne' : 'ballot.onlyLeft') | translate: { left: left() } }}
-  </button>
 }
+<div class="filters">
+  @if (filters().left.length; as left) {
+    <mat-button-toggle [checked]="only() === 'left'" (change)="only.set($event.source.checked ? 'left' : null)">
+      {{ (left === 1 ? 'ballot.onlyLeftOne' : 'ballot.onlyLeft') | translate: { left } }}
+    </mat-button-toggle>
+  }
+  @if (filters().different.length; as different) {
+    <mat-button-toggle [checked]="only() === 'different'" (change)="only.set($event.source.checked ? 'different' : null)">
+      {{ (different === 1 ? 'ballot.onlyDifferentOne' : 'ballot.onlyDifferent') | translate: { different } }}
+    </mat-button-toggle>
+  }
+</div>
 
 <ul>
   @for (tile of tiles(); track tile.id) {
