@@ -27,9 +27,9 @@
 @if (!left()) {
   <p class="full">{{ 'ballot.full' | translate }}</p>
 } @else if (store.canChange()) {
-  <button class="left" type="button" [attr.aria-pressed]="onlyLeft()" (click)="onlyLeft.set(!onlyLeft())">
+  <mat-button-toggle [checked]="onlyLeft()" (change)="onlyLeft.set($event.source.checked)">
     {{ (left() === 1 ? 'ballot.onlyLeftOne' : 'ballot.onlyLeft') | translate: { left: left() } }}
-  </button>
+  </mat-button-toggle>
 }
 
 <ul>

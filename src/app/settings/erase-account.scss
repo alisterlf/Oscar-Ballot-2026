@@ -34,17 +34,7 @@ li {
 }
 
 mat-dialog-actions {
-  gap: 12px;
-  padding: 8px 24px 24px;
-
-  button {
-    flex: 1 1 160px;
-  }
-
-  /* Material leaves a space before the second button, even when it is on its own line. */
-  .mat-mdc-button-base + .mat-mdc-button-base {
-    margin-left: 0;
-  }
+  row-gap: 8px;
 }
 
 .erase {
