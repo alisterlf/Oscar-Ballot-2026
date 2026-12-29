@@ -57,6 +57,7 @@
     "onlyLeft": "Ver só as {{left}} que faltam",
     "onlyLeftOne": "Ver só a {{left}} que falta",
     "full": "Todas as categorias preenchidas",
+    "imagesFrom": "Cartazes e fotos do TMDB. Este app usa a API do TMDB, mas não é apoiado nem certificado pelo TMDB.",
     "prediction": "Vai ganhar",
     "favorite": "Torcida",
     "back": "Voltar para a cartela",

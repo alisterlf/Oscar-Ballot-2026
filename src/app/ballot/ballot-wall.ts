@@ -5,14 +5,14 @@ import { LanguageService } from '../language/language-service';
 import type { Category, Nominee } from '../nominees/nominee-list';
 import { namesOf } from '../nominees/nominee-names';
 import { PickMark } from '../picks/pick-mark';
-import { TextPoster } from '../posters/text-poster';
+import { Poster } from '../posters/poster';
 import type { Pick } from './ballot';
 import { BallotStore } from './ballot-store';
 
 /** Every Category, with the two picks side by side. */
 @Component({
   selector: 'app-ballot-wall',
-  imports: [PickMark, RouterLink, TextPoster, TranslatePipe],
+  imports: [PickMark, Poster, RouterLink, TranslatePipe],
   templateUrl: './ballot-wall.html',
   styleUrl: './ballot-wall.scss',
 })
@@ -50,6 +50,6 @@ export class BallotWall {
   });
 
   private named(category: Category, nominee: Nominee | null) {
-    return nominee && { id: nominee.id, ...namesOf(category.nominates, nominee, this.store.films().get(nominee.film)!, this.language()) };
+    return nominee && { id: nominee.id, ...namesOf(category.nominates, nominee, this.store.films().get(nominee.film)!, this.language(), this.store.images()) };
   }
 }

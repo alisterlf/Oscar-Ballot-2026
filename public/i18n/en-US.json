@@ -57,6 +57,7 @@
     "onlyLeft": "Show only the {{left}} left",
     "onlyLeftOne": "Show only the {{left}} left",
     "full": "All categories filled in",
+    "imagesFrom": "Posters and photos from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "prediction": "Will win",
     "favorite": "Cheering",
     "back": "Back to the ballot",

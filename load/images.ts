@@ -1,16 +1,12 @@
 import type { NomineeList } from '../src/app/nominees/nominee-list.ts';
+import type { Images } from '../src/app/posters/images.ts';
 
-/** Where TMDB keeps the images of one Film or person. The app adds https://image.tmdb.org/t/p/ and a size, such as w342, before it. */
+export type { Images };
+
+/** The end of the address of each image. The app adds the rest, in src/app/posters/images.ts. */
 export interface Found {
   poster?: string;
   photo?: string;
-}
-
-export interface Images {
-  /** By Film id. */
-  films: Record<string, string>;
-  /** Photos of the people nominated for acting and Directing, by Nominee id. */
-  nominees: Record<string, string>;
 }
 
 const AT_ONCE = 10;

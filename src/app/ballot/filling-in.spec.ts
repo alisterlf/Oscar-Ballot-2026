@@ -6,6 +6,7 @@ import portuguese from '../../../public/i18n/pt-BR.json';
 import edition from '../../../editions/2026.json';
 import { Backend } from '../backend/backend';
 import { LanguageService } from '../language/language-service';
+import type { Images } from '../posters/images';
 import { Session, SessionState } from '../session/session';
 import { type Ballot, type Change, emptyBallot, withChange } from './ballot';
 import { BallotStore } from './ballot-store';
@@ -27,6 +28,8 @@ class FakeDatabase {
   open = async () => this;
   readCeremony = async () => this.ceremony;
   readNominees = async () => list;
+  images: () => Promise<Images | null> = async () => null;
+  readImages = () => this.images();
   readBallot = async (_: string, person: string) => this.ballots[person] ?? emptyBallot();
   savePick = async (_: string, person: string, change: Change) => {
     this.received.push(change);
@@ -35,8 +38,9 @@ class FakeDatabase {
   };
 }
 
-async function open(ceremony: Date | null, ballot?: Ballot) {
+async function open(ceremony: Date | null, ballot?: Ballot, images?: FakeDatabase['images']) {
   const database = new FakeDatabase(ceremony);
+  if (images) database.images = images;
   if (ballot) database.ballots['ana'] = ballot;
   const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null });
   TestBed.configureTestingModule({
@@ -174,8 +178,8 @@ describe('a Category', () => {
 });
 
 describe('the wall', () => {
-  async function openWall(ceremony: Date, ballot?: Ballot) {
-    const { store } = await open(ceremony, ballot);
+  async function openWall(ceremony: Date, ballot?: Ballot, images?: FakeDatabase['images']) {
+    const { store } = await open(ceremony, ballot, images);
     const fixture = TestBed.createComponent(BallotWall);
     fixture.componentRef.setInput('displayName', 'Ana');
     fixture.componentRef.setInput('photoUrl', null);
@@ -189,6 +193,21 @@ describe('the wall', () => {
     expect(tiles()).toBe(24);
     expect(page.textContent).toContain('1 dia');
     expect(page.textContent).toContain('Ver só as 23 que faltam');
+  });
+
+  const F1_FOR_SOUND = { predictions: { sound: 'sound-f1' }, favorites: {} };
+  it('shows the images, and says where they come from', async () => {
+    const { page } = await openWall(TOMORROW(), F1_FOR_SOUND, async () => ({ films: { f1: '/f1.jpg' }, nominees: {} }));
+    expect(page.querySelector<HTMLImageElement>('li img')!.src).toContain('/f1.jpg');
+    expect(page.textContent).toContain('TMDB');
+  });
+
+  it('opens with Text Posters when the images cannot be read', async () => {
+    const { page, tiles } = await openWall(TOMORROW(), F1_FOR_SOUND, () => Promise.reject(new Error('expired')));
+    expect(tiles()).toBe(24);
+    expect(page.querySelector('li img')).toBeNull();
+    expect(page.querySelector('svg[aria-label="F1: O Filme"]')).not.toBeNull();
+    expect(page.textContent).not.toContain('TMDB');
   });
 
   it('says that picks are closed after the Lock, and no longer asks for more', async () => {
