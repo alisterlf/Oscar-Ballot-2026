@@ -3,7 +3,7 @@ const SCREENS = {}; // SCREENS[screen].versions[a|b|c] = { name: [en, pt], rende
 const ACT = {}; // what a tap does: ACT.name(ui, ...args)
 const S = {
   screen: "ballot",
-  v: { ballot: "a", cat: "a", films: "a", night: "a" },
+  v: { ballot: "a", cat: "a", films: "c", night: "b" }, // the owner's choice, 2026-12-29
   text: "1", // Text Poster version
   images: "all", // all | some | none
   theme: "both",
