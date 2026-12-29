@@ -55,7 +55,14 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await page.getByRole('tab', { name: 'Aprovadas' }).click();
   await row(bia).click();
   await tap('Bloquear');
-  await page.getByRole('dialog', { name: 'Bloquear Bia?' }).getByRole('button', { name: 'Bloquear' }).click();
+  // The question takes the focus, and gives it back.
+  const question = page.getByRole('group', { name: 'Bloquear Bia?' });
+  await expect(question.getByRole('button', { name: 'Bloquear' })).toBeFocused();
+  await question.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Bloquear', exact: true })).toBeFocused();
+  await tap('Bloquear');
+  await question.getByRole('button', { name: 'Bloquear' }).click();
   await finished(page);
   await expect(row(bia)).toBeHidden();
   expect([await hasCard(page, biaId), await hasCard(page, caioId)]).toEqual([false, true]);
@@ -78,7 +85,7 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await expect(page.getByRole('listitem')).toHaveCount(1);
 });
 
-/** The server answered. The list itself does not tell, because it also hides behind the open dialog. */
+/** The server answered. */
 const finished = (page: Page) => expect(page.getByText('Pronto', { exact: true })).toBeVisible(slowly);
 
 /** The phone asks again when the person comes back to the app. */

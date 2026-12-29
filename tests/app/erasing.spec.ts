@@ -21,14 +21,15 @@ import {
 
 const SERVER = '**/southamerica-east1/eraseAccount';
 
+const question = (page: Page) => page.getByRole('heading', { name: 'Apagar sua conta?' });
 const openEraseAccount = async (page: Page) => {
   await page.getByRole('button', { name: 'Idioma, tema e conta' }).click();
   await page.getByRole('menuitem', { name: 'Apagar minha conta' }).click();
-  await expect(page.getByRole('dialog', { name: 'Apagar sua conta?' })).toBeVisible();
+  await expect(question(page)).toBeVisible();
 };
 // Exact, because the message that says it could not confirm has the same words in it.
 const saysErased = (page: Page) => page.getByText('Sua conta foi apagada.', { exact: true });
-const confirm = (page: Page) => page.getByRole('dialog').getByRole('button', { name: 'Apagar minha conta' }).click();
+const confirm = (page: Page) => page.getByRole('button', { name: 'Apagar minha conta' }).click();
 
 test('a person erases their account, and nothing of it is left', async ({ page, browser }) => {
   const [ana, bia] = [newPerson('Ana'), newPerson('Bia')];
@@ -47,7 +48,8 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
   await expect(page.getByText('Seu perfil: nome, e-mail, foto, idioma e aprovação')).toBeVisible();
   await expect(page.getByText('Os filmes que você marcou como vistos')).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(question(page)).toBeHidden();
+  await expect(page.getByText('Oi, Ana')).toBeVisible();
   expect(await hasProfile(page, anaId)).toBe(true);
 
   await page.getByRole('link', { name: 'Privacidade' }).click();

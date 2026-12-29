@@ -1,4 +1,4 @@
-import { Component, computed, inject, Injector } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -9,6 +9,9 @@ import { LanguageService } from '../language/language-service';
 import { Session } from '../session/session';
 import { ThemeService } from '../theme/theme-service';
 
+/** What this menu says when it opens a page. The phone keeps it with the address. */
+export const FROM_MENU = { fromMenu: true };
+
 @Component({
   selector: 'app-settings',
   imports: [MatDivider, MatIconButton, MatMenuModule, RouterLink, TranslatePipe],
@@ -16,10 +19,10 @@ import { ThemeService } from '../theme/theme-service';
   styleUrl: './settings.scss',
 })
 export class Settings {
-  private readonly injector = inject(Injector);
   protected readonly session = inject(Session);
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
+  protected readonly fromMenu = FROM_MENU;
 
   // Each language is written in itself, so people can find theirs.
   protected readonly languages: { id: Language; name: string }[] = [
@@ -31,9 +34,4 @@ export class Settings {
     const state = this.session.state();
     return state.kind === 'joined' && state.role === 'admin';
   });
-
-  protected async eraseAccount(): Promise<void> {
-    const { openEraseAccount } = await import('./erase-account');
-    openEraseAccount(this.injector);
-  }
 }

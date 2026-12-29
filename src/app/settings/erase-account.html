@@ -1,6 +1,7 @@
-<h2 matDialogTitle>{{ 'eraseAccount.title' | translate }}</h2>
-
-<mat-dialog-content>
+@if (session.state().kind !== 'joined') {
+  <app-start />
+} @else {
+  <h1 #heading tabindex="-1">{{ 'eraseAccount.title' | translate }}</h1>
   <p>{{ 'eraseAccount.about' | translate }}</p>
   <ul>
     @for (item of 'eraseAccount.lost' | translate; track $index) {
@@ -14,11 +15,10 @@
       <p class="failed">{{ 'eraseAccount.failed' | translate }}</p>
     }
   </div>
-</mat-dialog-content>
-
-<mat-dialog-actions>
-  <button matButton="outlined" type="button" matDialogClose [disabled]="working()" disabledInteractive>{{ 'eraseAccount.cancel' | translate }}</button>
-  <button matButton="filled" type="button" class="erase" [disabled]="working()" disabledInteractive (click)="erase()">
-    {{ (working() ? 'eraseAccount.working' : 'eraseAccount.confirm') | translate }}
-  </button>
-</mat-dialog-actions>
+  <div class="buttons">
+    <button matButton="filled" type="button" class="erase" [disabled]="working()" disabledInteractive (click)="erase()">
+      {{ (working() ? 'eraseAccount.working' : 'eraseAccount.confirm') | translate }}
+    </button>
+    <button matButton="outlined" type="button" [disabled]="working()" disabledInteractive (click)="cancel()">{{ 'eraseAccount.cancel' | translate }}</button>
+  </div>
+}

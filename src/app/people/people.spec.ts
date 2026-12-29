@@ -3,7 +3,6 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatCheckboxHarness } from '@angular/material/checkbox/testing';
-import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatSelectionListHarness } from '@angular/material/list/testing';
 import { MatTabNavBarHarness } from '@angular/material/tabs/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -78,8 +77,10 @@ async function open(people: Partial<FakeDatabase['people']>, state: Partial<Sess
       for (const row of await (await screen.getHarness(MatSelectionListHarness)).getItems({ fullText: text })) await row.select();
     },
     chooseAll: async () => (await screen.getHarness(MatCheckboxHarness)).check(),
+    chooseNobody: async () => (await screen.getHarness(MatCheckboxHarness)).uncheck(),
     tab: async (label: RegExp) => (await screen.getHarness(MatTabNavBarHarness)).clickLink({ label }),
-    dialog: () => everywhere.getHarness(MatDialogHarness),
+    /** What the page asks before it blocks, or nothing. */
+    question: () => (fixture.nativeElement as HTMLElement).querySelector('.question')?.textContent!.replace(/\s+/g, ' ').trim(),
     tap: async (text: string | RegExp) => (await everywhere.getAllHarnesses(MatButtonHarness.with({ text }))).at(-1)!.click(),
   };
 }
@@ -138,16 +139,66 @@ describe("the Admin's list of people", () => {
     await vi.waitFor(() => expect((again.nativeElement as HTMLElement).textContent).toContain('bia@example.com'));
   });
 
-  it('asks before blocking', async () => {
-    const { choose, tap, dialog, database } = await open({ pending: [person('Bia'), person('Caio')] });
+  it('asks inside the page before blocking', async () => {
+    const { choose, tap, question, database, rows } = await open({ pending: [person('Bia'), person('Caio')] });
     await choose(/Bia/);
-    await tap(/^Bloquear/);
-    expect(await (await dialog()).getTitleText()).toBe('Bloquear Bia?');
-    await tap('Cancelar');
-    expect(database.received).toEqual([]);
-    await tap(/^Bloquear/);
     await tap('Bloquear');
-    await vi.waitFor(() => expect(database.received).toEqual([[['bia'], 'block']]));
+    expect(question()).toContain('Bloquear Bia?');
+    expect(question()).toContain('Você pode desbloquear depois.');
+    await tap('Cancelar');
+    expect(question()).toBeUndefined();
+    expect(database.received).toEqual([]);
+    await tap('Bloquear');
+    await tap('Bloquear');
+    expect(database.received).toEqual([[['bia'], 'block']]);
+    expect(question()).toBeUndefined();
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it('says next to the button when blocking did not work, and can try again', async () => {
+    const { choose, tap, question, database, page } = await open({ pending: [person('Bia')] });
+    database.working = false;
+    await choose(/Bia/);
+    await tap('Bloquear');
+    await tap('Bloquear');
+    expect(question()).toContain('Não deu para confirmar.');
+    expect(page.textContent!.match(/Não deu para confirmar/g)).toHaveLength(1);
+    database.working = true;
+    await tap('Bloquear');
+    expect(question()).toBeUndefined();
+    expect(page.textContent).not.toContain('Não deu para confirmar.');
+    expect(database.received).toEqual([[['bia'], 'block']]);
+  });
+
+  it('asks about whoever is chosen, and stops asking when nobody is', async () => {
+    const { choose, chooseAll, chooseNobody, tap, question } = await open({ pending: [person('Bia'), person('Caio')] });
+    await choose(/Bia/);
+    await tap('Bloquear');
+    await chooseAll();
+    expect(question()).toContain('Bloquear 2 pessoas?');
+    await chooseNobody();
+    expect(question()).toBeUndefined();
+    await choose(/Bia/);
+    expect(question()).toBeUndefined();
+  });
+
+  it('stops asking when the Admin opens another tab', async () => {
+    const { choose, tap, tab, question } = await open({ pending: [person('Bia')], approved: [person('Caio')] });
+    await choose(/Bia/);
+    await tap('Bloquear');
+    await tab(/Aprovadas/);
+    await choose(/Caio/);
+    expect(question()).toBeUndefined();
+  });
+
+  it('stops asking when the Admin approves them instead, even if that does not work', async () => {
+    const { choose, tap, question, database, page } = await open({ pending: [person('Bia')] });
+    database.working = false;
+    await choose(/Bia/);
+    await tap('Bloquear');
+    await tap('Aprovar (1)');
+    expect(question()).toBeUndefined();
+    expect(page.textContent).toContain('Não deu para confirmar.');
   });
 
   it('brings back someone who was blocked', async () => {

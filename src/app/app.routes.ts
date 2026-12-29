@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'invite/:token', loadComponent: async () => (await import('./groups/invite-page')).InvitePage },
   { path: 'leaderboard', component: Start, data: { tab: 'leaderboard' } },
   { path: 'privacy', loadComponent: async () => (await import('./privacy/privacy')).Privacy },
+  { path: 'erase-account', loadComponent: async () => (await import('./settings/erase-account')).EraseAccount },
   { path: 'nominees/:edition', loadComponent: async () => (await import('./nominees/nominees')).Nominees },
   { path: '**', redirectTo: '' },
 ];
