@@ -6,7 +6,7 @@
     "build": "ng build",
     "format": "prettier --write .",
     "test": "ng test --watch=false && npm run test:texts",
-    "test:texts": "tsc -p tests && vitest run tests/texts tests/nominees",
+    "test:texts": "tsc -p tests && vitest run tests/texts tests/nominees tests/scoring",
     "test:rules": "firebase emulators:exec --log-verbosity QUIET --only firestore --project demo-awards-ballot \"vitest run tests/rules\"",
     "test:app": "firebase emulators:exec --log-verbosity QUIET --only auth,firestore,hosting --project demo-awards-ballot \"playwright test\"",
     "load": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-nominees.ts",
