@@ -1,0 +1,98 @@
+[
+  {
+    "category": "best-picture",
+    "winners": ["best-picture-one-battle-after-another"]
+  },
+  {
+    "category": "leading-actor",
+    "winners": ["leading-actor-michael-b-jordan"]
+  },
+  {
+    "category": "leading-actress",
+    "winners": ["leading-actress-jessie-buckley"]
+  },
+  {
+    "category": "supporting-actor",
+    "winners": ["supporting-actor-sean-penn"]
+  },
+  {
+    "category": "supporting-actress",
+    "winners": ["supporting-actress-amy-madigan"]
+  },
+  {
+    "category": "directing",
+    "winners": ["directing-paul-thomas-anderson"]
+  },
+  {
+    "category": "original-screenplay",
+    "winners": ["original-screenplay-sinners"]
+  },
+  {
+    "category": "adapted-screenplay",
+    "winners": ["adapted-screenplay-one-battle-after-another"]
+  },
+  {
+    "category": "casting",
+    "winners": ["casting-one-battle-after-another"]
+  },
+  {
+    "category": "cinematography",
+    "winners": ["cinematography-sinners"]
+  },
+  {
+    "category": "film-editing",
+    "winners": ["film-editing-one-battle-after-another"]
+  },
+  {
+    "category": "production-design",
+    "winners": ["production-design-frankenstein"]
+  },
+  {
+    "category": "costume-design",
+    "winners": ["costume-design-frankenstein"]
+  },
+  {
+    "category": "makeup-and-hairstyling",
+    "winners": ["makeup-and-hairstyling-frankenstein"]
+  },
+  {
+    "category": "sound",
+    "winners": ["sound-f1"]
+  },
+  {
+    "category": "visual-effects",
+    "winners": ["visual-effects-avatar-fire-and-ash"]
+  },
+  {
+    "category": "original-score",
+    "winners": ["original-score-sinners"]
+  },
+  {
+    "category": "original-song",
+    "winners": ["original-song-golden"]
+  },
+  {
+    "category": "animated-feature",
+    "winners": ["animated-feature-kpop-demon-hunters"]
+  },
+  {
+    "category": "international-feature",
+    "winners": ["international-feature-sentimental-value"]
+  },
+  {
+    "category": "documentary-feature",
+    "winners": ["documentary-feature-mr-nobody-against-putin"]
+  },
+  {
+    "category": "animated-short",
+    "winners": ["animated-short-the-girl-who-cried-pearls"]
+  },
+  {
+    "category": "live-action-short",
+    "winners": ["live-action-short-the-singers", "live-action-short-two-people-exchanging-saliva"]
+  },
+  {
+    "category": "documentary-short",
+    "winners": ["documentary-short-all-the-empty-rooms"]
+  }
+]

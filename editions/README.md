@@ -44,3 +44,7 @@ Windows PowerShell blocks both commands without the `.cmd`. On other systems, le
 `npm run load:images -- <project>` asks TMDB where each poster and photo is, and saves only the addresses, apart from the list. They stop working five months later unless it runs again, which every merge does. It needs the key in `TMDB_TOKEN`, a GitHub secret. Without it, nothing is asked.
 
 If TMDB says no, removing the key is not enough: also delete the documents in the `images` collection of both projects, in the Firebase console.
+
+## The Winners of 2026
+
+`2026.winners.json` has the real Winners, for the rehearsal and the tests. It is not loaded into the app. They are in the order of the Categories, not the order of the night.

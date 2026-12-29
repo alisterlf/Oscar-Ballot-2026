@@ -19,7 +19,7 @@ npm start           # the app, in another, at http://localhost:4200
 
 | Command | What it checks | Needs Java |
 | --- | --- | --- |
-| `npm test` | Logic, the Nominees, and texts missing in one language | No |
+| `npm test` | Logic, the Nominees, the scoring rules, and texts missing in one language | No |
 | `npm run test:rules` | Who can read and change what in the database | Yes |
 | `npm run test:app` | The built app in Chrome, with a fake Google sign-in. Run `npm run build` first | Yes |
 
@@ -29,10 +29,11 @@ npm start           # the app, in another, at http://localhost:4200
 | --- | --- |
 | `editions` | The Nominees of each Edition, and [how to change them](editions/README.md) |
 | `load` | Checks the Nominees and saves them in the database |
+| `scoring` | The rules for points, ties and Leaderboards, for the app and the server |
 | `src/app/backend` | The only code in the app that uses Firebase |
 | `public/i18n` | Every text, in both languages |
 | `firestore.rules` | The access rules |
-| `tests` | Tests for the texts, the access rules and the whole app |
+| `tests` | Tests for the texts, the scoring, the access rules and the whole app |
 | `safeguards` | The spending cutoff and the daily copy, published separately. If billing was cut, see [the runbook](docs/spending-cutoff-runbook.md) |
 
 ## Publishing
