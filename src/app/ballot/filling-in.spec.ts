@@ -258,6 +258,7 @@ describe('the wall', () => {
     const { page } = await openWall(TOMORROW(), F1_FOR_SOUND, async () => ({ films: { f1: '/f1.jpg' }, nominees: {} }));
     expect(page.querySelector<HTMLImageElement>('li img')!.src).toContain('/f1.jpg');
     expect(page.textContent).toContain('TMDB');
+    expect(page.querySelector('img[alt="TMDB"]')).not.toBeNull();
   });
 
   it('opens with Text Posters when the images cannot be read', async () => {
@@ -266,6 +267,7 @@ describe('the wall', () => {
     expect(page.querySelector('li img')).toBeNull();
     expect(page.querySelector('svg[aria-label="F1: O Filme"]')).not.toBeNull();
     expect(page.textContent).not.toContain('TMDB');
+    expect(page.querySelector('img[alt="TMDB"]')).toBeNull();
   });
 
   it('says that picks are closed after the Lock, and no longer asks for more', async () => {
