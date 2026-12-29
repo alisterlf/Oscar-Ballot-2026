@@ -31,6 +31,7 @@ npm start           # the app, in another, at http://localhost:4200
 | `public/i18n` | Every text, in both languages |
 | `firestore.rules` | The access rules |
 | `tests` | Tests for the texts, the access rules and the whole app |
+| `safeguards` | The spending cutoff and the daily copy, published separately. If billing was cut, see [the runbook](docs/spending-cutoff-runbook.md) |
 
 ## Publishing
 
