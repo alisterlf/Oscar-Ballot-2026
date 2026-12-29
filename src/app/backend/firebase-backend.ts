@@ -2,6 +2,7 @@ import { FirebaseOptions, initializeApp } from 'firebase/app';
 import { Auth, connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut } from 'firebase/auth';
 import { connectFirestoreEmulator, doc, Firestore, getDoc, getFirestore, runTransaction, serverTimestamp, Timestamp, Transaction, updateDoc } from 'firebase/firestore';
 import { isLanguage, Language } from '../language/language';
+import { NomineeList } from '../nominees/nominee-list';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
 
@@ -112,6 +113,11 @@ export class FirebaseBackend {
   async readCeremony(edition: string): Promise<Date | null> {
     const ceremonyAt = (await getDoc(doc(this.database, 'editions', edition))).get('ceremonyAt');
     return ceremonyAt instanceof Timestamp ? ceremonyAt.toDate() : null;
+  }
+
+  /** The Nominees of an Edition, or null before they are loaded. */
+  async readNominees(edition: string): Promise<NomineeList | null> {
+    return ((await getDoc(doc(this.database, 'nominees', edition))).data() as NomineeList | undefined) ?? null;
   }
 }
 

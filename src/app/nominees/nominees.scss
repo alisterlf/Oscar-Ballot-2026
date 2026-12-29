@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+section {
+  margin-top: 32px;
+}
+
+ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
+li {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+span {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.name {
+  font-weight: 700;
+}

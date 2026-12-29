@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ROLES } from '../../src/app/nominees/nominee-list.ts';
 
 type Texts = string | Texts[] | { [key: string]: Texts };
 
@@ -38,6 +39,10 @@ describe('the texts of the app', () => {
     for (const [path, text] of flatten(english)) {
       expect(placeholders(inPortuguese.get(path) ?? ''), path).toEqual(placeholders(text));
     }
+  });
+
+  it('name every role a Credit can have', () => {
+    expect([...flatten(english).keys()].filter((path) => path.startsWith('roles.'))).toEqual(ROLES.map((role) => `roles.${role}`));
   });
 
   it('include every text a screen asks for', () => {

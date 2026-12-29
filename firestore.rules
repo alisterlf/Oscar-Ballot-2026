@@ -24,6 +24,16 @@ service cloud.firestore {
       allow get: if signedIn();
     }
 
+    // Only the load writes these two, and access rules do not apply to it.
+    match /nominees/{edition} {
+      allow get: if signedIn();
+    }
+
+    // Firestore can take a day to erase what has expired, so it is hidden first.
+    match /images/{edition} {
+      allow get: if signedIn() && (resource == null || resource.data.expiresAt > request.time);
+    }
+
     match /users/{id} {
       allow get: if isMe(id);
 
