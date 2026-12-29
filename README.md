@@ -32,6 +32,8 @@ npm start           # the app, in another, at http://localhost:4200
 | `load` | Checks the Nominees and saves them in the database |
 | `scoring` | The rules for points, ties and Leaderboards, for the app and the server |
 | `src/app/ballot` | Filling in a Ballot: the picks, the Lock and the screens |
+| `src/app/films` | The Films page, and the Watched mark there and in each Category |
+| `src/app/navigation` | The bottom bar and its tabs |
 | `src/app/backend` | The only code in the app that uses Firebase |
 | `functions` | [The server code](functions/README.md), such as erasing an account |
 | `public/i18n` | Every text, in both languages |

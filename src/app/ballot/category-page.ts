@@ -3,6 +3,8 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { WatchedButton } from '../films/watched-button';
+import { WatchedCount } from '../films/watched-count';
 import { BackArrow } from '../icons/back-arrow';
 import { LanguageService } from '../language/language-service';
 import type { Category } from '../nominees/nominee-list';
@@ -16,7 +18,7 @@ import { FROM_CATEGORY } from './nominee-page';
 /** The Nominees of one Category, to pick from. */
 @Component({
   selector: 'app-category-page',
-  imports: [BackArrow, MatButton, MatButtonToggle, MatIconButton, PickMark, Poster, RouterLink, TranslatePipe],
+  imports: [BackArrow, MatButton, MatButtonToggle, MatIconButton, PickMark, Poster, RouterLink, TranslatePipe, WatchedButton, WatchedCount],
   templateUrl: './category-page.html',
   styleUrl: './category-page.scss',
 })
@@ -36,6 +38,7 @@ export class CategoryPage {
     const { nominates, nominees } = this.category();
     return nominees.map((nominee) => ({
       id: nominee.id,
+      film: nominee.film,
       withdrawn: !!nominee.withdrawn,
       ...namesOf(nominates, nominee, this.store.films().get(nominee.film)!, this.language(), this.store.images()),
     }));

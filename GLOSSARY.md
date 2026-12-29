@@ -44,7 +44,7 @@ _Avoid_: Movie, title
 A **Film**'s title or a person's name in large letters, shown where there is no image.
 _Avoid_: Placeholder, title card, fallback
 
-**Watched**:
+**Watched** (pt-BR: _Visto_):
 A mark a person puts on a **Film** they have seen. Only they can see it, and the **Lock** does not affect it.
 _Avoid_: Seen, viewed
 

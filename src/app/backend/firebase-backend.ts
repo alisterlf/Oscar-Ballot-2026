@@ -9,6 +9,7 @@ import {
   getFirestore,
   runTransaction,
   serverTimestamp,
+  setDoc,
   Timestamp,
   Transaction,
   updateDoc,
@@ -163,8 +164,25 @@ export class FirebaseBackend {
     await runTransaction(this.database, save, { maxAttempts: 1 });
   }
 
+  /** The ids of the Films the person has watched. */
+  async readWatched(edition: string, person: string): Promise<string[]> {
+    return Object.keys((await getDoc(this.watched(edition, person))).get('films') ?? {});
+  }
+
+  /**
+   * Waits for the connection, unlike a pick, because the Lock does not affect it. So it can take long to resolve,
+   * and only fails when the database refuses. Only this Film changes, so nothing is lost when a mark arrives late.
+   */
+  saveWatched(edition: string, person: string, film: string, watched: boolean): Promise<void> {
+    return setDoc(this.watched(edition, person), { films: { [film]: watched || deleteField() } }, { merge: true });
+  }
+
   private ballot(edition: string, person: string) {
     return doc(this.database, 'editions', edition, 'ballots', person);
+  }
+
+  private watched(edition: string, person: string) {
+    return doc(this.database, 'editions', edition, 'watched', person);
   }
 }
 

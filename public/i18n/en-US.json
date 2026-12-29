@@ -14,7 +14,12 @@
   "eraseAccount": {
     "title": "Erase your account?",
     "about": "You will lose:",
-    "lost": ["Your ballot: predictions and favorites", "Your profile: name, photo, language and approval", "Your sign-in: Google name, email and photo"],
+    "lost": [
+      "Your ballot: predictions and favorites",
+      "The films you marked as watched",
+      "Your profile: name, photo, language and approval",
+      "Your sign-in: Google name, email and photo"
+    ],
     "noUndo": "Everything is erased at once, and it cannot be undone.",
     "after": "Your Google account stays as it is. If you come back, you start from zero and wait for a new approval.",
     "cancel": "Cancel",
@@ -30,6 +35,17 @@
     "loading": "Opening…",
     "failed": "The app couldn't open. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "tabs": {
+    "label": "Parts of the app",
+    "ballot": "Ballot",
+    "films": "Films",
+    "groups": "Groups",
+    "leaderboard": "Leaderboard"
+  },
+  "soon": {
+    "groups": "Groups are not ready yet. Here you will compare your predictions with friends and family.",
+    "leaderboard": "The leaderboard is not ready yet. Here you will follow who gets the most predictions right on Oscar night."
   },
   "signIn": {
     "about": "A free game for friends and family. For each Oscar category, make two picks:",
@@ -81,6 +97,14 @@
     "notSaved": "That pick was not saved. Check your connection and try again.",
     "refused": "That pick was not saved, because picks are already closed."
   },
+  "films": {
+    "about": "films watched. Tap the poster of each one you have seen.",
+    "watched": "Watched",
+    "notYet": "Not yet",
+    "notWatched": "Not watched",
+    "watchedInCategory": "You have watched {{watched}} of {{films}} films",
+    "notSaved": "That mark was not saved. Try again."
+  },
   "links": {
     "film": "Film",
     "song": "Song",
@@ -122,7 +146,7 @@
       {
         "title": "The app is still being built",
         "text": [
-          "Today you can sign in, choose a name, fill in a rehearsal ballot with the 2026 nominees and erase your account. The rehearsal ballots are erased before the 2027 nominees come out. Watched films, groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
+          "Today you can sign in, choose a name, fill in a rehearsal ballot with the 2026 nominees, mark the films you have watched and erase your account. The rehearsal ballots are erased before the 2027 nominees come out. Groups, comments, reminders and leaderboards come later. This page already says how they will treat your data.",
           "If something important changes here, the app tells you the next time you open it."
         ]
       },

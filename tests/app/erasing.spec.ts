@@ -1,5 +1,18 @@
 import { expect, Page, test } from '@playwright/test';
-import { hasBallot, hasProfile, hasSignInRecord, isListedAsDeleted, join, newPerson, runDailyCleanup, saveBallot, saveProfile, signedInDaysAgo } from './people';
+import {
+  hasBallot,
+  hasProfile,
+  hasSignInRecord,
+  hasWatched,
+  isListedAsDeleted,
+  join,
+  newPerson,
+  runDailyCleanup,
+  saveBallot,
+  saveProfile,
+  saveWatched,
+  signedInDaysAgo,
+} from './people';
 
 const SERVER = '**/southamerica-east1/eraseAccount';
 /** The first request also starts the server. */
@@ -20,11 +33,14 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
   const anaId = await join(page, ana);
   await saveBallot(page, '2026', anaId);
   await saveBallot(page, '2026', biaId);
+  await saveWatched(page, '2026', anaId);
+  await saveWatched(page, '2026', biaId);
   // An Edition that has Ballots but was never saved itself.
   await saveBallot(page, '2031', anaId);
 
   await openEraseAccount(page);
   await expect(page.getByText('Seu perfil: nome, foto, idioma e aprovação')).toBeVisible();
+  await expect(page.getByText('Os filmes que você marcou como vistos')).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(await hasProfile(page, anaId)).toBe(true);
@@ -37,11 +53,13 @@ test('a person erases their account, and nothing of it is left', async ({ page, 
   expect(await hasProfile(page, anaId)).toBe(false);
   expect(await hasBallot(page, '2026', anaId)).toBe(false);
   expect(await hasBallot(page, '2031', anaId)).toBe(false);
+  expect(await hasWatched(page, '2026', anaId)).toBe(false);
   expect(await hasSignInRecord(page, ana)).toBe(false);
   expect(await isListedAsDeleted(page, anaId)).toBe(true);
 
   expect(await hasProfile(page, biaId)).toBe(true);
   expect(await hasBallot(page, '2026', biaId)).toBe(true);
+  expect(await hasWatched(page, '2026', biaId)).toBe(true);
   expect(await hasSignInRecord(page, bia)).toBe(true);
   expect(await isListedAsDeleted(page, biaId)).toBe(false);
 
