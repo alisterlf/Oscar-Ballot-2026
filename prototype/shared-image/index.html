@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Answers issue 18: "What should the shared image look like?"
+  Three versions of three pictures, on the 2026 data, switchable with ?pic=shared|results|preview and ?variant=a|b|c:
+    shared   a  every Category the same size, in two columns
+             b  a film poster: one Category huge, five as the cast, the rest as credits
+             c  one row per Category, Prediction | Favorite, like the pair of posters in the app
+    results  a  the list, corrected     b  the points inside a big laurel     c  a wall of 24 tiles
+    preview  a  the name                b  the heart inside the laurel        c  the two questions
+  The pictures are drawn on a real canvas at full size (1080x1920 and 1200x630), as the app would do on the phone.
+  Open this file in a browser. Click a picture to see it at full size. Nothing is saved.
+  The people, Groups and places are invented. The Winners are the real ones of 2026.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PROTOTYPE: Awards Ballot shared image</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&family=Sofia+Sans+Extra+Condensed:wght@500..900&display=block" />
+    <link rel="stylesheet" href="shell.css" />
+  </head>
+  <body>
+    <main id="stage"></main>
+    <aside id="bar" aria-label="Prototype controls"></aside>
+    <dialog id="full" closedby="any"></dialog>
+    <script src="data.js"></script>
+    <script src="cases.js"></script>
+    <script src="draw.js"></script>
+    <script src="a.js"></script>
+    <script src="b.js"></script>
+    <script src="c.js"></script>
+    <script src="shell.js"></script>
+  </body>
+</html>
