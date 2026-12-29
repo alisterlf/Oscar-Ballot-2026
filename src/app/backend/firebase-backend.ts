@@ -5,8 +5,8 @@ import { getMessaging, onRegistered, register } from 'firebase/messaging';
 import { isLanguage, Language } from '../language/language';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
-/** The public half of the test project's Web Push key. Without one, Firebase uses a key shared by everybody. */
-const WEB_PUSH_KEY: string | undefined = undefined;
+/** The public half of the test project's Web Push key. It is not a secret. */
+const WEB_PUSH_KEY = 'BKTtVpuvwEdrv7hZPDZfZas_-b1nR_AHLfgDUTtq_2HKKOU4zs_d4DG5q_LrH75G2scm2xxyt4jxuBwZPWkSJUw';
 
 export interface Account {
   id: string;
