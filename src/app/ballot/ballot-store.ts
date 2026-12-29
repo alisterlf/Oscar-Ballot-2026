@@ -64,6 +64,8 @@ export class BallotStore {
     return lock && timeLeft(lock, this.now());
   });
   readonly canChange = computed(() => this.timeLeft() !== null);
+  /** By the clock of the phone. The database has the last word. */
+  readonly isLocked = computed(() => this.lock() !== null && !this.canChange());
 
   constructor() {
     const { defaultView: window } = inject(DOCUMENT);

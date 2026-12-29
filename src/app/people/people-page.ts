@@ -4,13 +4,14 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatTabsModule } from '@angular/material/tabs';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Backend } from '../backend/backend';
 import { EDITION } from '../ballot/edition';
 import { BackArrow } from '../icons/back-arrow';
 import { LanguageService } from '../language/language-service';
+import { FROM_LIST } from '../others/person-ballot';
 import { Session } from '../session/session';
 import type { Approval, Decision, Person } from './person';
 
@@ -25,10 +26,14 @@ export class PeoplePage {
   private readonly backend = inject(Backend);
   private readonly dialog = inject(MatDialog);
   private readonly language = inject(LanguageService).current;
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   protected readonly session = inject(Session);
 
+  protected readonly fromList = FROM_LIST;
   protected readonly tabs: Approval[] = ['pending', 'approved', 'blocked'];
-  protected readonly tab = signal<Approval>('pending');
+  /** Also in the address, so that going back from a Ballot opens the same one. */
+  protected readonly tab = signal<Approval>(this.tabs.find((one) => one === this.route.snapshot.queryParamMap.get('tab')) ?? 'pending');
   private readonly lists = signal<Partial<Record<Approval, Person[]>>>({});
   protected readonly people = computed(() => this.lists()[this.tab()]);
   protected readonly waiting = computed(() => this.lists().pending?.length ?? 0);
@@ -66,6 +71,7 @@ export class PeoplePage {
     this.chosen.set(new Set());
     this.notice.set(null);
     if (!this.lists()[tab]) this.load(tab);
+    this.router.navigate([], { queryParams: { tab }, replaceUrl: true });
   }
 
   protected async load(tab: Approval): Promise<void> {

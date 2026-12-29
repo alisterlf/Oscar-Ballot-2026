@@ -6,7 +6,7 @@ import { MatCheckboxHarness } from '@angular/material/checkbox/testing';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatSelectionListHarness } from '@angular/material/list/testing';
 import { MatTabNavBarHarness } from '@angular/material/tabs/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import portuguese from '../../../public/i18n/pt-BR.json';
 import { Backend } from '../backend/backend';
@@ -117,6 +117,25 @@ describe("the Admin's list of people", () => {
     await tap('Aprovar (2)');
     expect(database.received).toEqual([[['bia', 'caio'], 'approve']]);
     expect(page.textContent).toContain('Ninguém por aqui');
+  });
+
+  it('leads to the Ballot of the one person who is chosen', async () => {
+    const { page, choose, chooseAll } = await open({ pending: [person('Bia'), person('Caio')] });
+    const link = () => [...page.querySelectorAll('.actions a')].find((one) => one.textContent!.includes('Ver cartela'))!.getAttribute('href');
+    await vi.waitFor(() => expect(link()).toBeNull());
+    await choose(/Caio/);
+    expect(link()).toBe('/ballots/caio');
+    await chooseAll();
+    expect(link()).toBeNull();
+  });
+
+  it('opens again in the same tab after going back from a Ballot', async () => {
+    const { tab } = await open({ approved: [person('Bia')] });
+    await tab(/Aprovadas/);
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/?tab=approved'));
+    const again = TestBed.createComponent(PeoplePage);
+    await again.whenStable();
+    await vi.waitFor(() => expect((again.nativeElement as HTMLElement).textContent).toContain('bia@example.com'));
   });
 
   it('asks before blocking', async () => {

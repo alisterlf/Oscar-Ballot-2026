@@ -34,9 +34,18 @@ service cloud.firestore {
       return name is string && name.size() >= 1 && name.size() <= 30 && name == name.trim();
     }
 
-    // The same five minutes are in src/app/ballot/lock.ts. Without a Ceremony time, nobody can pick yet.
+    // The same five minutes are in src/app/ballot/lock.ts. Without a Ceremony time this fails, so nobody can pick yet.
+    function lockOf(edition) {
+      return get(/databases/$(database)/documents/editions/$(edition)).data.ceremonyAt - duration.value(5, 'm');
+    }
+
     function beforeLock(edition) {
-      return request.time < get(/databases/$(database)/documents/editions/$(edition)).data.ceremonyAt - duration.value(5, 'm');
+      return request.time < lockOf(edition);
+    }
+
+    // Without a Ceremony time this fails too, so nothing opens.
+    function afterLock(edition) {
+      return !beforeLock(edition);
     }
 
     // Nominee ids by Category id. An id that is not on the list only fails to score, so this just keeps them small.
@@ -59,7 +68,10 @@ service cloud.firestore {
       allow get: if signedIn();
 
       match /ballots/{id} {
-        allow get: if isMe(id);
+        // Its owner needs a card too, so nobody but the Admin sees the Ballot of a Pending or Blocked User.
+        allow get: if isMe(id)
+          || (afterLock(edition) && isApproved() && exists(/databases/$(database)/documents/cards/$(id)))
+          || isAdmin();
 
         allow create, update: if isMe(id)
           && hasJoined(id)
@@ -105,9 +117,15 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || resource.data.expiresAt > request.time);
     }
 
+    // How many people picked each Nominee, without names. The server makes it after the Lock. If the Ceremony moved,
+    // the ones from the Lock before stay closed until the server counts again.
+    match /totals/{edition} {
+      allow get: if isApproved() && afterLock(edition) && (resource == null || resource.data.lock.toMillis() == lockOf(edition).toMillis());
+    }
+
     // The name and photo that Approved Users see of each other.
     match /cards/{id} {
-      allow get: if isApproved();
+      allow read: if isApproved();
     }
 
     // Has the email. The server makes it, and changes the approval and the role.
