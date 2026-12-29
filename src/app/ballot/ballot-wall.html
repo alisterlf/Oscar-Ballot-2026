@@ -4,7 +4,7 @@
   }
   <h1>{{ 'ballot.hello' | translate: { name: displayName() } }}</h1>
 </header>
-<p class="rehearsal">{{ 'ballot.rehearsal' | translate }}</p>
+<p class="rehearsal">{{ (isTrial ? 'ballot.trial' : 'ballot.rehearsal') | translate }}</p>
 
 <div class="when">
   @if (countdown(); as countdown) {
@@ -17,6 +17,10 @@
     <span>{{ 'ballot.noDate' | translate }}</span>
   }
 </div>
+
+@if (isApproved() && store.isLocked()) {
+  <a class="others" matButton="filled" routerLink="/ballots">{{ 'others.open' | translate }}</a>
+}
 
 <div role="status">
   @if (store.problem(); as problem) {
@@ -41,35 +45,11 @@
 </div>
 
 <ul>
-  @for (tile of tiles(); track tile.id) {
+  @for (category of categories(); track category.id) {
     <li>
-      <a [routerLink]="['/category', tile.id]">
-        <h2>{{ tile.name }}</h2>
-        @if (tile.prediction && tile.prediction.id === tile.favorite?.id) {
-          <div class="picks same">
-            <app-poster [poster]="tile.prediction.poster" />
-            <div class="both">
-              <app-pick-mark pick="prediction" look="plain" />
-              <app-pick-mark class="heart" pick="favorite" look="plain" />
-            </div>
-          </div>
-        } @else {
-          <div class="picks">
-            @for (one of picks; track one.pick) {
-              <div class="pick">
-                @if (tile[one.pick]; as picked) {
-                  <app-poster [poster]="picked.poster" />
-                  <app-pick-mark [class.heart]="one.pick === 'favorite'" [pick]="one.pick" look="plain" />
-                } @else {
-                  <div class="none">
-                    <app-pick-mark [pick]="one.pick" look="outline" />
-                    <small>{{ one.word | translate }}</small>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
+      <a [routerLink]="['/category', category.id]">
+        <h2>{{ category.name[language()] }}</h2>
+        <app-two-picks [category]="category" [ballot]="store.ballot()" />
       </a>
     </li>
   }

@@ -2,6 +2,13 @@ export type Approval = 'pending' | 'approved' | 'blocked';
 
 export type Decision = 'approve' | 'unblock' | 'block';
 
+/** What Approved Users see of each other. */
+export interface Card {
+  id: string;
+  displayName: string;
+  photoUrl: string | null;
+}
+
 /** What the Admin sees of someone. Never the picks, because the Admin also plays. */
 export interface Person {
   id: string;

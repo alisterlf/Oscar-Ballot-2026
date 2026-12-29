@@ -1,0 +1,36 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.progress-bar-overrides(
+    (
+      active-indicator-height: 6px,
+      track-height: 6px,
+      track-shape: 3px,
+      track-color: var(--mat-sys-outline-variant),
+    )
+  );
+}
+
+p {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.favorite {
+  @include mat.progress-bar-overrides(
+    (
+      active-indicator-color: var(--favorite),
+    )
+  );
+
+  app-pick-mark {
+    color: var(--favorite);
+  }
+}

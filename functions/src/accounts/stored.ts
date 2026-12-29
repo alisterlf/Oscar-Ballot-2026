@@ -22,6 +22,8 @@ export const STORED: Record<string, Erase | 'nothing about people'> = {
   'editions/watched': eraseInEditions('watched'),
   nominees: 'nothing about people',
   images: 'nothing about people',
+  // Without names, so they stay as they are.
+  totals: 'nothing about people',
   cards: (database, id) => database.doc(`cards/${id}`).delete(),
   // A Group they run passes on, with a new link. The ones that nobody else is in are erased.
   groups: (database, id) => leaveAll(id, databaseGroups(database)),

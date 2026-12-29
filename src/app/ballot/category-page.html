@@ -6,6 +6,8 @@
   <app-watched-count [category]="category()" />
 </header>
 
+<app-totals-notice />
+
 <ul>
   @for (nominee of nominees(); track nominee.id) {
     <li>
@@ -17,6 +19,7 @@
           <a class="links" matButton="outlined" [routerLink]="['/category', category().id, nominee.id]" [state]="fromCategory" [attr.aria-label]="'IMDb: ' + nominee.name">IMDb</a>
           <app-watched-button [film]="nominee.film" />
         </div>
+        <app-nominee-totals [category]="category().id" [nominee]="nominee.id" />
         @if (nominee.withdrawn) {
           <p>{{ 'nominees.withdrawn' | translate }}</p>
         } @else {

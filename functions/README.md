@@ -8,6 +8,7 @@ What the app cannot do by itself, on the phone. It is published by merging to `m
 | `join` | The app | Makes whoever is calling a Pending User, unless 50 people are already waiting |
 | `decideAboutPeople` | The app, only for the Admin | Approves, blocks or unblocks one or more people. It skips whoever is no longer where the Admin saw them, because the list on the phone can be old |
 | `groups` | The app | Everything about Groups: creating, opening, joining, leaving, and what only the Group Owner may do. One function for all of it, so that only the first request of a visit waits for it to start |
+| `everyFiveMinutes` | Google, one minute after each five | What the server does by itself when its time comes. Today, the Totals after the Lock |
 | `cleanUpAccounts` | Google, every day at 04:00 in Brasília | Erases people who signed in and did not finish joining in 7 days, and data left without a sign-in record |
 
 ## Erasing a person
@@ -50,6 +51,19 @@ It also approves that person. If someone else was the Admin, they no longer are,
 - **Limits:** 200 people in a Group, and 20 Groups for one person.
 - **Reads:** the list of someone's Groups is one for each Group. Opening one is two for each person in it, plus three.
 
+## The check every five minutes
+
+`everyFiveMinutes` asks each of its tasks, for every Edition with a Ceremony time, whether there is something to do. The list is in [clock/functions.ts](src/clock/functions.ts).
+
+- **Adding one:** write its rules in a file of its own, as in [totals.ts](src/clock/totals.ts), and add a line to the list. It gets the Edition, with its Lock, and the time.
+- **It can run twice,** even at the same time. So a task saves that it is done in the same step as what it did, and looks for that first. Save which Lock it was for too, because a Ceremony can move.
+- **If one fails,** the others still run, the log has an error, and it is asked again five minutes later.
+- **Not at the same second as the Lock:** it runs at 22:56, not at 22:55, and the Totals wait 30 seconds more after the Lock, for the last picks to arrive.
+
+**What it costs:** nothing, at the prices of December 2026. It runs about 8,900 times a month, and reads a few documents each time. That is far below what is free: 2 million runs a month and 50,000 reads a day. It is the third scheduled job of this billing account, which are all free. **A fourth one would cost US$0.10 a month**, so put new things that run on time in here.
+
+**The Totals**, `totals/{edition}`, are counted once. Whoever is approved later is not in them, and whoever is blocked or leaves later still is. They have no names.
+
 ## Adding a function
 
 1. Make a folder in `src/` for the subject. Keep the rules in a file that knows nothing about Google, as in [accounts.ts](src/accounts/accounts.ts), and Google in another one.
@@ -74,7 +88,7 @@ To run them on your computer, install the packages of this folder too, with `npm
 
 | Identity on `alister-ballot` | What it can do |
 | --- | --- |
-| `game-server` | `join`, `decideAboutPeople` and `groups`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
+| `game-server` | `join`, `decideAboutPeople`, `groups` and `everyFiveMinutes`. The custom role `gameServer`: read, save and erase documents. It cannot reach sign-in records or the copies |
 | `erase-accounts` | `eraseAccount` and `cleanUpAccounts`. The custom role `accountEraser`: read, save and erase documents, and read and erase sign-in records. It saves because a Group passes on when its Group Owner erases the account. In the backup bucket: only create files inside `deleted-accounts/`. It cannot read the copies |
 | `github-deploy` | Publishes. The custom role `functionsPublisher`: create and change functions and their schedule. It can only run them as the two above, or as the identity below. It can see whether billing is on, but not change it, and it has no access to the copies |
 | The default compute identity | Builds the code: reads it, saves the image and writes the build log. Google had made it an Editor of the whole project, and that was removed |

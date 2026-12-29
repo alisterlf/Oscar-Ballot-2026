@@ -47,6 +47,15 @@
               {{ ((tab() === 'pending' ? 'people.approve' : 'people.unblock') | translate) + counted(selected().length) }}
             </button>
           }
+          <a
+            matButton="outlined"
+            [disabled]="selected().length !== 1"
+            disabledInteractive
+            [routerLink]="selected().length === 1 ? ['/ballots', selected()[0].id] : null"
+            [state]="fromList"
+          >
+            {{ 'people.ballot' | translate }}
+          </a>
         </div>
 
         <mat-selection-list [attr.aria-label]="'people.' + tab() | translate">

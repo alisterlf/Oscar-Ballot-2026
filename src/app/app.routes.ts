@@ -7,6 +7,8 @@ export const routes: Routes = [
   { path: 'admin/people', loadComponent: async () => (await import('./people/people-page')).PeoplePage },
   { path: 'category/:category/:nominee', component: Start },
   { path: 'films', component: Start, data: { tab: 'films' } },
+  { path: 'ballots', component: Start, data: { tab: 'ballots' } },
+  { path: 'ballots/:person', component: Start },
   { path: 'groups', component: Start, data: { tab: 'groups' } },
   { path: 'groups/:group', loadComponent: async () => (await import('./groups/group-page')).GroupPage },
   { path: 'invite/:token', loadComponent: async () => (await import('./groups/invite-page')).InvitePage },

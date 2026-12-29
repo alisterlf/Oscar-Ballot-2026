@@ -45,6 +45,7 @@ const everyone: [string, () => ReturnType<typeof ana>][] = [
   ['a Scorekeeper', scorekeeper],
   ['the Admin', admin],
 ];
+const inMinutes = (minutes: number) => Timestamp.fromMillis(Date.now() + minutes * 60_000);
 const noPhoto = () => database.authenticatedContext('ana').firestore();
 const profile = () => ({
   displayName: 'Ana',
@@ -104,10 +105,8 @@ describe('the image addresses', () => {
 });
 
 describe('a Ballot', () => {
-  const MINUTE = 60_000;
   const picks = (changes: object = {}) => ({ predictions: { sound: 'sound-f1' }, savedAt: serverTimestamp(), ...changes });
   const save = (person: ReturnType<typeof ana>, path: string, changes?: object) => setDoc(doc(person, path), picks(changes), { merge: true });
-  const inMinutes = (minutes: number) => Timestamp.fromMillis(Date.now() + minutes * MINUTE);
   beforeEach(() =>
     database.withSecurityRulesDisabled(async (admin) => {
       await setDoc(doc(admin.firestore(), 'editions/2026'), { ceremonyAt: inMinutes(60) });
@@ -126,11 +125,8 @@ describe('a Ballot', () => {
     await assertSucceeds(getDoc(doc(bia(), 'editions/2026/ballots/bia')));
     await assertSucceeds(getDoc(doc(bia(), 'editions/2025/ballots/bia')));
   });
-  it('cannot be read or changed by anyone else', async () => {
-    for (const person of [stranger, ana, caio, duda, scorekeeper]) await assertFails(getDoc(doc(person(), 'editions/2026/ballots/bia')));
-    await assertFails(getDocs(collection(bia(), 'editions/2026/ballots')));
-    await assertFails(save(ana(), 'editions/2026/ballots/bia'));
-    await assertFails(save(stranger(), 'editions/2026/ballots/bia'));
+  it('cannot be changed by anyone else, not even the Admin', async () => {
+    for (const person of [stranger, ana, caio, duda, scorekeeper, admin]) await assertFails(save(person(), 'editions/2026/ballots/bia'));
   });
   it('is still there for a Blocked User, and nobody else', async () => {
     await assertSucceeds(save(duda(), 'editions/2026/ballots/duda'));
@@ -154,6 +150,105 @@ describe('a Ballot', () => {
     ['too many picks', { favorites: Object.fromEntries(Array.from({ length: 31 }, (_, index) => [`c${index}`, 'x'])) }],
     ['very long picks', { favorites: { sound: 'x'.repeat(3001) } }],
   ])('refuses %s', (_, changes) => assertFails(save(bia(), 'editions/2026/ballots/bia', changes)));
+});
+
+describe('the Ballot of someone else', () => {
+  const saved = { predictions: { sound: 'sound-f1' }, favorites: {} };
+  const of = (owner: string, edition: string) => `editions/${edition}/ballots/${owner}`;
+  /** The Lock is five minutes before the Ceremony. */
+  const [MINUTE_BEFORE, MINUTE_AFTER] = ['2026', '2025'];
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (owner) => {
+      await setDoc(doc(owner.firestore(), 'editions', MINUTE_BEFORE), { ceremonyAt: inMinutes(6) });
+      await setDoc(doc(owner.firestore(), 'editions', MINUTE_AFTER), { ceremonyAt: inMinutes(4) });
+      await setDoc(doc(owner.firestore(), 'editions/2024'), { liveUpdates: false });
+      await setDoc(doc(owner.firestore(), 'cards/erika'), { displayName: 'Erika', photoUrl: null });
+      for (const edition of [MINUTE_BEFORE, MINUTE_AFTER, '2024', '2023'])
+        for (const person of ['erika', 'bia', 'duda']) await setDoc(doc(owner.firestore(), of(person, edition)), saved);
+    }),
+  );
+  const can = (person: () => ReturnType<typeof ana>, path: string, isAllowed: boolean) => (isAllowed ? assertSucceeds : assertFails)(getDoc(doc(person(), path)));
+
+  it.each([
+    ['someone who did not sign in', stranger, { before: false, after: false }],
+    ['someone who did not join', ana, { before: false, after: false }],
+    ['a Pending User', bia, { before: false, after: false }],
+    ['a Blocked User', duda, { before: false, after: false }],
+    ['an Approved User', caio, { before: false, after: true }],
+    ['a Scorekeeper', scorekeeper, { before: false, after: true }],
+    ['the Admin', admin, { before: true, after: true }],
+  ])('a minute before and a minute after the Lock, for %s', async (_, person, { before, after }) => {
+    await can(person, of('erika', MINUTE_BEFORE), before);
+    await can(person, of('erika', MINUTE_AFTER), after);
+  });
+  it.each([
+    ['a Pending User', 'bia', [stranger, ana, caio, duda, scorekeeper]],
+    ['a Blocked User', 'duda', [stranger, ana, bia, caio, scorekeeper]],
+  ])('of %s is only for the Admin, before and after the Lock', async (_, owner, others) => {
+    for (const edition of [MINUTE_BEFORE, MINUTE_AFTER]) {
+      for (const person of others) await can(person, of(owner, edition), false);
+      await can(admin, of(owner, edition), true);
+    }
+  });
+  it('closes at once when either of the two is blocked, with the same sign-in', async () => {
+    const phone = caio();
+    const block = (id: string) => database.withSecurityRulesDisabled((owner) => deleteDoc(doc(owner.firestore(), 'cards', id)));
+    await assertSucceeds(getDoc(doc(phone, of('scorekeeper', MINUTE_AFTER))));
+    await block('scorekeeper');
+    await assertFails(getDoc(doc(phone, of('scorekeeper', MINUTE_AFTER))));
+    await assertSucceeds(getDoc(doc(phone, of('erika', MINUTE_AFTER))));
+    await block('caio');
+    await assertFails(getDoc(doc(phone, of('erika', MINUTE_AFTER))));
+  });
+  it('is only for the Admin while the Ceremony has no date, or there is no such Edition', async () => {
+    for (const edition of ['2024', '2023']) {
+      await can(caio, of('erika', edition), false);
+      await can(admin, of('erika', edition), true);
+    }
+  });
+  it('is never read together with the others', async () => {
+    for (const person of [caio, admin]) await assertFails(getDocs(collection(person(), `editions/${MINUTE_AFTER}/ballots`)));
+  });
+});
+
+describe('how many people picked each Nominee', () => {
+  beforeEach(() =>
+    database.withSecurityRulesDisabled(async (owner) => {
+      const now = Date.now();
+      const inMinutes = (minutes: number) => Timestamp.fromMillis(now + minutes * 60_000);
+      await setDoc(doc(owner.firestore(), 'editions/2026'), { ceremonyAt: inMinutes(6) });
+      await setDoc(doc(owner.firestore(), 'editions/2025'), { ceremonyAt: inMinutes(4) });
+      await setDoc(doc(owner.firestore(), 'editions/2024'), { liveUpdates: false });
+      const totals = { people: 1, predictions: {}, favorites: {} };
+      await setDoc(doc(owner.firestore(), 'totals/2026'), { ...totals, lock: inMinutes(1) });
+      await setDoc(doc(owner.firestore(), 'totals/2025'), { ...totals, lock: inMinutes(-1) });
+      for (const edition of ['2024', '2023']) await setDoc(doc(owner.firestore(), 'totals', edition), { ...totals, lock: inMinutes(-1) });
+    }),
+  );
+
+  it('can be read by Approved Users a minute after the Lock, even before the server counted', async () => {
+    for (const person of [caio, scorekeeper, admin]) await assertSucceeds(getDoc(doc(person(), 'totals/2025')));
+    await assertSucceeds(getDoc(doc(caio(), 'totals/2027')));
+  });
+  it('cannot be read when it was counted for another Lock, because the Ceremony moved', async () => {
+    await database.withSecurityRulesDisabled((owner) => updateDoc(doc(owner.firestore(), 'totals/2025'), { lock: inMinutes(-60) }));
+    await assertFails(getDoc(doc(caio(), 'totals/2025')));
+  });
+  it('cannot be read while the Ceremony has no date, or there is no such Edition', async () => {
+    for (const edition of ['2024', '2023']) await assertFails(getDoc(doc(caio(), 'totals', edition)));
+  });
+  it('cannot be read by anyone a minute before the Lock, not even the Admin', async () => {
+    for (const person of [stranger, ana, bia, caio, duda, scorekeeper, admin]) await assertFails(getDoc(doc(person(), 'totals/2026')));
+  });
+  it('cannot be read by anyone who is not approved', async () => {
+    for (const person of [stranger, ana, bia, duda]) await assertFails(getDoc(doc(person(), 'totals/2025')));
+  });
+  it('cannot be changed from the app', async () => {
+    for (const person of [caio, admin]) {
+      await assertFails(setDoc(doc(person(), 'totals/2025'), { people: 100 }));
+      await assertFails(deleteDoc(doc(person(), 'totals/2025')));
+    }
+  });
 });
 
 describe('the Watched marks', () => {
@@ -310,8 +405,15 @@ describe('a public card', () => {
   it('can be read by Approved Users', async () => {
     for (const person of [caio, scorekeeper, admin]) await assertSucceeds(getDoc(doc(person(), 'cards/caio')));
   });
+  it('is on the list of everyone, which has only Approved Users', async () => {
+    const everyone = await assertSucceeds(getDocs(collection(caio(), 'cards')));
+    expect(everyone.docs.map(({ id }) => id)).toEqual(['admin', 'caio', 'scorekeeper']);
+  });
   it('cannot be read by anyone who is not approved', async () => {
-    for (const person of [stranger, ana, bia, duda]) await assertFails(getDoc(doc(person(), 'cards/caio')));
+    for (const person of [stranger, ana, bia, duda]) {
+      await assertFails(getDoc(doc(person(), 'cards/caio')));
+      await assertFails(getDocs(collection(person(), 'cards')));
+    }
   });
   it('stops working at once for someone who is blocked, with the same sign-in', async () => {
     const phone = caio();
