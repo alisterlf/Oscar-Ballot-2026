@@ -122,9 +122,9 @@ export class FirebaseBackend {
    * On the server, which adds the email and photo of the sign-in, and counts who is waiting. For someone
    * who already joined, it only adds the email that is missing. Fails without a connection.
    */
-  async join(choices: Pick<Profile, 'displayName' | 'language'>): Promise<'joined' | 'full'> {
+  async join({ displayName, language }: Pick<Profile, 'displayName' | 'language'>): Promise<'joined' | 'full'> {
     try {
-      await httpsCallable(this.server, 'join')(choices);
+      await httpsCallable(this.server, 'join')({ displayName, language });
       return 'joined';
     } catch (error) {
       if ((error as { code?: string } | null)?.code === 'functions/resource-exhausted') return 'full';
