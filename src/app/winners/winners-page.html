@@ -74,11 +74,13 @@
       }
 
       @if (isOpen()) {
-        <div class="bar">
+        <div class="bar" aria-live="polite">
           @if (store.waiting(); as entry) {
             <p>
-              <!-- Read out once, not every second. -->
-              <span aria-hidden="true">{{ 'winners.waiting' | translate: { category: nameOf(entry.category), seconds: roundUp(store.secondsLeft()) } }}</span>
+              <!-- The seconds are not read out, because they change all the time. -->
+              <span
+                >{{ nameOf(entry.category) }}<span class="seconds" aria-hidden="true">{{ 'winners.waiting' | translate: { seconds: roundUp(store.secondsLeft()) } }}</span></span
+              >
               <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
             </p>
             <div class="buttons">
@@ -87,7 +89,7 @@
             </div>
             <mat-progress-bar [value]="(store.secondsLeft() / 8) * 100" aria-hidden="true" />
           } @else if (store.problem(); as problem) {
-            <p role="alert">
+            <p class="wide">
               <span>{{ nameOf(problem.category) }}</span>
               <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: problem }" />
               <span class="problem">{{ 'winners.problem.' + problem.why | translate }}</span>
@@ -108,7 +110,7 @@
               <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
             </p>
           } @else if (last(); as entry) {
-            <p role="status">
+            <p>
               <span>{{ 'winners.sent' | translate: { category: nameOf(entry.category), time: time(entry.at) } }}</span>
               <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: entry }" />
             </p>

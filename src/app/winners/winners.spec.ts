@@ -220,6 +220,27 @@ describe('changing what was sent', () => {
     expect(database.received).toEqual([['casting', ['casting-sinners']]]);
   });
 
+  // The older one arriving last would undo the correction.
+  it('waits for the answer to the wrong Winner before sending the right one', async () => {
+    const { tap, pick, says, database } = await open();
+    let answer = () => {};
+    database.answer = () => new Promise((resolve) => (answer = () => resolve('saved')));
+    await tap(/^Elenco/);
+    await pick(/Hamnet/);
+    await says('sai em');
+    await tap('Enviar já');
+    await says('enviando');
+    await tap(/^Elenco/);
+    await pick(/Pecadores/);
+    await says('sai em');
+    await tap('Enviar já');
+    await seconds(1);
+    expect(database.received).toEqual([['casting', ['casting-hamnet']]]);
+    answer();
+    await vi.waitFor(() => expect(database.received).toHaveLength(2));
+    expect(database.received[1]).toEqual(['casting', ['casting-sinners']]);
+  });
+
   it('takes a Winner back', async () => {
     const { tap, says, database, cell } = await sent('casting-hamnet');
     await tap(/^Elenco/);

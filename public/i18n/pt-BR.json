@@ -155,7 +155,7 @@
     "removed": "Sem vencedor",
     "close": "Fechar",
     "tied": "Empate: {{names}}",
-    "waiting": "{{category}}, sai em {{seconds}} s",
+    "waiting": ", sai em {{seconds}} s",
     "undo": "Desfazer",
     "sendNow": "Enviar já",
     "sending": "{{category}}, enviando…",

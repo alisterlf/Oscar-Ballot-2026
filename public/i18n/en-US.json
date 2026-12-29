@@ -155,7 +155,7 @@
     "removed": "No Winner",
     "close": "Close",
     "tied": "Tie: {{names}}",
-    "waiting": "{{category}}, goes out in {{seconds}} s",
+    "waiting": ", goes out in {{seconds}} s",
     "undo": "Undo",
     "sendNow": "Send now",
     "sending": "{{category}}, sending…",

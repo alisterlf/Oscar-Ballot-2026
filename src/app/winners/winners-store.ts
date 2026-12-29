@@ -32,6 +32,8 @@ export class WinnersStore {
   private readonly backend = inject(Backend);
   private readonly window = inject(DOCUMENT).defaultView!;
   private timer?: number;
+  /** The last thing sent in each Category. The next one waits for its answer, or the older one could arrive last. */
+  private readonly onTheWay = new Map<string, Promise<unknown>>();
 
   private readonly found = signal<EditionNow | null>(null);
   readonly edition = this.found.asReadonly();
@@ -138,10 +140,11 @@ export class WinnersStore {
   private async send({ category, winners }: Pending): Promise<void> {
     const sending: Pending = { category, winners, state: 'sending', at: 0 };
     this.put(sending);
-    const answer = await this.backend
-      .open()
-      .then((backend) => backend.enterWinners(EDITION, category, winners))
+    const answering = Promise.all([this.backend.open(), this.onTheWay.get(category)])
+      .then(([backend]) => backend.enterWinners(EDITION, category, winners))
       .catch(() => 'failed' as const);
+    this.onTheWay.set(category, answering);
+    const answer = await answering;
     // Something newer may have been entered in the same Category in the meantime.
     if (!this.entries().includes(sending)) return;
     if (answer === 'saved') this.drop(category);
