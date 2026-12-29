@@ -343,13 +343,13 @@
     }
   ],
   "films": [
-    { "id": "14th", "title": { "en-US": "14th" }, "imdb": "tt43682722", "colors": ["#d9c2a0", "#38240e"] },
+    { "id": "14th", "title": { "en-US": "14th", "pt-BR": "A 14ª Emenda" }, "imdb": "tt43682722", "colors": ["#d9c2a0", "#38240e"] },
     { "id": "18-months", "title": { "en-US": "18 Months", "pt-BR": "18 Months" }, "colors": ["#7bc8e8", "#0a2a45"] },
     { "id": "a-derailment", "title": { "en-US": "A Derailment" }, "colors": ["#f5b8d0", "#520f33"] },
     { "id": "a-family-woman", "title": { "en-US": "A Family Woman" }, "colors": ["#ff9c8a", "#45100a"] },
     { "id": "a-fox-under-a-pink-moon", "title": { "en-US": "A Fox under a Pink Moon" }, "imdb": "tt18163224", "colors": ["#2b3fa8", "#dbe4ff"] },
     { "id": "a-month-in-minnesota", "title": { "en-US": "A Month in Minnesota" }, "colors": ["#7bc8e8", "#0a2a45"] },
-    { "id": "adult-supervision", "title": { "en-US": "Adult Supervision" }, "imdb": "tt36462731", "colors": ["#5b2a86", "#f0d9ff"] },
+    { "id": "adult-supervision", "title": { "en-US": "Adult Supervision", "pt-BR": "Sob Supervisão de Adultos" }, "imdb": "tt36462731", "colors": ["#5b2a86", "#f0d9ff"] },
     { "id": "agapito", "title": { "en-US": "Agapito" }, "imdb": "tt36724191", "colors": ["#575c14", "#f4f6cf"] },
     { "id": "agnes", "title": { "en-US": "Agnès" }, "colors": ["#5fd6c4", "#05332e"] },
     { "id": "all-of-a-sudden", "title": { "en-US": "All of a Sudden", "pt-BR": "O Sentido da Vida" }, "imdb": "tt36834996", "colors": ["#7d4f24", "#ffe9c9"] },
@@ -360,10 +360,10 @@
     { "id": "artificial", "title": { "en-US": "Artificial", "pt-BR": "Artificial" }, "imdb": "tt37171180", "colors": ["#0e6470", "#d2f7f1"] },
     { "id": "ask-e-jean", "title": { "en-US": "Ask E. Jean" }, "imdb": "tt38037335", "colors": ["#b9a6f2", "#231251"] },
     { "id": "backrooms", "title": { "en-US": "Backrooms", "pt-BR": "Backrooms: Um Não-Lugar" }, "imdb": "tt26657236", "colors": ["#ff8a3d", "#361300"] },
-    { "id": "because-today-is-saturday", "title": { "en-US": "Because Today Is Saturday" }, "colors": ["#611a2e", "#ffd9e1"] },
-    { "id": "behemoth", "title": { "en-US": "Behemoth!" }, "imdb": "tt36415529", "colors": ["#16284f", "#cfe0ff"] },
+    { "id": "because-today-is-saturday", "title": { "en-US": "Because Today Is Saturday", "pt-BR": "Porque Hoje É Sábado" }, "colors": ["#611a2e", "#ffd9e1"] },
+    { "id": "behemoth", "title": { "en-US": "Behemoth!", "pt-BR": "Behemoth!: Uma Vida Composta em Peças" }, "imdb": "tt36415529", "colors": ["#16284f", "#cfe0ff"] },
     { "id": "being-heumann", "title": { "en-US": "Being Heumann", "pt-BR": "A Arte de Ser Heumann" }, "imdb": "tt15095848", "colors": ["#34424f", "#e0eaf2"] },
-    { "id": "benimana", "title": { "en-US": "Ben'Imana" }, "imdb": "tt38820979", "colors": ["#0e6470", "#d2f7f1"] },
+    { "id": "benimana", "title": { "en-US": "Ben'Imana", "pt-BR": "Ben'Imana: Filhas de Deus" }, "imdb": "tt38820979", "colors": ["#0e6470", "#d2f7f1"] },
     { "id": "birds-of-war", "title": { "en-US": "Birds of War" }, "imdb": "tt39026593", "colors": ["#86d3a5", "#0b3625"] },
     { "id": "by-any-means", "title": { "en-US": "By Any Means", "pt-BR": "No Limite da Justiça" }, "imdb": "tt34379051", "colors": ["#34424f", "#e0eaf2"] },
     { "id": "callback", "title": { "en-US": "Callback" }, "imdb": "tt39192415", "colors": ["#e4e2da", "#2b2a26"] },
@@ -420,7 +420,12 @@
       "imdb": "tt39163347",
       "colors": ["#7d4f24", "#ffe9c9"]
     },
-    { "id": "once-upon-a-time-in-the-middle-east", "title": { "en-US": "Once upon a Time in the Middle East" }, "imdb": "tt34386754", "colors": ["#16284f", "#cfe0ff"] },
+    {
+      "id": "once-upon-a-time-in-the-middle-east",
+      "title": { "en-US": "Once upon a Time in the Middle East", "pt-BR": "Era Uma Vez no Oriente Médio" },
+      "imdb": "tt34386754",
+      "colors": ["#16284f", "#cfe0ff"]
+    },
     { "id": "one-in-a-million", "title": { "en-US": "One in a Million" }, "imdb": "tt38983842", "colors": ["#0e6470", "#d2f7f1"] },
     { "id": "one-last-order", "title": { "en-US": "One Last Order" }, "imdb": "tt39646510", "colors": ["#7d4f24", "#ffe9c9"] },
     { "id": "outposts-nothing-here-is-yours", "title": { "en-US": "Outposts: Nothing Here Is Yours" }, "colors": ["#0e6470", "#d2f7f1"] },
@@ -433,7 +438,12 @@
     { "id": "project-hail-mary", "title": { "en-US": "Project Hail Mary", "pt-BR": "Devoradores de Estrelas" }, "imdb": "tt12042730", "colors": ["#b9a6f2", "#231251"] },
     { "id": "queen-at-sea", "title": { "en-US": "Queen at Sea", "pt-BR": "Rainha ao Mar" }, "imdb": "tt27541205", "colors": ["#a32035", "#ffe0e3"] },
     { "id": "ray-gunn", "title": { "en-US": "Ray Gunn", "pt-BR": "Ray Gunn" }, "imdb": "tt18270542", "colors": ["#6f93ff", "#071034"] },
-    { "id": "rehearsals-for-a-revolution", "title": { "en-US": "Rehearsals for a Revolution" }, "imdb": "tt41593500", "colors": ["#f5b8d0", "#520f33"] },
+    {
+      "id": "rehearsals-for-a-revolution",
+      "title": { "en-US": "Rehearsals for a Revolution", "pt-BR": "Ensaios para uma Revolução" },
+      "imdb": "tt41593500",
+      "colors": ["#f5b8d0", "#520f33"]
+    },
     { "id": "remake", "title": { "en-US": "Remake" }, "imdb": "tt37660544", "colors": ["#ff8a3d", "#361300"] },
     { "id": "rose", "title": { "en-US": "Rose", "pt-BR": "Rose" }, "imdb": "tt25399154", "colors": ["#1f5c4d", "#c4f3d9"] },
     { "id": "saba", "title": { "en-US": "Saba" }, "colors": ["#9c3a14", "#ffe8dc"] },
@@ -507,12 +517,17 @@
     { "id": "we-were-here", "title": { "en-US": "We Were Here" }, "imdb": "tt39370613", "colors": ["#c9d94a", "#262e00"] },
     { "id": "werwulf", "title": { "en-US": "Werwulf", "pt-BR": "Lobis-Homem" }, "imdb": "tt35514120", "colors": ["#5b2a86", "#f0d9ff"] },
     { "id": "when-the-sea-was-calm", "title": { "en-US": "When the Sea Was Calm" }, "colors": ["#34424f", "#e0eaf2"] },
-    { "id": "wicker", "title": { "en-US": "Wicker" }, "imdb": "tt29611136", "colors": ["#7d4f24", "#ffe9c9"] },
+    { "id": "wicker", "title": { "en-US": "Wicker", "pt-BR": "Wicker: Feito Sob Medida" }, "imdb": "tt29611136", "colors": ["#7d4f24", "#ffe9c9"] },
     { "id": "wild-horse-nine", "title": { "en-US": "Wild Horse Nine", "pt-BR": "Cavalo Selvagem Nove" }, "imdb": "tt15799564", "colors": ["#f2c744", "#3a2a00"] },
     { "id": "wildwood", "title": { "en-US": "Wildwood", "pt-BR": "O Bosque Selvagem" }, "imdb": "tt2056785", "colors": ["#2b3fa8", "#dbe4ff"] },
     { "id": "woman-unknown", "title": { "en-US": "Woman Unknown", "pt-BR": "Mulher Desconhecida" }, "imdb": "tt34888026", "colors": ["#a01f68", "#ffe3f3"] },
     { "id": "wuthering-heights", "title": { "en-US": "\"Wuthering Heights\"", "pt-BR": "O Morro dos Ventos Uivantes" }, "imdb": "tt32897959", "colors": ["#c9d94a", "#262e00"] },
     { "id": "you-can-see-everything", "title": { "en-US": "You Can See Everything", "pt-BR": "Tudo Pode Ser Visto" }, "imdb": "tt45368240", "colors": ["#7bc8e8", "#0a2a45"] },
-    { "id": "your-mother-your-mother-your-mother", "title": { "en-US": "Your Mother Your Mother Your Mother" }, "imdb": "tt35856037", "colors": ["#9c3a14", "#ffe8dc"] }
+    {
+      "id": "your-mother-your-mother-your-mother",
+      "title": { "en-US": "Your Mother Your Mother Your Mother", "pt-BR": "Sua Mãe, Sua Mãe, Sua Mãe" },
+      "imdb": "tt35856037",
+      "colors": ["#9c3a14", "#ffe8dc"]
+    }
   ]
 }
