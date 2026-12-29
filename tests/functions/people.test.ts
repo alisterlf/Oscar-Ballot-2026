@@ -196,6 +196,13 @@ describe('approving and blocking', () => {
     expect(people.profiles.get('duda')!.role).toBeNull();
   });
 
+  // Unblocking does not bring back the invites. They need a new one for each Group.
+  it('forgets the invites that were waiting for the approval', async () => {
+    people.profiles.set('duda', profile({ invites: [{ token: 'abc', groupName: 'Família' }] }));
+    await block(['duda'], 'admin', people, NOW);
+    expect(people.profiles.get('duda')!.invites).toEqual([]);
+  });
+
   it('closes the door before the rest, and finishes when it is repeated', async () => {
     await approve(['bia'], 'admin', people, EARLIER);
     people.broken = true;
@@ -292,6 +299,8 @@ describe('making the Admin', () => {
     await makeAdmin('bia', people, NOW);
     expect(people.profiles.get('bia')).toEqual(profile({ approval: 'approved', approvedAt: NOW, role: 'admin' }));
     expect(people.cards.has('bia')).toBe(true);
+    // Such as entering the Groups whose invites they opened.
+    expect(people.others).toEqual(['bia back']);
   });
 
   it('leaves only one Admin, who stays approved', async () => {

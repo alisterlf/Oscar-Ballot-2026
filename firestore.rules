@@ -146,6 +146,11 @@ service cloud.firestore {
       allow read: if isApproved();
     }
 
+    // Only the server changes it. Its invite is in a collection that is not here, because no phone may read it.
+    match /groups/{group} {
+      allow get, list: if (isApproved() && request.auth.uid in resource.data.members) || isAdmin();
+    }
+
     // Has the email. The server makes it, and changes the approval and the role.
     match /users/{id} {
       allow get: if isMe(id) || isAdmin();

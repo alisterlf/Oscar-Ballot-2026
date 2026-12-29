@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, type Page, test } from '@playwright/test';
 import { openDatabase } from '../../load/database';
+import { createGroup, keepWhatIsSent, personIn, sendLink } from './groups';
 import { join, makeAdmin, newPerson, saveBallot, slowly } from './people';
 
 const database = openDatabase('demo-awards-ballot');
@@ -8,7 +9,11 @@ const read = async (path: string) => (await database.doc(`editions/2026/${path}`
 
 /** The points of each person on the global Leaderboard, with only these people. */
 async function pointsOf(...people: string[]): Promise<Record<string, number>> {
-  const { rows = [] } = (await read('leaderboards/everyone')) ?? {};
+  return pointsIn('everyone', ...people);
+}
+
+async function pointsIn(leaderboard: string, ...people: string[]): Promise<Record<string, number>> {
+  const { rows = [] } = (await read(`leaderboards/${leaderboard}`)) ?? {};
   return Object.fromEntries(
     rows.filter(({ person }: { person: string }) => people.includes(person)).map(({ person, points }: { person: string; points: number }) => [person, points]),
   );
@@ -96,6 +101,18 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
     await expect.poll(() => pointsOf(biaId, caioId), slowly).toEqual({ [biaId]: 1, [caioId]: 1 });
   });
 
+  let family = '';
+  await test.step('a Group made during the Ceremony has its own Leaderboard, and gets whoever joins', async () => {
+    await keepWhatIsSent(biasPhone);
+    await createGroup(biasPhone, 'Família');
+    family = (await database.collection('groups').where('members', 'array-contains', biaId).get()).docs[0]!.id;
+    expect(await pointsIn(family, biaId, caioId)).toEqual({ [biaId]: 1 });
+    await caiosPhone.goto(await sendLink(biasPhone));
+    await caiosPhone.getByRole('button', { name: 'Entrar no grupo' }).click(slowly);
+    await expect(personIn(caiosPhone, 'Caio (você)')).toBeVisible(slowly);
+    expect(await pointsIn(family, biaId, caioId)).toEqual({ [biaId]: 1, [caioId]: 1 });
+  });
+
   await test.step('live updates off', async () => {
     await page.getByRole('switch', { name: 'Atualização ao vivo' }).click();
     await expect(page.getByText('Desligada')).toBeVisible();
@@ -103,6 +120,8 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
   });
 
   await test.step('a removed Scorekeeper is refused at once, on a phone that did not hear about it', async () => {
+    await biasPhone.goto('/admin/winners');
+    await expect(biasPhone.getByText('1/24')).toBeVisible(slowly);
     await page.goto('/admin/people');
     await page.getByRole('tab', { name: 'Aprovadas' }).click();
     await row(bia).click();
@@ -121,7 +140,7 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
     await tap(page, 'Bloquear');
     await page.getByRole('dialog').getByRole('button', { name: 'Bloquear' }).click();
     await finished();
-    expect(await pointsOf(biaId, caioId)).toEqual({ [biaId]: 1 });
+    for (const leaderboard of ['everyone', family]) expect(await pointsIn(leaderboard, biaId, caioId)).toEqual({ [biaId]: 1 });
     expect(await read(`places/${caioId}`)).toBeUndefined();
 
     await biasPhone.goto('/');
@@ -130,6 +149,8 @@ test('the Admin and a Scorekeeper enter Winners at the same time, and everything
     await biasPhone.getByRole('dialog').getByRole('button', { name: 'Apagar minha conta' }).click();
     await expect(biasPhone.getByText('Sua conta foi apagada.')).toBeVisible(slowly);
     expect(await pointsOf(biaId, caioId)).toEqual({});
+    // Nobody else was in the Group.
+    expect(await read(`leaderboards/${family}`)).toBeUndefined();
     expect(await read(`places/${biaId}`)).toBeUndefined();
   });
 

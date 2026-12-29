@@ -93,11 +93,15 @@ An **Approved User** the **Admin** has picked to help enter and correct **Winner
 _Avoid_: Second Admin, helper
 
 **Group**:
-A set of **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an invite link from the **Group Owner**, and the Group carries over from one **Edition** to the next.
+A set of up to 200 **Approved Users** who compare **Ballots** on their own **Leaderboard**. People join through an **Invite**, and the Group carries over from one **Edition** to the next.
 _Avoid_: League, pool, team
 
-**Group Owner**:
-The person who runs a **Group** and controls its invite link. This is its creator at first, but it can pass to someone else in the Group.
+**Invite** (pt-BR: _Convite_):
+The web address that leads into one **Group**. A Group has one at a time, and only its **Group Owner** sees it and can replace it. For a **Pending User** it waits for the approval.
+_Avoid_: Invitation, Group link, code
+
+**Group Owner** (pt-BR: _Quem cuida do grupo_):
+Whoever has been in a **Group** the longest, starting with its creator. They run the Group and control its **Invite**, and when they leave, it passes to whoever is next.
 _Avoid_: Group creator, Group Admin
 
 **Leaderboard**:

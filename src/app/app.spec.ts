@@ -73,7 +73,7 @@ describe('the bottom bar', () => {
     expect(main()).toContain('0/50');
     await go('Grupos');
     expect(current()).toEqual(['Grupos']);
-    expect(main()).toContain('Os grupos ainda não estão prontos.');
+    expect(main()).toContain('Você pode criar grupos, e entrar neles, depois');
     await go('Classificação');
     expect(current()).toEqual(['Classificação']);
     expect(main()).toContain('A classificação ainda não está pronta.');

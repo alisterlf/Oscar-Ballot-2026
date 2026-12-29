@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { createGroup, keepWhatIsSent, personIn, sendLink } from './groups';
 import { comeBack, hasCard, join, makeAdmin, newPerson, slowly } from './people';
 
 // There is only one Admin, so this is one long test instead of several at the same time.
@@ -7,9 +8,18 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   const [admin, bia, caio] = [newPerson('Admin'), newPerson('Bia'), newPerson('Caio')];
   const [biasPhone, caiosPhone] = [await (await browser.newContext()).newPage(), await (await browser.newContext()).newPage()];
 
+  await keepWhatIsSent(page);
   await join(page, admin);
   makeAdmin(admin);
-  const biaId = await join(biasPhone, bia);
+  await createGroup(page, 'Família');
+  const link = await sendLink(page);
+
+  await biasPhone.goto(link);
+  await expect(biasPhone.getByText('Você recebeu um convite')).toBeVisible();
+  const biaId = await join(biasPhone, bia, link, 'Convite guardado.');
+  await expect(biasPhone.getByRole('heading', { name: 'Família' })).toBeVisible();
+  await biasPhone.getByRole('link', { name: 'Ir para a cartela' }).click();
+  await expect(biasPhone.getByText('Convite guardado: Família')).toBeVisible();
   const caioId = await join(caiosPhone, caio);
   await expect(biasPhone.getByText('Esperando aprovação')).toBeVisible();
   await biasPhone.getByRole('link', { name: /^Som/ }).click();
@@ -29,6 +39,7 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
     await page.reload();
     await expect(row(bia)).toContainText('1 categoria preenchida', { timeout: 3000 });
   }).toPass();
+  await expect(row(bia)).toContainText('Convite: Família');
   await row(bia).click();
   await row(caio).click();
   await tap('Aprovar (2)');
@@ -36,6 +47,10 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await expect(row(bia)).toBeHidden();
   expect([await hasCard(page, biaId), await hasCard(page, caioId)]).toEqual([true, true]);
   await says(biasPhone, 'Sua entrada foi aprovada');
+  await biasPhone.getByRole('link', { name: 'Grupos' }).click();
+  await biasPhone.getByRole('link', { name: 'Família' }).click();
+  await expect(personIn(biasPhone, 'Bia (você)')).toContainText('1 de 24 categorias', slowly);
+  await expect(biasPhone.getByRole('listitem')).toHaveCount(2);
 
   await page.getByRole('tab', { name: 'Aprovadas' }).click();
   await row(bia).click();
@@ -44,7 +59,9 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await finished(page);
   await expect(row(bia)).toBeHidden();
   expect([await hasCard(page, biaId), await hasCard(page, caioId)]).toEqual([false, true]);
-  await says(biasPhone, 'Você não participa com as outras pessoas');
+  await says(biasPhone, 'Este grupo não existe mais, ou você não está nele.');
+  await biasPhone.goto('/');
+  await expect(biasPhone.getByText('Você não participa com as outras pessoas')).toBeVisible();
   await expect(biasPhone.getByRole('button', { name: 'Ver só as 23 que faltam' })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Bloqueadas' }).click();
@@ -53,6 +70,12 @@ test('the Admin lets people in, shuts one out and lets them back in', async ({ p
   await finished(page);
   await expect(row(bia)).toBeHidden();
   expect(await hasCard(page, biaId)).toBe(true);
+
+  // She is back, but not in the Group.
+  await page.goto('/groups');
+  await page.getByRole('link', { name: 'Família' }).click();
+  await expect(personIn(page, 'Admin (você)')).toBeVisible(slowly);
+  await expect(page.getByRole('listitem')).toHaveCount(1);
 });
 
 /** The server answered. The list itself does not tell, because it also hides behind the open dialog. */
