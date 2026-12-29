@@ -1,6 +1,6 @@
 # Awards Ballot, on a subdomain we already own
 
-The app is called Awards Ballot in both languages and lives at `awards-ballot.alister.dev`. "Oscar" and "Academy Awards" are trademarks of the Academy, and Google's sign-in review refuses names that may be confused with another organization's brand, so both stay out of the name, address and icon. Descriptive text can still mention the Oscars, with a line saying we are not affiliated with the Academy. The Firebase project id uses the same word and can never be changed.
+The app is called Awards Ballot in both languages and lives at `awards-ballot.alister.dev`. "Oscar" and "Academy Awards" are trademarks of the Academy, and Google tells apps that use its sign-in not to pick names that may be confused with another organization's brand, so both stay out of the name, address and icon. Descriptive text can still mention the Oscars, with a line saying we are not affiliated with the Academy. The Firebase project id uses the same word and can never be changed.
 
 ## Considered Options
 
