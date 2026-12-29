@@ -18,6 +18,10 @@ test('a person fills in two Categories and finds them on another phone', async (
 
   await page.getByRole('link', { name: /Melhor Filme/ }).click();
   await expect(page.getByRole('heading', { name: 'Melhor Filme' })).toBeFocused();
+  await page.getByRole('link', { name: 'IMDb: Pecadores' }).click();
+  await expect(page.getByRole('heading', { name: 'Pecadores' })).toBeFocused();
+  await expect(page.getByRole('link', { name: /Ryan Coogler/ })).toHaveAttribute('href', 'https://www.imdb.com/name/nm3363032/');
+  await page.getByRole('button', { name: 'Voltar para Melhor Filme' }).click();
   await pick(page, 'Vai ganhar: Pecadores').click();
   await pick(page, 'Torcida: O Agente Secreto').click();
   await page.getByRole('link', { name: 'Próxima' }).click();
@@ -28,6 +32,9 @@ test('a person fills in two Categories and finds them on another phone', async (
   await expect(pick(page, 'Torcida: Wagner Moura')).toHaveAttribute('aria-pressed', 'true');
   await page.goBack();
   await expect(page.getByRole('button', { name: 'Ver só as 22 que faltam' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver só a 1 em que torço por outro' }).click();
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('listitem')).toContainText('Melhor Filme');
 
   const otherPhone = await (await browser.newContext()).newPage();
   await otherPhone.goto('/category/best-picture');

@@ -84,6 +84,8 @@
     "noDate": "The date of the ceremony is not in yet, so nobody can pick.",
     "onlyLeft": "Show only the {{left}} left",
     "onlyLeftOne": "Show only the {{left}} left",
+    "onlyDifferent": "Show only the {{different}} where my picks differ",
+    "onlyDifferentOne": "Show only the {{different}} where my picks differ",
     "full": "All categories filled in",
     "imagesFrom": "Posters and photos from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "prediction": "Will win",
@@ -102,6 +104,11 @@
     "notWatched": "Not watched",
     "watchedInCategory": "You have watched {{watched}} of {{films}} films",
     "notSaved": "That mark was not saved. Try again."
+  },
+  "links": {
+    "film": "Film",
+    "song": "Song",
+    "back": "Back to {{category}}"
   },
   "nominees": {
     "title": "{{edition}} Nominees",

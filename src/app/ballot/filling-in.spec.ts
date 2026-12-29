@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import portuguese from '../../../public/i18n/pt-BR.json';
 import edition from '../../../editions/2026.json';
+import { routes } from '../app.routes';
 import { Backend } from '../backend/backend';
 import { LanguageService } from '../language/language-service';
 import type { Images } from '../posters/images';
@@ -45,10 +47,10 @@ async function open(ceremony: Date | null, ballot?: Ballot, images?: FakeDatabas
   const state = signal<SessionState>({ kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null });
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter(routes, withComponentInputBinding()),
       provideTranslateService(),
       { provide: Backend, useValue: database },
-      { provide: Session, useValue: { state } },
+      { provide: Session, useValue: { state, start: () => {} } },
       { provide: LanguageService, useValue: { current: signal('pt-BR') } },
     ],
   });
@@ -161,6 +163,19 @@ describe('a Category', () => {
     expect(page.querySelector('.mine')!.textContent).toContain('Sem escolha');
   });
 
+  it('shows the last saved pick again when the new one is not saved, and says so', async () => {
+    const { button, isOn, settle, page, database } = await openSound(TOMORROW(), { predictions: { sound: 'sound-f1' }, favorites: {} });
+    database.answer = () => Promise.reject(new Error('offline'));
+    button('Vai ganhar: Sirât').click();
+    await vi.waitFor(() => expect(page.textContent).toContain('Essa escolha não foi salva'));
+    await settle();
+    expect(isOn('Vai ganhar: Sirât')).toBe(false);
+    expect(isOn('Vai ganhar: F1: O Filme')).toBe(true);
+    button('Vai ganhar: F1: O Filme').click();
+    await settle();
+    expect(isOn('Vai ganhar: F1: O Filme')).toBe(true);
+  });
+
   it('cannot be changed after the Lock, and still shows the picks', async () => {
     const { button, isOn, page, store, database } = await openSound(YESTERDAY(), { predictions: { sound: 'sound-f1' }, favorites: {} });
     expect(isOn('Vai ganhar: F1: O Filme')).toBe(true);
@@ -177,6 +192,48 @@ describe('a Category', () => {
   });
 });
 
+describe('the links of a Nominee', () => {
+  async function openAddress(address: string) {
+    await open(TOMORROW());
+    // As the app does when it starts, to notice when the browser goes back.
+    TestBed.inject(Router).setUpLocationChangeListener();
+    const harness = await RouterTestingHarness.create(address);
+    const page = harness.fixture.nativeElement as HTMLElement;
+    const press = async (name: string) => {
+      page.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+      await harness.fixture.whenStable();
+    };
+    return { page, press, title: () => page.querySelector('h1')!.textContent };
+  }
+
+  it('open from its IMDb button, and lead back to the Category', async () => {
+    const { page, press, title } = await openAddress('/category/sound');
+    expect(page.querySelector('[aria-label="IMDb: F1: O Filme"]')!.textContent!.trim()).toBe('IMDb');
+    await press('IMDb: F1: O Filme');
+    expect(title()).toBe('F1: O Filme');
+    const links = [...page.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')];
+    expect(links[0].href).toBe('https://www.imdb.com/title/tt16311594/');
+    expect(links[0].textContent).toContain('Filme');
+    expect(links[1].textContent).toContain('Gareth John');
+    expect(links[1].textContent).toContain('Som');
+    await press('Voltar para Som');
+    // The browser goes back on its own time.
+    await vi.waitFor(() => expect(title()).toBe('Som'));
+  });
+
+  it('lead back to the Category also when nothing was open before', async () => {
+    const { press, title } = await openAddress('/category/sound/sound-f1');
+    expect(title()).toBe('F1: O Filme');
+    await press('Voltar para Som');
+    expect(title()).toBe('Som');
+  });
+
+  it('show the Category when there is no such Nominee', async () => {
+    const { title } = await openAddress('/category/sound/nobody');
+    expect(title()).toBe('Som');
+  });
+});
+
 describe('the wall', () => {
   async function openWall(ceremony: Date, ballot?: Ballot, images?: FakeDatabase['images']) {
     const { store } = await open(ceremony, ballot, images);
@@ -185,7 +242,8 @@ describe('the wall', () => {
     fixture.componentRef.setInput('photoUrl', null);
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
-    return { store, page, settle: () => fixture.whenStable(), tiles: () => page.querySelectorAll('li').length };
+    const button = (text: string) => [...page.querySelectorAll('button')].find((one) => one.textContent!.includes(text));
+    return { store, page, button, settle: () => fixture.whenStable(), tiles: () => page.querySelectorAll('li').length };
   }
 
   it('has the 24 Categories, the time left and how many are missing', async () => {
@@ -215,6 +273,38 @@ describe('the wall', () => {
     expect(page.textContent).toContain('Palpites fechados');
     expect(page.querySelector('button')).toBeNull();
     expect(tiles()).toBe(24);
+  });
+
+  it('can show only the ones where the two picks differ, also after the Lock', async () => {
+    const { page, button, tiles, settle } = await openWall(YESTERDAY(), {
+      predictions: { sound: 'sound-f1', casting: 'casting-sinners', directing: 'directing-ryan-coogler' },
+      favorites: { sound: 'sound-sirat', casting: 'casting-sinners' },
+    });
+    button('Ver só a 1 em que torço por outro')!.click();
+    await settle();
+    expect(tiles()).toBe(1);
+    expect(page.querySelector('li h2')!.textContent).toBe('Som');
+    button('Ver só a 1 em que torço por outro')!.click();
+    await settle();
+    expect(tiles()).toBe(24);
+  });
+
+  it('shows either the ones that are missing or the ones that differ', async () => {
+    const { button, tiles, settle } = await openWall(TOMORROW(), { predictions: { sound: 'sound-f1' }, favorites: { sound: 'sound-sirat' } });
+    const isOn = (text: string) => button(text)!.getAttribute('aria-pressed') === 'true';
+    button('que faltam')!.click();
+    await settle();
+    expect(tiles()).toBe(23);
+    button('em que torço por outro')!.click();
+    await settle();
+    expect(tiles()).toBe(1);
+    expect(isOn('que faltam')).toBe(false);
+    expect(isOn('em que torço por outro')).toBe(true);
+  });
+
+  it('does not offer the ones that differ when there is none', async () => {
+    const { button } = await openWall(TOMORROW(), { predictions: { sound: 'sound-f1' }, favorites: { sound: 'sound-f1', casting: 'casting-sinners' } });
+    expect(button('em que torço por outro')).toBeUndefined();
   });
 
   it('can show only the ones that are missing, and everything again when none is', async () => {

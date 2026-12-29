@@ -1,0 +1,26 @@
+<button matIconButton type="button" [attr.aria-label]="'links.back' | translate: { category: category().name[language()] }" (click)="back()">
+  <app-back-arrow />
+</button>
+
+<header>
+  <app-poster [poster]="names().poster" />
+  <h1 #heading tabindex="-1">{{ names().name }}</h1>
+</header>
+
+<mat-nav-list>
+  @for (link of links(); track $index) {
+    <mat-divider />
+    <!-- Without an address it is not a link, only text. -->
+    <a mat-list-item [attr.href]="link.address" target="_blank" rel="noopener" [disableRipple]="!link.address">
+      <span matListItemTitle>{{ link.name }}</span>
+      <span matListItemLine>
+        @for (what of link.what; track what) {
+          <span>{{ ($first ? '' : ' · ') + (what | translate) }}</span>
+        }
+      </span>
+      @if (link.address) {
+        <span matListItemMeta>{{ link.site }}</span>
+      }
+    </a>
+  }
+</mat-nav-list>

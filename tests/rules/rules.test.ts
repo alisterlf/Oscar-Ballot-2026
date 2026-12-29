@@ -164,7 +164,7 @@ describe('the Watched marks', () => {
     ['marks that are not a list', 'all of them'],
     ['anything else in place of a mark', { sinners: 'twice' }],
     ['too many Films', Object.fromEntries(Array.from({ length: 101 }, (_, index) => [`f${index}`, true]))],
-    ['very long Films', { ['x'.repeat(5001)]: true }],
+    ['very long Films', Object.fromEntries(Array.from({ length: 60 }, (_, index) => [`${'x'.repeat(100)}${index}`, true]))],
   ])('refuse %s', (_, films) => assertFails(mark(bia(), 'editions/2026/watched/bia', films)));
 });
 

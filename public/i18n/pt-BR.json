@@ -79,6 +79,8 @@
     "noDate": "A data da cerimônia ainda não foi cadastrada, então ainda não dá para escolher.",
     "onlyLeft": "Ver só as {{left}} que faltam",
     "onlyLeftOne": "Ver só a {{left}} que falta",
+    "onlyDifferent": "Ver só as {{different}} em que torço por outro",
+    "onlyDifferentOne": "Ver só a {{different}} em que torço por outro",
     "full": "Todas as categorias preenchidas",
     "imagesFrom": "Cartazes e fotos do TMDB. Este app usa a API do TMDB, mas não é apoiado nem certificado pelo TMDB.",
     "prediction": "Vai ganhar",
@@ -96,7 +98,12 @@
     "notYet": "Ainda não",
     "notWatched": "Não visto",
     "watchedInCategory": "Você viu {{watched}} de {{films}} filmes",
-    "notSaved": "A marca não foi salva. Tente de novo."
+    "notSaved": "A marcação não foi salva. Tente de novo."
+  },
+  "links": {
+    "film": "Filme",
+    "song": "Canção",
+    "back": "Voltar para {{category}}"
   },
   "nominees": {
     "title": "Indicados de {{edition}}",

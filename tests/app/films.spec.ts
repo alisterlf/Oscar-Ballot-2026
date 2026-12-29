@@ -1,12 +1,12 @@
 import { expect, type Page, test } from '@playwright/test';
-import { hasWatched, join, newPerson, signInAgainWithGoogle } from './people';
+import { hasWatched, join, newPerson, signInAgainWithGoogle, watchedFilms } from './people';
 
 const mark = (page: Page, film: string) => page.getByRole('button', { name: `Visto: ${film}`, exact: true });
 const openFilms = (page: Page) => page.getByRole('navigation').getByRole('link', { name: 'Filmes' }).click();
 
 test('a person marks what they have watched, and finds it in the Categories and on another phone', async ({ page, browser }) => {
   const ana = newPerson('Ana');
-  await join(page, ana);
+  const id = await join(page, ana);
   await openFilms(page);
   await expect(page.getByRole('heading', { name: /^0\/50/ })).toBeVisible();
   await expect(page.getByRole('listitem')).toHaveCount(50);
@@ -26,13 +26,10 @@ test('a person marks what they have watched, and finds it in the Categories and 
   await mark(page, 'F1: O Filme').click();
   await expect(page.getByText('Você viu 1 de 5 filmes')).toBeVisible();
 
+  // Saving takes a moment, and the other phone reads only once.
+  await expect.poll(() => watchedFilms(page, '2026', id)).toEqual(['sinners']);
   const otherPhone = await (await browser.newContext()).newPage();
   await otherPhone.goto('/films');
-  // Saving the last mark takes a moment, and the other phone reads only once.
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByText('Você viu 1 de 5 filmes')).toBeVisible({ timeout: 3000 });
-  }).toPass();
   await signInAgainWithGoogle(otherPhone, ana);
   await expect(otherPhone.getByRole('heading', { name: /^1\/50/ })).toBeVisible();
   await expect(mark(otherPhone, 'Pecadores')).toHaveAttribute('aria-pressed', 'true');

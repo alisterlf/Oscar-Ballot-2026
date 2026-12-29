@@ -23,7 +23,7 @@ const database = {
 };
 const ANA: SessionState = { kind: 'joined', id: 'ana', displayName: 'Ana', photoUrl: null };
 
-async function openApp(address: string, state: SessionState = ANA) {
+async function openApp(address: string, state: SessionState = ANA, { settles } = { settles: true }) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes, withComponentInputBinding()),
@@ -39,7 +39,7 @@ async function openApp(address: string, state: SessionState = ANA) {
   translate.use('pt-BR');
   const fixture = TestBed.createComponent(App);
   await TestBed.inject(Router).navigateByUrl(address);
-  await fixture.whenStable();
+  if (settles) await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
   const tabs = () => [...page.querySelectorAll<HTMLAnchorElement>('nav a')];
   return {
@@ -91,6 +91,18 @@ describe('the bottom bar', () => {
     const { main, tabs } = await openApp(address, { kind: 'signed-out' });
     expect(tabs()).toEqual([]);
     expect(main()).toContain('Fazer login com o Google');
+  });
+});
+
+describe('while the Watched marks are on their way', () => {
+  it.each([
+    ['/', 'Oi, Ana'],
+    ['/category/sound', 'Próxima'],
+    ['/films', 'Abrindo…'],
+  ])('only the Films wait: %s', async (address, shown) => {
+    vi.spyOn(database, 'readWatched').mockReturnValue(new Promise(() => {}));
+    const { main } = await openApp(address, ANA, { settles: false });
+    await vi.waitFor(() => expect(main()).toContain(shown));
   });
 });
 

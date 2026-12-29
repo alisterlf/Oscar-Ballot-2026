@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BallotStore } from '../ballot/ballot-store';
 import { BallotWall } from '../ballot/ballot-wall';
 import { CategoryPage } from '../ballot/category-page';
+import { NomineePage } from '../ballot/nominee-page';
 import { Films } from '../films/films';
 import { WatchedStore } from '../films/watched-store';
 import { Session } from '../session/session';
@@ -13,7 +14,7 @@ import { SignIn } from './sign-in';
 /** The app's address. What it shows depends on how far the person has come. */
 @Component({
   selector: 'app-start',
-  imports: [BallotWall, CategoryPage, Films, Join, MatButton, SignIn, TranslatePipe],
+  imports: [BallotWall, CategoryPage, Films, Join, MatButton, NomineePage, SignIn, TranslatePipe],
   template: `
     @let state = session.state();
     @switch (state.kind) {
@@ -49,7 +50,11 @@ import { SignIn } from './sign-in';
         } @else if (tab() === 'films') {
           <app-films />
         } @else if (opened(); as opened) {
-          <app-category-page [category]="opened" />
+          @if (openedNominee(); as nominee) {
+            <app-nominee-page [category]="opened" [nominee]="nominee" />
+          } @else {
+            <app-category-page [category]="opened" />
+          }
         } @else {
           <app-ballot-wall [displayName]="state.displayName" [photoUrl]="state.photoUrl" />
         }
@@ -79,17 +84,15 @@ export class Start {
   private readonly ballot = inject(BallotStore);
   private readonly watched = inject(WatchedStore);
 
-  /** Comes from the address. */
+  /** Both come from the address. */
   readonly category = input<string>();
+  readonly nominee = input<string>();
   /** Comes from the list of addresses. Without one, it is the Ballot. */
   readonly tab = input<'films' | 'groups' | 'leaderboard'>();
-  /** Without the Watched marks, only the Films have to wait. */
-  protected readonly status = computed(() => {
-    const [ballot, watched] = [this.ballot.status(), this.watched.status()];
-    if (ballot === 'loading' || watched === 'loading') return 'loading';
-    return ballot === 'open' && this.tab() === 'films' ? watched : ballot;
-  });
+  /** Only the Films wait for the Watched marks. The Ballot opens without them. */
+  protected readonly status = computed(() => (this.tab() === 'films' && this.ballot.status() === 'open' ? this.watched.status() : this.ballot.status()));
   protected readonly opened = computed(() => this.ballot.categories().find(({ id }) => id === this.category()));
+  protected readonly openedNominee = computed(() => this.opened()?.nominees.find(({ id }) => id === this.nominee()));
 
   constructor() {
     this.session.start();

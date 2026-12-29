@@ -77,7 +77,7 @@ describe('marking a Film', () => {
     await store.mark('sinners', true);
     await store.mark('f1', false);
     expect([...store.films()]).toEqual(['f1']);
-    expect(document.body.textContent).toContain('A marca não foi salva.');
+    expect(document.body.textContent).toContain('A marcação não foi salva.');
   });
 
   it('never mixes the marks of two people on one phone', async () => {

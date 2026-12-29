@@ -44,6 +44,8 @@ p {
 
 /* The frame of a Watched Film is the button's own background, around the poster. */
 button {
+  /* As wide as its place from the start, and not as its text, so that nothing moves when an image arrives. */
+  display: block;
   width: 100%;
   @include mat.button-overrides(
     (

@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { MatButtonToggle } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../language/language-service';
@@ -9,10 +10,13 @@ import { Poster } from '../posters/poster';
 import type { Pick } from './ballot';
 import { BallotStore } from './ballot-store';
 
+/** What the wall can show alone: the Categories with something missing, or the ones where the two picks differ. */
+type Filter = 'left' | 'different';
+
 /** Every Category, with the two picks side by side. */
 @Component({
   selector: 'app-ballot-wall',
-  imports: [PickMark, Poster, RouterLink, TranslatePipe],
+  imports: [MatButtonToggle, PickMark, Poster, RouterLink, TranslatePipe],
   templateUrl: './ballot-wall.html',
   styleUrl: './ballot-wall.scss',
 })
@@ -27,18 +31,22 @@ export class BallotWall {
     { pick: 'prediction', word: 'ballot.prediction' },
     { pick: 'favorite', word: 'ballot.favorite' },
   ];
-  protected readonly left = computed(() => this.store.unfinished().length);
-  /** Goes back to every Category by itself once nothing is missing. */
-  protected readonly onlyLeft = linkedSignal<number, boolean>({ source: this.left, computation: (left, before) => left > 0 && !!before?.value });
+  protected readonly filters = computed(() => ({ left: this.store.canChange() ? this.store.unfinished() : [], different: this.store.different() }));
+  /** Goes back to every Category by itself once there is nothing to show. */
+  protected readonly only = linkedSignal<Record<Filter, Category[]>, Filter | null>({
+    source: this.filters,
+    computation: (filters, before) => (before?.value && filters[before.value].length ? before.value : null),
+  });
 
-  protected readonly tiles = computed(() =>
-    (this.onlyLeft() ? this.store.unfinished() : this.store.categories()).map((category) => ({
+  protected readonly tiles = computed(() => {
+    const only = this.only();
+    return (only ? this.filters()[only] : this.store.categories()).map((category) => ({
       id: category.id,
       name: category.name[this.language()],
       prediction: this.named(category, this.store.pickIn(category.id, 'prediction')),
       favorite: this.named(category, this.store.pickIn(category.id, 'favorite')),
-    })),
-  );
+    }));
+  });
 
   protected readonly countdown = computed(() => {
     const left = this.store.timeLeft();

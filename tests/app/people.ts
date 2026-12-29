@@ -139,6 +139,13 @@ export async function saveWatched(page: Page, edition: string, id: string): Prom
   expect(response.ok()).toBe(true);
 }
 
+/** The ids of the Films that are marked in the database. */
+export async function watchedFilms(page: Page, edition: string, id: string): Promise<string[]> {
+  const response = await page.request.get(`${DATABASE}/editions/${edition}/watched/${id}`, { headers: asOwner });
+  const { fields } = await response.json();
+  return Object.keys(fields?.films?.mapValue?.fields ?? {}).sort();
+}
+
 export async function hasWatched(page: Page, edition: string, id: string): Promise<boolean> {
   return exists(page, `${DATABASE}/editions/${edition}/watched/${id}`);
 }
