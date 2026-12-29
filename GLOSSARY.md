@@ -52,6 +52,10 @@ _Avoid_: Guess, vote, bet
 The **Nominee** a person is cheering for in a **Category**, whether or not they think it will win.
 _Avoid_: Vote, wish, cheer
 
+**Ballot Link**:
+A web address an **Approved User** creates so that anyone can see their **Ballot** for one **Edition** without signing in. It follows later changes until they turn it off.
+_Avoid_: Shared link, public link, invite link
+
 **Pending User**:
 Someone who has signed in but whom the **Admin** has not approved yet. They can fill in a **Ballot**, but only the Admin sees that they exist.
 _Avoid_: Guest, unverified user
@@ -83,6 +87,10 @@ _Avoid_: Group creator, Group Admin
 **Leaderboard**:
 **Approved Users** ranked by correct **Predictions** in an **Edition**, either globally or within one **Group**. On equal points, the person with more **Favorites** that won where their Prediction missed ranks higher.
 _Avoid_: Ranking, standings
+
+**Results Card** (pt-BR: _Cartão de resultados_):
+A summary of how one person's **Ballot** did in a **Finished Edition**, made to be shared.
+_Avoid_: Scorecard, final Ballot
 
 **Comment**:
 A public remark an **Approved User** leaves on a **Nominee**.
