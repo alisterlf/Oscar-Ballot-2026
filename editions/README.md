@@ -30,12 +30,14 @@ A file with another name, such as `2027.draft.json`, is not loaded. Use one to g
 
 ## Loading from a computer
 
-For when GitHub is not working. It needs the Google Cloud command line and an account that can change the project.
+For when GitHub is not working. It needs the Google Cloud command line and an account that can change the project. The first command opens a Google sign-in, and is only needed once on each computer.
 
 ```
-gcloud auth application-default login
-npm run load -- alister-ballot
+gcloud.cmd auth application-default login
+npm.cmd run load -- alister-ballot
 ```
+
+Windows PowerShell blocks both commands without the `.cmd`. On other systems, leave it out.
 
 ## Images
 
