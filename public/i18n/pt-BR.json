@@ -11,6 +11,17 @@
     "dark": "Escuro",
     "signOut": "Sair"
   },
+  "eraseAccount": {
+    "title": "Apagar sua conta?",
+    "about": "Você vai perder:",
+    "lost": ["Sua cartela: palpites e torcidas", "Seu perfil: nome, foto, idioma e aprovação", "Seu login: nome, e-mail e foto do Google"],
+    "noUndo": "Tudo é apagado na hora, e não dá para desfazer.",
+    "after": "Sua conta do Google continua igual. Se voltar, você começa do zero e espera uma nova aprovação.",
+    "cancel": "Cancelar",
+    "confirm": "Apagar minha conta",
+    "working": "Apagando…",
+    "failed": "Não deu para confirmar que sua conta foi apagada. Confira sua conexão e tente de novo."
+  },
   "update": {
     "ready": "Nova versão pronta",
     "button": "Atualizar"
@@ -30,7 +41,8 @@
     "noticeLink": "Veja o que fazemos com seus dados",
     "button": "Fazer login com o Google",
     "failed": "O login não terminou. Se o navegador bloqueou uma janela, permita e tente de novo.",
-    "declined": "Você não entrou no jogo, e seu registro de login foi apagado."
+    "declined": "Você não entrou no jogo, e seu registro de login foi apagado.",
+    "erased": "Sua conta foi apagada."
   },
   "join": {
     "title": "Antes de participar",
@@ -103,7 +115,7 @@
       {
         "title": "O app ainda está sendo construído",
         "text": [
-          "Hoje dá para entrar, escolher um nome e preencher uma cartela de ensaio com os indicados de 2026. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Filmes vistos, grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
+          "Hoje dá para entrar, escolher um nome, preencher uma cartela de ensaio com os indicados de 2026 e apagar sua conta. As cartelas do ensaio são apagadas antes de os indicados de 2027 saírem. Filmes vistos, grupos, comentários, lembretes e classificações vêm depois. Esta página já diz como eles vão tratar seus dados.",
           "Se algo importante mudar aqui, o app avisa na próxima vez que você abrir."
         ]
       },
@@ -149,7 +161,7 @@
       {
         "title": "Por quanto tempo guardamos",
         "text": [
-          "Se você fizer login e não terminar o cadastro: 7 dias.",
+          "Se você fizer login e não terminar o cadastro: 7 dias. A limpeza roda uma vez por dia.",
           "Se sua entrada não for aprovada, ou for bloqueada: até 30 dias depois da cerimônia, ou 30 dias depois do cadastro ou do bloqueio, se isso for mais tarde.",
           "Se sua entrada for aprovada e você ficar fora de duas edições seguidas: até depois da segunda cerimônia. Aí apagamos sua conta, sem aviso.",
           "Cópias diárias de segurança: 7 dias. Se o app precisar parar, a última cópia fica até ele voltar, por no máximo 30 dias."
@@ -158,8 +170,9 @@
       {
         "title": "Ver, corrigir e apagar seus dados",
         "text": [
-          "Escreva para ballot.app@alister.dev para ver, corrigir ou apagar seus dados. Respondemos em até 15 dias. O app também vai ter um botão que apaga sua conta na hora.",
-          "Apagar remove seu perfil, cartelas, filmes vistos, comentários, denúncias, participação em grupos e lugares nas classificações. Totais sem nome continuam. Imagens que você já compartilhou ficam com quem as tem."
+          "Para apagar sua conta na hora, use \"Apagar minha conta\", no menu do alto da tela. Para ver ou corrigir seus dados, ou se não conseguir entrar, escreva para ballot.app@alister.dev. Respondemos em até 15 dias.",
+          "Apagar remove seu perfil, cartelas, filmes vistos, comentários, denúncias, participação em grupos e lugares nas classificações. Totais sem nome continuam. Imagens que você já compartilhou ficam com quem as tem.",
+          "As cópias de segurança feitas antes disso ainda têm seus dados, até serem apagadas também. Por 40 dias guardamos um código interno, sem seu nome, só para seus dados não voltarem se uma cópia for restaurada."
         ]
       },
       {

@@ -6,9 +6,9 @@
     "build": "ng build",
     "format": "prettier --write .",
     "test": "ng test --watch=false && npm run test:texts",
-    "test:texts": "tsc -p tests && vitest run tests/texts tests/nominees tests/scoring",
+    "test:texts": "tsc -p tests && vitest run tests/texts tests/nominees tests/scoring tests/functions",
     "test:rules": "firebase emulators:exec --log-verbosity QUIET --only firestore --project demo-awards-ballot \"vitest run tests/rules\"",
-    "test:app": "firebase emulators:exec --log-verbosity QUIET --only auth,firestore,hosting --project demo-awards-ballot \"playwright test\"",
+    "test:app": "npm run build --prefix functions && firebase emulators:exec --log-verbosity QUIET --only auth,firestore,functions,storage,hosting --project demo-awards-ballot \"playwright test\"",
     "load": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-nominees.ts",
     "load:images": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON load/load-images.ts",
     "emulators": "firebase emulators:start --project demo-awards-ballot"

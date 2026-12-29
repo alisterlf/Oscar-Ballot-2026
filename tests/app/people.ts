@@ -1,6 +1,8 @@
 import { expect, Page } from '@playwright/test';
 
 const PROJECT = 'demo-awards-ballot';
+const SIGN_IN = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
+const DATABASE = `http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(default)/documents`;
 /** The local test database and sign-in let this through without checking the rules. */
 const asOwner = { Authorization: 'Bearer owner' };
 
@@ -42,15 +44,19 @@ export async function signInAgainWithGoogle(page: Page, { email }: Person): Prom
   }).toPass();
 }
 
-export async function hasSignInRecord(page: Page, { email }: Person): Promise<boolean> {
-  const response = await page.request.post(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:query`, { headers: asOwner, data: {} });
+export async function hasSignInRecord(page: Page, person: Person): Promise<boolean> {
+  return !!(await signInRecord(page, person));
+}
+
+async function signInRecord(page: Page, { email }: Person): Promise<{ localId: string } | undefined> {
+  const response = await page.request.post(`${SIGN_IN}/projects/${PROJECT}/accounts:query`, { headers: asOwner, data: {} });
   expect(response.ok()).toBe(true);
-  const { userInfo = [] }: { userInfo?: { email: string }[] } = await response.json();
-  return userInfo.some((user) => user.email === email);
+  const { userInfo = [] }: { userInfo?: { email: string; localId: string }[] } = await response.json();
+  return userInfo.find((user) => user.email === email);
 }
 
 export async function enterCeremony(page: Page, edition: string, ceremonyAt: string): Promise<void> {
-  const response = await page.request.patch(`http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(default)/documents/editions/${edition}`, {
+  const response = await page.request.patch(`${DATABASE}/editions/${edition}`, {
     headers: asOwner,
     data: { fields: { ceremonyAt: { timestampValue: ceremonyAt } } },
   });
@@ -79,4 +85,68 @@ export async function expireSignIn(page: Page): Promise<void> {
       }),
   );
   expect(expired).toBeGreaterThan(0);
+}
+
+/** Joins with the Google name, and resolves to the internal id. */
+export async function join(page: Page, person: Person): Promise<string> {
+  await page.goto('/');
+  await signInWithGoogle(page, person);
+  await page.getByRole('button', { name: 'Aceitar e participar' }).click();
+  await expect(page.getByText(`Oi, ${person.name}`)).toBeVisible();
+  const { localId } = (await signInRecord(page, person))!;
+  return localId;
+}
+
+/** Someone who signed in that many days ago, and did nothing else. */
+export async function signedInDaysAgo(page: Page, { name, email }: Person, days: number): Promise<string> {
+  const id = crypto.randomUUID();
+  const createdAt = String(Date.now() - days * 24 * 60 * 60 * 1000);
+  const response = await page.request.post(`${SIGN_IN}/projects/${PROJECT}/accounts:batchCreate`, {
+    headers: asOwner,
+    data: { users: [{ localId: id, email, displayName: name, createdAt }] },
+  });
+  expect(response.ok()).toBe(true);
+  return id;
+}
+
+export async function saveProfile(page: Page, id: string): Promise<void> {
+  const response = await page.request.patch(`${DATABASE}/users/${id}`, {
+    headers: asOwner,
+    data: { fields: { displayName: { stringValue: 'Ana' }, joinedAt: { timestampValue: new Date().toISOString() } } },
+  });
+  expect(response.ok()).toBe(true);
+}
+
+/** As if the person had picked something in the Edition. */
+export async function saveBallot(page: Page, edition: string, id: string): Promise<void> {
+  const response = await page.request.patch(`${DATABASE}/editions/${edition}/ballots/${id}`, {
+    headers: asOwner,
+    data: { fields: { predictions: { mapValue: { fields: { sound: { stringValue: 'sound-sinners' } } } } } },
+  });
+  expect(response.ok()).toBe(true);
+}
+
+export async function hasBallot(page: Page, edition: string, id: string): Promise<boolean> {
+  return exists(page, `${DATABASE}/editions/${edition}/ballots/${id}`);
+}
+
+export async function hasProfile(page: Page, id: string): Promise<boolean> {
+  return exists(page, `${DATABASE}/users/${id}`);
+}
+
+/** Whether the id is in the list of deleted accounts, next to the daily copies. */
+export async function isListedAsDeleted(page: Page, id: string): Promise<boolean> {
+  return exists(page, `http://127.0.0.1:9199/storage/v1/b/${PROJECT}-backup/o/${encodeURIComponent(`deleted-accounts/${id}`)}`);
+}
+
+async function exists(page: Page, address: string): Promise<boolean> {
+  const response = await page.request.get(address, { headers: asOwner });
+  expect([200, 404]).toContain(response.status());
+  return response.ok();
+}
+
+/** What Google does every day. Resolves to whether it worked. */
+export async function runDailyCleanup(page: Page): Promise<boolean> {
+  const response = await page.request.post(`http://127.0.0.1:5001/functions/projects/${PROJECT}/triggers/southamerica-east1-cleanUpAccounts-0`, { data: {}, timeout: 30_000 });
+  return response.ok();
 }

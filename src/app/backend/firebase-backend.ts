@@ -13,12 +13,15 @@ import {
   Transaction,
   updateDoc,
 } from 'firebase/firestore';
+import { connectFunctionsEmulator, Functions, getFunctions, httpsCallable } from 'firebase/functions';
 import { type Ballot, type Change, LISTS } from '../ballot/ballot';
 import { isLanguage, Language } from '../language/language';
 import { NomineeList } from '../nominees/nominee-list';
 import type { Images } from '../posters/images';
 
 const OWN_ADDRESS = 'awards-ballot.alister.dev';
+/** The same as in functions/src/defaults.ts. */
+const SERVER_REGION = 'southamerica-east1';
 
 export interface Account {
   id: string;
@@ -37,6 +40,7 @@ export class FirebaseBackend {
   private constructor(
     private readonly auth: Auth,
     private readonly database: Firestore,
+    private readonly server: Functions,
   ) {}
 
   /** Firebase Hosting tells the app which project it is on, so one build works on all of them. */
@@ -48,11 +52,12 @@ export class FirebaseBackend {
     if (location.hostname === OWN_ADDRESS) settings.authDomain = OWN_ADDRESS;
 
     const app = initializeApp(settings);
-    const backend = new FirebaseBackend(getAuth(app), getFirestore(app));
+    const backend = new FirebaseBackend(getAuth(app), getFirestore(app), getFunctions(app, SERVER_REGION));
     // Project ids that start with "demo-" only exist in the local test database.
     if (settings.projectId?.startsWith('demo-')) {
       connectAuthEmulator(backend.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
       connectFirestoreEmulator(backend.database, '127.0.0.1', 8080);
+      connectFunctionsEmulator(backend.server, '127.0.0.1', 5001);
     }
     return backend;
   }
@@ -78,8 +83,13 @@ export class FirebaseBackend {
     return signOut(this.auth);
   }
 
-  /** Erases the sign-in record. Google asks for a new sign-in first when the last one is old. */
+  /** Erases everything about the person, on the server. Fails unless the server says that it finished. */
   async eraseAccount(): Promise<void> {
+    await httpsCallable(this.server, 'eraseAccount')();
+  }
+
+  /** For people who did not join, so there is nothing else. Google asks for a new sign-in first when the last one is old. */
+  async eraseSignIn(): Promise<void> {
     const user = this.auth.currentUser;
     if (!user) return;
     try {

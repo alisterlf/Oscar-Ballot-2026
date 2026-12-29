@@ -18,8 +18,10 @@ export default defineConfig({
   projects: [
     // The 2026 Nominees and the date of the Ceremony, which the other tests need.
     { name: 'load', testMatch: /load\.setup/ },
-    { name: 'app', testIgnore: /new-version|load\.setup/, dependencies: ['load'] },
+    { name: 'app', testIgnore: /new-version|what-is-stored|load\.setup/, dependencies: ['load'] },
     // Changes the published files, so nothing else can run at the same time.
     { name: 'new-version', testMatch: /new-version/, dependencies: ['app'] },
+    // Looks at everything the other tests saved.
+    { name: 'what-is-stored', testMatch: /what-is-stored/, dependencies: ['app'] },
   ],
 });

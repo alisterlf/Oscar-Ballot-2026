@@ -32,7 +32,7 @@ Every day at 20:30 in Brasília, Cloud Scheduler asks Firestore to export everyt
 | `kept/` | The last copy before billing was cut | 30 days |
 | `deleted-accounts/` | One empty file per deleted account, named with its internal id | 40 days, when no copy can still have that account |
 
-Nothing writes to `deleted-accounts/` yet. The part of the app that deletes accounts will need permission to create files there, and nothing else.
+The [server code of the app](../functions/README.md) writes to `deleted-accounts/`. It can create files there, and nothing else.
 
 ## What exists in Google Cloud
 
