@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": "dist",
+    "rewrites": [
+      { "source": "/l/pt/**", "destination": "/l/pt.html" },
+      { "source": "/l/en/**", "destination": "/l/en.html" }
+    ],
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}

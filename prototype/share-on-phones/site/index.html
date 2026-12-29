@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Answers issue 38: "Do the share buttons work on real phones?"
+  Draws the pictures chosen in issue 18 on the phone, and shares them with the three buttons of issue 15: Image, Text, Link.
+  Each check has its button, a few yes/no questions, and a line in a report to paste back into the chat.
+  data.js, cases.js, draw.js, a.js and c.js are copies from prototype/shared-image. People, Groups and places are invented.
+  In Portuguese only, because only the owner uses it. Never merge.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Teste de compartilhar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#111316" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/test.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Teste de compartilhar</h1>
+      <p id="state">Preparando as imagens…</p>
+    </header>
+    <main>
+      <section class="set" aria-label="Opções">
+        <div role="group" aria-label="Mandando para" id="app"></div>
+        <div role="group" aria-label="Idioma" id="lang"></div>
+      </section>
+      <div id="checks"></div>
+      <section>
+        <h2>Relatório</h2>
+        <pre id="report"></pre>
+        <div class="row">
+          <button id="copy">Copiar relatório</button>
+          <button id="clear" class="quiet">Apagar</button>
+        </div>
+      </section>
+    </main>
+    <dialog id="full" closedby="any"><img alt="" /></dialog>
+    <script src="/data.js"></script>
+    <script src="/cases.js"></script>
+    <script src="/draw.js"></script>
+    <script src="/a.js"></script>
+    <script src="/c.js"></script>
+    <script src="/test.js"></script>
+  </body>
+</html>
